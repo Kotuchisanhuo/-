@@ -1,0 +1,1160 @@
+/*
+  Design tokens. Every page reads sizes, spacing, radius and colour from here.
+  Sizes follow the Ant Design spec: 14px/22px body text, a 4px spacing grid, three radius steps.
+
+  Colour has two layers.
+    1. Palette: the ramps below (--gray-*, --cobalt-*, --violet-* ...). A name says what the colour
+       looks like. Nothing outside this file's token blocks may read them.
+    2. Purpose: --color-text, --primary, --status-done ... A name says what the colour is for.
+       Pages read only these. Light and dark give the same names different palette steps.
+  The --hue-<key>-* family is the one place where a purpose name carries a colour word: the key is
+  the value a person picked and the Schema stores (Title.color, CustomDateColumn.color).
+*/
+:root {
+  /* Typography: five sizes, three weights */
+  --font-family: "Yu Gothic UI", Meiryo, "Segoe UI", system-ui, sans-serif;
+  --font-sm: 12px;
+  --font-base: 14px;
+  --font-lg: 16px;
+  --font-xl: 20px;
+  --font-2xl: 24px;
+  --line-height: 1.5715;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+
+  /* Spacing: multiples of 4 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radius and control height */
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --control-height-sm: 24px;
+  --control-height: 32px;
+  --control-height-lg: 40px;
+
+  /* Layer 1: palette. Cool greys with a little blue in them, one cobalt accent, bright data colours. */
+  --gray-0: #ffffff;
+  --gray-25: #fafbfc;
+  --gray-50: #f6f7f9;
+  --gray-100: #f1f3f6;
+  --gray-150: #e9ebf0;
+  --gray-200: #e2e5ea;
+  --gray-300: #d1d5dd;
+  --gray-350: #b9bec8;
+  --gray-400: #9aa1ad;
+  --gray-500: #858c9a;
+  --gray-550: #737b89;
+  --gray-600: #636a78;
+  --gray-650: #4d5461;
+  --gray-700: #3d4350;
+  --gray-750: #343a46;
+  --gray-800: #272c35;
+  --gray-850: #20242c;
+  --gray-875: #1c1f26;
+  --gray-900: #181b21;
+  --gray-950: #0f1115;
+
+  --cobalt-50: #f2f6ff;
+  --cobalt-100: #e6eeff;
+  --cobalt-200: #cfdcff;
+  --cobalt-300: #b9cdff;
+  --cobalt-400: #7a9dff;
+  --cobalt-500: #5b8cff;
+  --cobalt-600: #2f6bff;
+  --cobalt-700: #1d4fd8;
+  --cobalt-750: #2c4384;
+  --cobalt-800: #1a3fa8;
+  --cobalt-900: #1c2a4d;
+  --cobalt-950: #161f38;
+
+  --violet-100: #f1ecff;
+  --violet-300: #c4b5fd;
+  --violet-400: #a78bfa;
+  --violet-500: #8b5cf6;
+  --violet-600: #7c3aed;
+  --violet-700: #6d3fd9;
+  --violet-900: #2a2150;
+
+  --orange-100: #ffeedd;
+  --orange-300: #fdba74;
+  --orange-400: #fb923c;
+  --orange-600: #cf4307;
+  --orange-700: #b4410a;
+  --orange-900: #3b230f;
+
+  --sky-100: #e0f4fe;
+  --sky-300: #7dd3fc;
+  --sky-400: #38bdf8;
+  --sky-600: #0b74c4;
+  --sky-700: #0369a1;
+  --sky-800: #155a7d;
+  --sky-900: #0f2f42;
+
+  --teal-100: #d9faf4;
+  --teal-300: #5eead4;
+  --teal-400: #2dd4bf;
+  --teal-600: #0b8276;
+  --teal-700: #0f766e;
+  --teal-900: #0e302d;
+
+  --rose-100: #ffe4e8;
+  --rose-300: #fda4af;
+  --rose-400: #fb7185;
+  --rose-500: #f43f5e;
+  --rose-600: #e11d48;
+  --rose-700: #be123c;
+  --rose-900: #3d1520;
+
+  --pink-100: #fce7f3;
+  --pink-300: #f9a8d4;
+  --pink-400: #f472b6;
+  --pink-600: #db2777;
+  --pink-700: #be185d;
+  --pink-900: #3d1429;
+
+  --amber-100: #fffaeb;
+  --amber-300: #fcd980;
+  --amber-400: #fbbf24;
+  --amber-700: #b45309;
+  --amber-800: #6b4a10;
+  --amber-900: #3a2a0c;
+
+  --red-100: #fef2f2;
+  --red-200: #fecaca;
+  --red-400: #f87171;
+  --red-600: #dc2626;
+  --red-800: #7f2a2a;
+  --red-900: #3a1618;
+
+  --green-100: #ecfdf3;
+  --green-200: #a7e9c0;
+  --green-400: #4ade80;
+  --green-700: #15803d;
+  --green-800: #1f5c36;
+  --green-900: #12301f;
+
+  --brown-100: #f6ece3;
+  --brown-300: #dbb594;
+  --brown-400: #b9794c;
+  --brown-600: #8f5326;
+  --brown-700: #7a4520;
+  --brown-900: #33210f;
+
+  --magenta-100: #fae8ff;
+  --magenta-300: #f0abfc;
+  --magenta-400: #e879f9;
+  --magenta-500: #d946ef;
+  --magenta-600: #c026d3;
+  --magenta-700: #a21caf;
+  --magenta-900: #3b1340;
+
+  --yellow-100: #fef9c3;
+  --yellow-400: #facc15;
+  --yellow-800: #854d0e;
+  --yellow-900: #3b3212;
+  --lime-100: #ecfccb;
+  --lime-400: #a3e635;
+  --lime-800: #3f6212;
+  --lime-900: #1f3312;
+
+  /* The two colours of the theme "カプコン": a royal blue (600 is the blue of the mark) and a clear yellow. */
+  --royal-50: #eff4fd;
+  --royal-100: #dfe9fb;
+  --royal-200: #c2d4f6;
+  --royal-400: #6893e0;
+  --royal-500: #3270d0;
+  --royal-600: #0b4fb3;
+  --royal-700: #093f92;
+  --royal-800: #073274;
+
+  --sun-400: #ffd200;
+  --sun-500: #f2c200;
+}
+
+/* Layer 2: purpose, light. Also what a page gets before the theme script has run, and what the
+   pages of a summary report always get: paper is light in the dark theme too. */
+:root, :root[data-theme="light"], .report-paper {
+  color-scheme: light;
+
+  /* Text, lines and surfaces */
+  --color-text: var(--gray-950);
+  --color-text-secondary: var(--gray-600);
+  --color-text-tertiary: var(--gray-500);
+  --color-text-disabled: var(--gray-350);
+  --color-border: var(--gray-300);
+  --color-split: var(--gray-200);
+  --color-bg-layout: var(--gray-50);
+  --color-bg-container: var(--gray-0);
+  --color-fill-1: var(--gray-25);
+  --color-fill-2: var(--gray-100);
+  --color-fill-3: var(--gray-150);
+  --color-mask: rgba(15, 17, 21, .5);
+  /* A dark patch on a light page: tooltip, avatar, workspace icon. And the text on it. */
+  --color-bg-inverse: var(--gray-900);
+  --color-on-inverse: var(--gray-0);
+
+  /* The accent: buttons, the chosen tab, links, the focus ring */
+  --primary-bg: var(--cobalt-50);
+  --primary-bg-hover: var(--cobalt-100);
+  --primary-border: var(--cobalt-200);
+  --primary-soft: var(--cobalt-400);
+  --primary: var(--cobalt-600);
+  --primary-hover: var(--cobalt-700);
+  --primary-active: var(--cobalt-800);
+  --primary-text: var(--cobalt-700);
+  --color-focus: var(--cobalt-400);
+  /* Text on a filled danger button, a member's icon in a colour, the mark of a custom date column */
+  --color-on-accent: var(--gray-0);
+  /* Text on what is filled with the accent itself: a button, a chosen day, the usual icon of a
+     member. The same as above unless a theme gives the accent a text colour of its own. */
+  --color-on-primary: var(--color-on-accent);
+  /* The page one is on, in the navigation: a pale ground with the accent as text, unless a theme fills it. */
+  --nav-current-bg: var(--primary-bg);
+  --nav-current-text: var(--primary-text);
+  /* The second colour of the mark of the app: the accent again, unless a theme has two colours. */
+  --brand-second: var(--primary);
+  /* The line around a box that stands on the page or over it: a panel, a card, a dialog, a
+     menu. The thin line of everything else, unless a theme draws its boxes in a colour. */
+  --color-frame: var(--color-split);
+  /* The sample of the theme "カプコン" on its button: its two colours, the same in every theme */
+  --theme-sample-capcom: var(--royal-600);
+  --theme-sample-capcom-second: var(--sun-400);
+
+  /* Feedback */
+  --color-success: var(--green-700);
+  --color-success-bg: var(--green-100);
+  --color-success-border: var(--green-200);
+  --color-warning: var(--amber-700);
+  --color-warning-bg: var(--amber-100);
+  --color-warning-border: var(--amber-300);
+  --color-error: var(--red-600);
+  --color-error-bg: var(--red-100);
+  --color-error-border: var(--red-200);
+  --color-info: var(--sky-700);
+  --color-info-bg: var(--sky-100);
+  --color-info-border: var(--sky-300);
+
+  /* The tag of a status: a pale ground and the deep text on it */
+  --status-todo-bg: var(--gray-150);
+  --status-todo-text: var(--gray-650);
+  --status-progress-bg: var(--cobalt-100);
+  --status-progress-text: var(--cobalt-700);
+  --status-hold-bg: var(--yellow-100);
+  --status-hold-text: var(--yellow-800);
+  --status-done-bg: var(--lime-100);
+  --status-done-text: var(--lime-800);
+
+  /* A colour a person picked. Per key: the dot, the bar of the time chart, the tag on a card
+     (background and text), and the strong step for a mark on the time chart. */
+  --hue-purple: var(--violet-400);
+  --hue-purple-bar: var(--violet-400);
+  --hue-purple-bg: var(--violet-100);
+  --hue-purple-text: var(--violet-700);
+  --hue-purple-strong: var(--violet-600);
+  --hue-orange: var(--orange-400);
+  --hue-orange-bar: var(--orange-400);
+  --hue-orange-bg: var(--orange-100);
+  --hue-orange-text: var(--orange-700);
+  --hue-orange-strong: var(--orange-600);
+  --hue-blue: var(--sky-400);
+  --hue-blue-bar: var(--sky-400);
+  --hue-blue-bg: var(--sky-100);
+  --hue-blue-text: var(--sky-700);
+  --hue-blue-strong: var(--sky-600);
+  --hue-green: var(--teal-400);
+  --hue-green-bar: var(--teal-400);
+  --hue-green-bg: var(--teal-100);
+  --hue-green-text: var(--teal-700);
+  --hue-green-strong: var(--teal-600);
+  --hue-red: var(--rose-500);
+  --hue-red-bar: var(--rose-400);
+  --hue-red-bg: var(--rose-100);
+  --hue-red-text: var(--rose-700);
+  --hue-red-strong: var(--rose-600);
+  --hue-brown: var(--brown-400);
+  --hue-brown-bar: var(--brown-400);
+  --hue-brown-bg: var(--brown-100);
+  --hue-brown-text: var(--brown-700);
+  --hue-brown-strong: var(--brown-600);
+  --hue-magenta: var(--magenta-500);
+  --hue-magenta-bar: var(--magenta-400);
+  --hue-magenta-bg: var(--magenta-100);
+  --hue-magenta-text: var(--magenta-700);
+  --hue-magenta-strong: var(--magenta-600);
+  --hue-pink: var(--pink-400);
+  --hue-pink-bar: var(--pink-400);
+  --hue-pink-bg: var(--pink-100);
+  --hue-pink-text: var(--pink-700);
+  --hue-pink-strong: var(--pink-600);
+
+  /* Charts of the card view: the parts of the volume, then the BUG grades S, A, B, Q, V */
+  --chart-bug: var(--pink-400);
+  --chart-opinion: var(--cobalt-500);
+  --chart-rest: var(--gray-150);
+  --chart-neutral: var(--gray-500);
+  --grade-s: var(--rose-400);
+  --grade-a: var(--amber-400);
+  --grade-b: var(--sky-400);
+  --grade-q: var(--teal-400);
+  --grade-v: var(--violet-400);
+
+  /* Elevation: card, popup, side panel */
+  --shadow-1: 0 1px 2px rgba(15, 17, 21, .04), 0 1px 6px -1px rgba(15, 17, 21, .03), 0 2px 4px rgba(15, 17, 21, .02);
+  --shadow-2: 0 6px 16px rgba(15, 17, 21, .08), 0 3px 6px -4px rgba(15, 17, 21, .12), 0 9px 28px 8px rgba(15, 17, 21, .05);
+  --shadow-side: 6px 0 16px rgba(15, 17, 21, .08), 3px 0 6px -4px rgba(15, 17, 21, .12);
+}
+
+/* Layer 2: purpose, dark. The same names, other palette steps. theme.js sets the attribute. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-text: var(--gray-100);
+  --color-text-secondary: var(--gray-400);
+  --color-text-tertiary: var(--gray-550);
+  --color-text-disabled: var(--gray-650);
+  --color-border: var(--gray-750);
+  --color-split: var(--gray-800);
+  --color-bg-layout: var(--gray-950);
+  --color-bg-container: var(--gray-900);
+  --color-fill-1: var(--gray-875);
+  --color-fill-2: var(--gray-850);
+  --color-fill-3: var(--gray-800);
+  --color-mask: rgba(0, 0, 0, .6);
+  --color-bg-inverse: var(--gray-700);
+  --color-on-inverse: var(--gray-0);
+
+  --primary-bg: var(--cobalt-950);
+  --primary-bg-hover: var(--cobalt-900);
+  --primary-border: var(--cobalt-750);
+  --primary-soft: var(--cobalt-600);
+  --primary: var(--cobalt-500);
+  --primary-hover: var(--cobalt-400);
+  --primary-active: var(--cobalt-300);
+  --primary-text: var(--cobalt-300);
+  --color-focus: var(--cobalt-500);
+  --color-on-accent: var(--gray-950);
+
+  --color-success: var(--green-400);
+  --color-success-bg: var(--green-900);
+  --color-success-border: var(--green-800);
+  --color-warning: var(--amber-400);
+  --color-warning-bg: var(--amber-900);
+  --color-warning-border: var(--amber-800);
+  --color-error: var(--red-400);
+  --color-error-bg: var(--red-900);
+  --color-error-border: var(--red-800);
+  --color-info: var(--sky-400);
+  --color-info-bg: var(--sky-900);
+  --color-info-border: var(--sky-800);
+
+  --status-todo-bg: var(--gray-800);
+  --status-todo-text: var(--gray-400);
+  --status-progress-bg: var(--cobalt-900);
+  --status-progress-text: var(--cobalt-300);
+  --status-hold-bg: var(--yellow-900);
+  --status-hold-text: var(--yellow-400);
+  --status-done-bg: var(--lime-900);
+  --status-done-text: var(--lime-400);
+
+  /* A bar carries light text here, so it takes a deeper step than the dot. */
+  --hue-purple: var(--violet-400);
+  --hue-purple-bar: var(--violet-500);
+  --hue-purple-bg: var(--violet-900);
+  --hue-purple-text: var(--violet-300);
+  --hue-purple-strong: var(--violet-300);
+  --hue-orange: var(--orange-400);
+  --hue-orange-bar: var(--orange-600);
+  --hue-orange-bg: var(--orange-900);
+  --hue-orange-text: var(--orange-300);
+  --hue-orange-strong: var(--orange-300);
+  --hue-blue: var(--sky-400);
+  --hue-blue-bar: var(--sky-600);
+  --hue-blue-bg: var(--sky-900);
+  --hue-blue-text: var(--sky-300);
+  --hue-blue-strong: var(--sky-300);
+  --hue-green: var(--teal-400);
+  --hue-green-bar: var(--teal-600);
+  --hue-green-bg: var(--teal-900);
+  --hue-green-text: var(--teal-300);
+  --hue-green-strong: var(--teal-300);
+  --hue-red: var(--rose-500);
+  --hue-red-bar: var(--rose-600);
+  --hue-red-bg: var(--rose-900);
+  --hue-red-text: var(--rose-300);
+  --hue-red-strong: var(--rose-300);
+  --hue-brown: var(--brown-400);
+  --hue-brown-bar: var(--brown-600);
+  --hue-brown-bg: var(--brown-900);
+  --hue-brown-text: var(--brown-300);
+  --hue-brown-strong: var(--brown-300);
+  --hue-magenta: var(--magenta-500);
+  --hue-magenta-bar: var(--magenta-600);
+  --hue-magenta-bg: var(--magenta-900);
+  --hue-magenta-text: var(--magenta-300);
+  --hue-magenta-strong: var(--magenta-300);
+  --hue-pink: var(--pink-400);
+  --hue-pink-bar: var(--pink-600);
+  --hue-pink-bg: var(--pink-900);
+  --hue-pink-text: var(--pink-300);
+  --hue-pink-strong: var(--pink-300);
+
+  --chart-bug: var(--pink-400);
+  --chart-opinion: var(--cobalt-500);
+  --chart-rest: var(--gray-750);
+  --chart-neutral: var(--gray-500);
+  --grade-s: var(--rose-400);
+  --grade-a: var(--amber-400);
+  --grade-b: var(--sky-400);
+  --grade-q: var(--teal-400);
+  --grade-v: var(--violet-400);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 6px -1px rgba(0, 0, 0, .2);
+  --shadow-2: 0 6px 16px rgba(0, 0, 0, .45), 0 3px 6px -4px rgba(0, 0, 0, .5), 0 9px 28px 8px rgba(0, 0, 0, .3);
+  --shadow-side: 6px 0 16px rgba(0, 0, 0, .45), 3px 0 6px -4px rgba(0, 0, 0, .5);
+}
+
+/* Layer 2: purpose, "カプコン". A theme beside light and dark (theme.js sets the attribute).
+   The screen is the light one - the same grounds, text and data colours, which :root gives -
+   and the accent is the two colours of the Capcom mark: what is filled (a button, a chosen
+   day, the page one is on, a member's icon) is the blue and carries yellow text; links and
+   chosen tabs are the blue. Only the names of the accent are given again here. The pages of a
+   summary report keep the usual accent, as in every theme (.report-paper). */
+:root[data-theme="capcom"] {
+  --primary-bg: var(--royal-50);
+  --primary-bg-hover: var(--royal-100);
+  --primary-border: var(--royal-200);
+  --primary-soft: var(--royal-400);
+  --primary: var(--royal-600);
+  --primary-hover: var(--royal-700);
+  --primary-active: var(--royal-800);
+  --primary-text: var(--royal-700);
+  --color-focus: var(--royal-400);
+  --color-on-primary: var(--sun-400);
+  --nav-current-bg: var(--primary);
+  --nav-current-text: var(--color-on-primary);
+  --brand-second: var(--sun-500);
+  --color-frame: var(--royal-600);
+  --status-progress-bg: var(--royal-100);
+  --status-progress-text: var(--royal-700);
+  --chart-opinion: var(--royal-500);
+}
+
+* { box-sizing: border-box; }
+/* accent-color: checkboxes, radio buttons and progress bars take the accent on every page. */
+body { margin: 0; font: var(--weight-regular) var(--font-base)/var(--line-height) var(--font-family); color: var(--color-text); background: var(--color-bg-layout); accent-color: var(--primary); }
+[hidden] { display: none !important; }
+button, input, select, textarea { font: inherit; }
+a { color: var(--primary-text); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { line-height: 1.4; font-weight: var(--weight-strong); }
+strong, b, th { font-weight: var(--weight-strong); }
+h1 { font-size: var(--font-lg); }
+h2 { font-size: var(--font-xl); }
+h3 { font-size: var(--font-lg); margin-bottom: var(--space-3); }
+h4 { font-size: var(--font-base); margin-top: var(--space-3); }
+.sr-only, .svg-sprite { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Shared controls and feedback */
+button {
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: var(--color-on-primary);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+button:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+button:disabled { cursor: not-allowed; opacity: .5; }
+button.secondary { background: var(--color-bg-container); border-color: var(--color-border); color: var(--color-text); }
+/* A button that is only an icon, as wide as it is high. Its name is the tooltip. */
+button.icon-square { display: inline-grid; place-items: center; flex: none; width: var(--control-height); padding: 0; }
+button.icon-square .icon { width: 16px; height: 16px; }
+button.secondary:hover, .text-button:hover, .icon-button:hover { background: var(--primary-bg); color: var(--primary-text); }
+/* An action that cannot be undone, such as deleting a row */
+button.danger, button.danger:hover { background: var(--color-error); border-color: var(--color-error); color: var(--color-on-accent); }
+button.danger:hover { opacity: .85; }
+.icon-button, .text-button {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+.icon-button { display: grid; place-items: center; width: var(--control-height); height: var(--control-height); padding: 0; border-radius: var(--radius); flex: none; }
+.text-button { color: var(--primary-text); padding: 0 var(--space-2); min-height: var(--control-height-sm); font-weight: var(--weight-regular); text-align: left; }
+/* One step back or ahead (a day, a week): an arrow on each side of what is shown. */
+.step-button { border: 1px solid var(--color-border); }
+.step-button .icon { width: 12px; height: 12px; }
+.step-button.is-back .icon { transform: rotate(180deg); }
+.row-title { color: var(--color-text); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+label { display: grid; gap: var(--space-1); font-size: var(--font-base); font-weight: var(--weight-regular); color: var(--color-text); }
+input, select, textarea {
+  min-width: 0;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-bg-container);
+}
+input:hover, select:hover, textarea:hover { border-color: var(--primary-soft); }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: 2px solid var(--primary-bg-hover); outline-offset: 0; }
+input:disabled, select:disabled, textarea:disabled { color: var(--color-text-disabled); background: var(--color-fill-2); border-color: var(--color-border); cursor: not-allowed; }
+input[type="checkbox"], input[type="radio"] { min-height: 0; padding: 0; accent-color: var(--primary); }
+textarea { width: 100%; resize: vertical; }
+input::placeholder, textarea::placeholder { color: var(--color-text-tertiary); }
+/* Alert: stays inside the panel or dialog it belongs to. */
+.status { margin-bottom: var(--space-4); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-success-border); border-radius: var(--radius); background: var(--color-success-bg); color: var(--color-text); font-size: var(--font-base); }
+.status.error { border-color: var(--color-error-border); background: var(--color-error-bg); color: var(--color-error); }
+/* Message: global feedback that floats above the page and closes by itself. */
+.toast {
+  position: fixed;
+  inset: var(--space-4) auto auto 50%;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: min(560px, calc(100vw - var(--space-6)));
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-bg-container);
+  color: var(--color-text);
+  box-shadow: var(--shadow-2);
+  transform: translateX(-50%);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.toast.is-open { display: flex; }
+.toast::before { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); content: ""; }
+.toast.error::before { background: var(--color-error); }
+.eyebrow, .muted, .hint { color: var(--color-text-secondary); font-size: var(--font-sm); }
+.eyebrow { font-weight: var(--weight-medium); letter-spacing: .08em; margin-bottom: var(--space-1); }
+.hint { margin-top: var(--space-2); overflow-wrap: anywhere; }
+/* A hint that has nothing to say takes no room. */
+.hint:empty { display: none; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-fill-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-sm);
+  line-height: 20px;
+  white-space: nowrap;
+}
+.tag-accent { color: var(--primary-text); background: var(--primary-bg); border-color: var(--primary-border); }
+.tag-success { color: var(--color-success); background: var(--color-success-bg); border-color: var(--color-success-border); }
+.tag-warning { color: var(--color-warning); background: var(--color-warning-bg); border-color: var(--color-warning-border); }
+.tag-error { color: var(--color-error); background: var(--color-error-bg); border-color: var(--color-error-border); }
+/* The status of a version, task or language row, on every page: no line, the colour says which. */
+/* Every status tag is as wide as the longest name (three characters), so a column of them lines up. */
+.tag-status { justify-content: center; min-width: calc(3em + var(--space-4) + 2px); border-color: transparent; background: var(--status-todo-bg); color: var(--status-todo-text); font-weight: var(--weight-medium); }
+.tag-status[data-status="progress"] { background: var(--status-progress-bg); color: var(--status-progress-text); }
+.tag-status[data-status="hold"] { background: var(--status-hold-bg); color: var(--status-hold-text); }
+.tag-status[data-status="done"] { background: var(--status-done-bg); color: var(--status-done-text); }
+/* Radio choices shown as a row of options. */
+.choice-group { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); }
+.choice-label { color: var(--color-text-secondary); }
+.choice { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.choice:has(input:disabled) { color: var(--color-text-disabled); cursor: not-allowed; }
+
+/* Shared page controls */
+.inline-field { display: flex; align-items: center; gap: var(--space-2); }
+.section-title { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.panel { background: var(--color-bg-container); border: 1px solid var(--color-frame); border-radius: var(--radius-lg); padding: 16px 20px; box-shadow: var(--shadow-1); }
+.settings-layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); padding: 0; min-height: 360px; }
+.settings-nav { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-inline-end: 1px solid var(--color-split); }
+.settings-nav a { padding: 8px 12px; border-radius: var(--radius); color: var(--color-text); text-decoration: none; }
+.settings-nav a:hover, .settings-nav a[aria-current] { color: var(--primary-text); background: var(--primary-bg); }
+.settings-nav a[aria-current] { font-weight: var(--weight-medium); }
+.settings-content { min-width: 0; padding: 20px 24px; }
+.settings-content h2 { font-size: var(--font-lg); margin-bottom: var(--space-2); }
+.settings-fields { min-width: 0; padding: 0; margin: 0; border: 0; }
+.settings-content .status { margin-block: var(--space-2); }
+.settings-fields input[aria-invalid="true"] { border-color: var(--color-error); }
+/* Permissions: administrators, members who see confidential titles, the visibility of each title */
+/* Settings > members: each member and the Windows user name they log in to a PC with. */
+.member-table { min-width: 0; margin-top: var(--space-4); }
+.member-name { display: flex; align-items: center; gap: var(--space-2); }
+/* A member whose use was stopped stays in the list, greyed. */
+.member-table tr.is-stopped .member-name { color: var(--color-text-tertiary); }
+.identity-field { margin-top: var(--space-4); }
+.member-name .profile-avatar, .preference-color .profile-avatar { width: 28px; height: 28px; }
+/* The member's own settings: the colours an icon can have, each shown as the icon would look. */
+.preference-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2) var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.preference-colors legend { padding: 0; margin-bottom: var(--space-2); }
+.preference-color { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.member-table th[scope="row"] { font-weight: var(--weight-regular); overflow-wrap: anywhere; }
+.member-table td { vertical-align: middle; }
+/* Narrow screens scroll the table sideways; the names and the headings keep their lines. */
+.member-table thead th { white-space: nowrap; }
+.member-table th[scope="row"] { min-width: 140px; }
+.member-link input { width: min(200px, 100%); min-width: 120px; }
+.member-name input { flex: 1; width: 100%; min-width: 100px; }
+.member-link .text-button { margin-top: var(--space-1); }
+/* The state of an account, and what stands in the way of a login: tags of one width each. */
+.account-tags { display: flex; gap: var(--space-1); }
+.account-tags .tag { justify-content: center; min-width: calc(4em + var(--space-4) + 2px); }
+.member-table .actions { flex-wrap: nowrap; gap: 0; white-space: nowrap; }
+/* Settings > import: the file, which column is what, the trial run and the history. */
+.import-file, .import-options { flex-wrap: wrap; margin-bottom: var(--space-3); }
+.import-options > .muted { align-self: center; }
+.import-work { display: grid; gap: var(--space-3); }
+.import-table, .import-counts, .import-runs { min-width: 0; }
+.import-table th[scope="row"] { font-weight: var(--weight-regular); overflow-wrap: anywhere; }
+.import-table select { width: min(280px, 100%); }
+.import-sample { max-width: 260px; overflow: hidden; color: var(--color-text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.import-fixed { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+.import-fixed legend { padding: 0; margin-bottom: var(--space-1); color: var(--color-text-secondary); font-size: var(--font-sm); }
+.import-failure { color: var(--color-error); }
+#importRunsWrap { margin-top: var(--space-5); }
+.import-progress { display: flex; align-items: center; gap: var(--space-3); }
+.import-progress progress { flex: 1; min-width: 0; height: 8px; accent-color: var(--primary); }
+.import-progress span { flex: none; font-variant-numeric: tabular-nums; }
+.import-result { display: grid; gap: var(--space-2); }
+.import-result .status { margin: 0; }
+.import-counts { width: auto; }
+.import-counts td.is-number, .import-runs td.is-number { text-align: end; font-variant-numeric: tabular-nums; }
+.import-problems { margin: 0; padding-inline-start: var(--space-5); color: var(--color-error); }
+/* The lines of a file that were not taken, opened from their number in the list of the imports. */
+.import-reasons summary { cursor: pointer; }
+.import-reasons .import-problems { margin-top: var(--space-1); text-align: start; font-variant-numeric: normal; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .import-fixed { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The member's own password, under the colours of the icon. */
+.preference-password { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-split); }
+.preference-password[hidden] { display: none; }
+.preference-password h3 { font-size: var(--font-base); }
+.preference-password button { justify-self: start; }
+.permission-table { min-width: 0; margin-bottom: var(--space-5); }
+.permission-table th[scope="row"] { font-weight: var(--weight-regular); overflow-wrap: anywhere; }
+.permission-table select { width: 100%; max-width: 200px; }
+/* The members or titles a person chose (Ctrl or Shift and a click): what is set in one is set in all. */
+.permission-table tr.is-chosen > * { background: var(--primary-bg-hover); }
+@media (max-width: 760px) {
+  .panel.settings-layout { grid-template-columns: minmax(0, 1fr); padding: 0; min-height: auto; }
+  .settings-nav { flex-flow: row wrap; border-inline-end: 0; border-bottom: 1px solid var(--color-split); }
+  .settings-content { padding: 16px; }
+}
+.form-row { display: flex; align-items: end; gap: var(--space-2); }
+/* The place for the folders of the titles follows the data folder (constraint work-folder-root). */
+.settings-folder-root { margin-top: var(--space-4); }
+.settings-folder-root[hidden] { display: none; }
+/* The rarely used tool of the data folder settings stands apart, below the folder itself. */
+.settings-folder-tool { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5); }
+.settings-folder-tool[hidden] { display: none; }
+.grow { flex: 1; }
+.form-footer { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+.form-footer.section-title { justify-content: space-between; }
+
+/* Tables and hierarchy */
+.list-panel { padding: 0; overflow: hidden; }
+.list-notice, .setup-link { display: block; margin: 0; padding: 16px 16px; }
+.setup-link { padding-top: 0; }
+.table-wrap { overflow-x: auto; }
+.records-table { margin-top: var(--space-4); }
+table { width: 100%; min-width: 650px; border-collapse: collapse; text-align: left; }
+th, td { padding: 8px var(--space-3); border-bottom: 1px solid var(--color-split); vertical-align: middle; }
+thead th { color: var(--color-text-secondary); font-size: var(--font-sm); background: var(--color-fill-1); }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody tr:hover { background: var(--color-fill-2); }
+.records-table td:first-child { font: 12px Consolas, monospace; overflow-wrap: anywhere; max-width: 260px; }
+.records-table td:nth-child(3) { font-size: var(--font-sm); overflow-wrap: anywhere; }
+.empty { text-align: center; color: var(--color-text-secondary); padding: var(--space-5); }
+
+/* Statistic cards: label, large value, tinted icon. */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-4); }
+.stat-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-1) var(--space-3); }
+.stat-label { color: var(--color-text-secondary); }
+.stat-value { grid-column: 1; font-size: var(--font-2xl); line-height: 1.35; font-variant-numeric: tabular-nums; }
+.stat-icon { grid-area: 1 / 2 / span 2; display: grid; place-items: center; width: var(--control-height-lg); height: var(--control-height-lg); border-radius: var(--radius); }
+.stat-purple { color: var(--primary); background: var(--primary-bg-hover); }
+.stat-orange { color: var(--hue-orange-text); background: var(--hue-orange-bg); }
+.stat-blue { color: var(--color-info); background: var(--color-info-bg); }
+.stat-green { color: var(--color-success); background: var(--color-success-bg); }
+/* A count of rows in one status takes the colours of that status tag. */
+.stat-todo { color: var(--status-todo-text); background: var(--status-todo-bg); }
+.stat-progress { color: var(--status-progress-text); background: var(--status-progress-bg); }
+.stat-hold { color: var(--status-hold-text); background: var(--status-hold-bg); }
+.stat-done { color: var(--status-done-text); background: var(--status-done-bg); }
+
+/* My tasks */
+.mytasks-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; gap: var(--space-4); }
+.mytasks-layout h3 { margin-bottom: 0; }
+.mytasks-list { display: grid; margin-top: var(--space-2); }
+.mytasks-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2);
+  border: 0;
+  border-bottom: 1px solid var(--color-split);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: var(--weight-regular);
+  text-align: start;
+}
+.mytasks-item:hover { background: var(--color-fill-1); }
+/* The archive: one line for each archived row, with the button that takes it out again. */
+/* The lines share three columns (name, facts, button), so the facts line up down the page. A row
+   below an archived row is set in by its depth and has no button: it comes back with the row above. */
+.archive-list { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.archive-item { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: 56px; padding: var(--space-2); border-bottom: 1px solid var(--color-split); }
+.archive-item:last-child { border-bottom: 0; }
+.archive-item.is-below { min-height: var(--control-height-lg); background: var(--color-fill-1); }
+.archive-main { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding-inline-start: calc(var(--depth, 0) * 20px); }
+.archive-name { display: grid; flex: 1; min-width: 0; }
+.archive-name strong { font-weight: var(--weight-medium); }
+.archive-item.is-below .archive-name strong { font-weight: var(--weight-regular); }
+.archive-name small { color: var(--color-text-secondary); font-size: var(--font-sm); }
+.archive-name strong, .archive-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.archive-meta { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The kind is as wide as its longest name (five characters), so the status after it lines up. */
+.archive-meta > .tag:first-child { justify-content: center; min-width: calc(5em + var(--space-4) + 2px); }
+.archive-item > button { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+.archive-item > button .icon { width: 14px; height: 14px; }
+.mytasks-item:last-child { border-bottom: 0; }
+.mytasks-name { display: grid; min-width: 0; }
+.mytasks-name strong { font-weight: var(--weight-medium); }
+.mytasks-name small { color: var(--color-text-secondary); font-size: var(--font-sm); }
+.mytasks-name strong, .mytasks-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mytasks-meta { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-sm); white-space: nowrap; }
+
+/* Daily entry and history */
+.daily-overview { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4); }
+.daily-overview strong { font-size: var(--font-2xl); }
+.daily-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; gap: var(--space-4); }
+.daily-viewer select { max-width: min(40vw, 200px); }
+.daily-member-head { display: flex; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); color: var(--color-text-secondary); }
+.daily-member-head:first-child { margin-top: 0; }
+.daily-counts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+.daily-layout > .panel { min-width: 0; }
+/* A member who only views has no form to fill in: the list takes the whole width. */
+.daily-layout:has(> #dailyComposer[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.daily-panel-head { align-items: flex-start; margin-bottom: var(--space-3); }
+.daily-panel-head h3 { margin-bottom: 0; white-space: nowrap; }
+/* The buttons stand beside the heading, and go under it, to the right, where the panel is narrow. */
+.daily-panel-head > .actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.daily-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+/* One item of work: kind, target, the day's numbers, then the notes. */
+.daily-item { display: grid; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--color-split); }
+.daily-item:first-child { padding-top: 0; border-top: 0; }
+.daily-item-head, .daily-item-title { display: flex; align-items: center; gap: var(--space-2); }
+.daily-item-head { justify-content: space-between; flex-wrap: wrap; }
+.daily-item-head .choice-group { margin-bottom: 0; }
+.daily-path, .daily-indirect { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-3); }
+.daily-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--space-3); }
+.daily-item select, .daily-item input:not([type="radio"]) { width: 100%; }
+.daily-item .hint { margin-top: 0; }
+.daily-more { border: 1px solid var(--color-frame); border-radius: var(--radius); background: var(--color-fill-1); }
+.daily-more > summary { padding: var(--space-2) var(--space-3); color: var(--color-text-secondary); cursor: pointer; }
+.daily-more[open] > summary { border-bottom: 1px solid var(--color-split); }
+.daily-more-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding: var(--space-3); }
+.daily-parts-fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); padding: var(--space-3); }
+.drawer.daily-mail { width: min(560px, 100vw); overflow: hidden; }
+.daily-mail[open] { display: flex; flex-direction: column; }
+.daily-mail .drawer-head h2 { margin: 0; font-size: var(--font-lg); }
+.daily-mail .dialog-body { flex: 1; min-height: 0; overflow-y: auto; grid-template-rows: auto auto; grid-auto-rows: auto; align-content: start; }
+.daily-mail .dialog-body:has(.daily-mail-editor[hidden]) { grid-template-rows: auto auto minmax(240px, 1fr); align-content: stretch; }
+.daily-mail .daily-mail-text { min-height: 240px; height: 100%; resize: none; }
+.daily-mail-bar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--space-3); }
+.daily-mail-bar > label:first-child { flex: 1; min-width: 200px; }
+.daily-mail-editor { display: grid; gap: var(--space-3); border: 1px solid var(--color-frame); border-radius: var(--radius); padding: var(--space-3); background: var(--color-fill-1); }
+.daily-mail-words { display: grid; gap: var(--space-2); }
+.daily-mail-word-row { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.daily-mail-word-row .tag { cursor: pointer; }
+.daily-mail-editor-actions { justify-content: flex-end; }
+.daily-mail-editor-actions .daily-void { margin-right: auto; }
+.daily-mail-text, .daily-mail-editor textarea { line-height: 1.6; }
+/* The texts of the titles: one under the other, each with its title and its own button to copy it. */
+.daily-mail-list { display: grid; gap: var(--space-4); align-content: start; }
+.daily-mail-item { display: grid; gap: var(--space-2); }
+.daily-mail-item-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.daily-mail-item textarea { line-height: 1.6; resize: vertical; }
+.daily-mail .dialog-foot:has(> #dailyMailCopy[hidden]) { display: none; }
+button.daily-add { width: 100%; border-style: dashed; border-color: var(--primary-border); background: var(--primary-bg); color: var(--primary-text); }
+button.daily-add:hover { border-color: var(--primary-soft); background: var(--primary-bg-hover); }
+.daily-form .form-footer { padding-top: var(--space-3); border-top: 1px solid var(--color-split); }
+.daily-records { display: grid; gap: var(--space-2); }
+.daily-record { display: grid; gap: var(--space-2); border: 1px solid var(--color-frame); border-radius: var(--radius); padding: var(--space-3); }
+.daily-record.is-editing { border-color: var(--primary-border); background: var(--primary-bg); }
+.daily-record-head { display: flex; align-items: flex-start; gap: var(--space-2); }
+.daily-record-head strong { flex: 1; min-width: 0; font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.daily-record-head .actions { flex-wrap: nowrap; gap: 0; }
+.daily-record .record-memo, .daily-record .hint { margin-top: 0; }
+.daily-record-note { white-space: pre-wrap; }
+.text-button.daily-void { color: var(--color-error); }
+.text-button.daily-void:hover { background: var(--color-error-bg); color: var(--color-error); }
+.record-meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-sm); }
+.record-memo { margin-top: var(--space-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Weekly report: mode switch, week picker, column order */
+.weekly-mode { display: inline-flex; gap: var(--space-1); padding: calc(var(--space-1) - 1px); border: 1px solid var(--color-split); border-radius: var(--radius); background: var(--color-bg-container); }
+.weekly-mode button { min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); }
+.weekly-mode button:hover { background: var(--primary-bg); color: var(--primary-text); }
+.weekly-mode button[aria-pressed="true"] { background: var(--primary-bg-hover); color: var(--primary-text); }
+.weekly-week, .weekly-columns { position: relative; }
+.weekly-week-trigger { display: inline-flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-3); font-variant-numeric: tabular-nums; }
+.weekly-week-caret { width: var(--space-3); height: var(--space-3); transform: rotate(90deg); }
+.weekly-week-panel, .weekly-columns-menu {
+  position: absolute;
+  inset: calc(100% + var(--space-1)) auto auto 0;
+  z-index: 5;
+  width: max-content;
+  min-width: 100%;
+  max-width: calc(100vw - var(--space-6));
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--color-frame);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-container);
+  box-shadow: var(--shadow-2);
+}
+.weekly-columns-menu { inset-inline: auto 0; }
+/* In a top bar that is short of room the week is shown without its years (step 1 of layout.css). */
+.weekly-range-short { display: none; }
+.topbar:is([data-fit="1"], [data-fit="2"], [data-fit="3"], [data-fit="4"]) .weekly-range-full { display: none; }
+.topbar:is([data-fit="1"], [data-fit="2"], [data-fit="3"], [data-fit="4"]) .weekly-range-short { display: inline; }
+.topbar:is([data-fit="1"], [data-fit="2"], [data-fit="3"], [data-fit="4"]) .weekly-columns > summary { padding-inline: var(--space-2); }
+/* At the last steps the week keeps its dates only. */
+.topbar:is([data-fit="3"], [data-fit="4"]) .weekly-week-trigger > .tag { display: none; }
+/* In the panel of the top bar the two modes share the line, and the order of the columns opens in place. */
+.tools-more.is-panel .weekly-mode > button { flex: 1; }
+.tools-more.is-panel .weekly-columns > summary { width: 100%; padding-inline: var(--space-3); }
+.tools-more.is-panel .weekly-columns-menu { position: static; width: auto; min-width: 0; max-width: none; max-height: none; margin-top: var(--space-2); box-shadow: none; }
+.weekly-week-options { display: grid; gap: var(--space-1); margin-block: var(--space-2); }
+.weekly-week-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(var(--space-6), auto);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-weight: var(--weight-regular);
+  text-align: start;
+}
+.weekly-week-option:hover, .weekly-week-option[aria-current] { background: var(--primary-bg); color: var(--primary-text); }
+.weekly-week-option .hint { margin: 0; text-align: end; }
+.weekly-columns > summary { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: var(--space-1) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg-container); cursor: pointer; list-style: none; }
+.weekly-columns > summary::-webkit-details-marker { display: none; }
+.weekly-columns > summary:hover, .weekly-columns[open] > summary { background: var(--primary-bg); color: var(--primary-text); }
+.weekly-columns-menu ol { display: grid; gap: var(--space-1); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.weekly-columns-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); padding: 0 var(--space-1); border-radius: var(--radius-sm); cursor: grab; }
+.weekly-columns-item:hover { background: var(--color-fill-2); }
+.weekly-columns-grip { display: grid; color: var(--color-text-tertiary); }
+.weekly-columns-up .icon { transform: rotate(-90deg); }
+.weekly-columns-down .icon { transform: rotate(90deg); }
+.weekly-notice { margin-bottom: var(--space-3); }
+
+/* Weekly ledger: title > version > task > language row */
+.weekly-ledger { min-width: 1440px; table-layout: fixed; font-size: var(--font-sm); }
+.weekly-ledger th, .weekly-ledger td { padding: var(--space-2) var(--space-3); }
+.weekly-ledger thead th { vertical-align: bottom; overflow-wrap: anywhere; }
+.weekly-ledger .is-number { text-align: right; font-variant-numeric: tabular-nums; }
+.weekly-ledger .is-center { text-align: center; }
+/* The comment column is the widest: it holds sentences, the others a name, a tag or a figure. */
+.weekly-col-name { width: 16%; }
+.weekly-col-note { width: 22.7%; }
+.weekly-col-status { width: 5.4%; }
+.weekly-col-progress { width: 7%; }
+.weekly-col-volume, .weekly-col-planned, .weekly-col-week, .weekly-col-actual, .weekly-col-remaining { width: 5.3%; }
+.weekly-col-budget { width: 9.8%; }
+.weekly-col-revised, .weekly-col-cost { width: 6.3%; }
+.weekly-ledger-total > td { background: var(--primary-bg-hover); color: var(--primary-text); font-weight: var(--weight-strong); }
+.weekly-ledger-title > td { background: var(--primary-bg); font-weight: var(--weight-medium); }
+.weekly-ledger-row.is-archived, .weekly-ledger .is-muted > td { color: var(--color-text-tertiary); }
+.weekly-ledger-name { display: flex; align-items: center; gap: var(--space-2); min-width: 0; padding-inline-start: calc(var(--weekly-depth, 0) * var(--space-4)); }
+.weekly-expand { flex: none; width: var(--control-height-sm); height: var(--control-height-sm); min-height: 0; }
+.weekly-expand .icon { width: var(--space-3); height: var(--space-3); }
+.weekly-expand[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.weekly-dot { flex: none; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-sm); background: var(--title-dot, var(--hue-purple)); }
+/* One step lighter for each level: title, version, task, language row. */
+.weekly-dot.depth-1 { opacity: .75; }
+.weekly-dot.depth-2 { opacity: .5; }
+.weekly-dot.depth-3 { opacity: .3; }
+.weekly-row-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.weekly-row-name { padding: 0; color: inherit; font-weight: var(--weight-medium); }
+button.weekly-row-name:hover { background: transparent; color: var(--primary-text); text-decoration: underline; }
+.weekly-ledger-name .tag { flex: none; }
+.weekly-title-meta .tag { margin-inline-end: var(--space-1); }
+.weekly-title-meta .hint { display: block; margin-top: var(--space-1); font-weight: var(--weight-regular); }
+.weekly-revision { color: var(--color-text-secondary); font-weight: var(--weight-regular); }
+.weekly-ledger td.weekly-note { vertical-align: top; border-inline-start: 1px solid var(--color-split); background: var(--color-fill-1); }
+.weekly-note textarea { display: block; min-height: var(--control-height-lg); padding: var(--space-1) var(--space-2); border-color: transparent; background: transparent; font-size: var(--font-sm); field-sizing: content; }
+.weekly-note textarea:hover, .weekly-note textarea:focus { border-color: var(--primary-soft); background: var(--color-bg-container); }
+.weekly-note-status { display: block; margin-top: var(--space-1); }
+.weekly-note-status:empty { display: none; }
+.weekly-note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.weekly-note-text.is-empty { color: var(--color-text-tertiary); }
+.weekly-progress { display: grid; gap: var(--space-1); }
+.weekly-progress progress { width: 100%; height: var(--space-1); border: 0; border-radius: var(--radius-sm); background: var(--color-fill-3); appearance: none; }
+.weekly-progress progress::-webkit-progress-bar { border-radius: var(--radius-sm); background: var(--color-fill-3); }
+.weekly-progress progress::-webkit-progress-value { border-radius: var(--radius-sm); background: var(--primary); }
+.weekly-progress progress::-moz-progress-bar { border-radius: var(--radius-sm); background: var(--primary); }
+.weekly-progress-change { color: var(--color-text-tertiary); }
+.weekly-progress-change.is-up { color: var(--color-success); }
+.weekly-progress-change.is-down, .weekly-negative { color: var(--color-error); }
+.weekly-submit-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.weekly-submit-list .choice { flex-wrap: wrap; }
+.weekly-submit-list .hint { margin: 0; }
+.weekly-error { color: var(--color-error); }
+
+/* Summary reports: the list of reports */
+#reportNew, .report-add button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); }
+#reportNew .icon, .report-add .icon { width: 14px; height: 14px; }
+.report-list { margin: 0; padding: 0; list-style: none; }
+.report-list li + li { border-top: 1px solid var(--color-split); }
+.report-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-4); border: 0; border-radius: 0; background: transparent; color: var(--color-text); font-weight: var(--weight-regular); text-align: left; }
+.report-item:hover { background: var(--color-fill-1); }
+.report-item-name { display: grid; min-width: 0; }
+.report-item-name strong { font-weight: var(--weight-medium); }
+.report-item-name small { color: var(--color-text-secondary); font-size: var(--font-sm); }
+.report-item-name strong, .report-item-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-item-meta { display: flex; align-items: center; flex: none; gap: var(--space-3); color: var(--color-text-secondary); font-size: var(--font-sm); font-variant-numeric: tabular-nums; }
+/* The four occasions are told apart at a glance when their tags are one width. */
+.report-item-meta .tag { justify-content: center; min-width: calc(4em + var(--space-4) + 2px); }
+
+/* Summary reports: one report, its blocks on the left and its pages on the right */
+/* An open report has its name, its dates and its buttons in the top bar, in place of the name of the page. */
+.page-tools > .report-bar { display: flex; align-items: center; flex: 1; gap: var(--space-2); min-width: 0; overflow: hidden; }
+.report-bar > * { flex: none; }
+.page-tools:has(> .report-bar:not([hidden])) { flex: 1; min-width: 0; }
+/* The name gives way down to a few letters and the scope takes what is left; measured, the bar
+   counts the name at its least and the scope not at all. */
+.topbar.is-measuring .page-tools:has(> .report-bar:not([hidden])), .topbar.is-measuring .report-bar { flex: none; }
+.topbar.is-measuring .report-scope { display: none; }
+.topbar.is-measuring .report-title-input { width: 8em; }
+.topbar[data-fit="3"] .report-title-input { min-width: 5em; }
+.topbar[data-fit="3"].is-measuring .report-title-input { width: 5em; }
+.topbar[data-fit="4"] .report-title-input { min-width: 3em; }
+.topbar[data-fit="4"].is-measuring .report-title-input { width: 3em; }
+.topbar:has([data-page-tools="reports"]:not([hidden]) > .report-bar:not([hidden])) .page-toolbar-host { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.report-as-of { flex: none; color: var(--color-text-secondary); font-size: var(--font-sm); }
+.report-version, .report-visibility { flex: none; max-width: 100%; }
+/* A finalized version is only looked at: the pages take the whole width, and its name is not a field. */
+.report-editor.is-viewing .report-side { display: none; }
+.report-editor.is-viewing .report-work { grid-template-columns: minmax(0, 1fr); }
+.report-editor.is-viewing .report-pages { width: 100%; max-width: 1100px; margin-inline: auto; }
+.report-bar.is-viewing .report-title-input:is(:hover, :focus) { border-color: transparent; outline: 0; }
+/* The button that waits for its second press to finalize: one shade step down, not a warning. */
+.report-bar button.is-armed { background: var(--primary-bg-hover); border-color: var(--primary); color: var(--primary-text); }
+.report-back .icon { transform: rotate(180deg); }
+.report-title-input { field-sizing: content; flex: 0 1 auto; min-width: 8em; max-width: 100%; border-color: transparent; background: transparent; font-size: var(--font-lg); font-weight: var(--weight-strong); }
+.report-scope { flex: 1; min-width: 0; overflow: hidden; color: var(--color-text-secondary); font-size: var(--font-sm); text-overflow: ellipsis; white-space: nowrap; }
+.report-work { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+/* The blocks stay in view under the top bar while the pages scroll; when the side is taller than the window it scrolls by itself. */
+.report-side { position: sticky; top: calc(var(--layout-topbar-height, var(--layout-header-height)) + var(--space-4)); display: grid; gap: var(--space-4); min-width: 0; max-height: calc(100vh - var(--layout-topbar-height, var(--layout-header-height)) - var(--space-4) * 2); overflow-y: auto; }
+.report-block-panel { padding: var(--space-2); }
+.report-blocks { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.report-block { display: flex; align-items: center; min-width: 0; border-radius: var(--radius); }
+.report-block.is-chosen { background: var(--primary-bg); }
+.report-block-pick { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-width: 0; padding: var(--space-1) var(--space-2); border: 0; background: transparent; color: var(--color-text); font-weight: var(--weight-regular); text-align: left; }
+.report-block-pick:hover { background: transparent; color: var(--primary-text); }
+.report-block.is-chosen .report-block-pick { color: var(--primary-text); font-weight: var(--weight-medium); }
+.report-block-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-block-pick .icon { width: 16px; height: 16px; }
+.report-block-step .icon { width: 12px; height: 12px; transform: rotate(90deg); }
+.report-block-step.is-up .icon { transform: rotate(-90deg); }
+.report-block-step:disabled { opacity: .25; }
+.report-add { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--color-split); }
+.report-add button { padding-inline: var(--space-2); white-space: nowrap; }
+.report-block-form, .report-table-settings { display: grid; gap: var(--space-3); }
+.report-block-form fieldset, #reportDialog fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.report-block-form legend, #reportDialog legend { padding: 0; margin-bottom: var(--space-1); }
+.report-checks, .report-kinds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+/* The rows a block shows: the rows of the pages as a list of boxes, a level further in for every level down. */
+.report-rows { display: grid; gap: 2px; max-height: 232px; overflow-y: auto; padding: var(--space-1) var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.report-rows .custom-check { min-width: 0; min-height: 24px; padding-inline-start: calc(var(--level, 0) * 16px); }
+.report-rows .custom-check span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-rows .custom-check.is-off { color: var(--color-text-disabled); }
+#reportRowsAll { margin-top: var(--space-1); }
+/* The titles of a report: one line for each title. */
+.report-block-delete { justify-self: end; }
+/* A delete button that was pressed once and waits for the second press. */
+.report-editor button.danger { color: var(--color-on-accent); }
+.report-fiscal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.report-fiscal:has(> label[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.report-fiscal:not(:has(> label:not([hidden]))) { display: none; }
+.report-period { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.report-period input { flex: 1; }
+
+/* Summary reports: the pages. A page is drawn 1280 by 720 and scaled to the room it has, so the
+   screen and the PDF show the same sheet. Paper is light whatever the theme (.report-paper). */
+.report-pages { display: grid; gap: var(--space-4); min-width: 0; --page-scale: 1; }
+.report-page-frame { aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--color-split); border-radius: var(--radius); background: var(--color-bg-container); box-shadow: var(--shadow-1); }
+.report-page-frame .report-page { transform: scale(var(--page-scale)); transform-origin: 0 0; }
+.report-page { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; width: 1280px; height: 720px; padding: 56px 72px 36px; overflow: hidden; background: var(--color-bg-container); color: var(--color-text); }
+.report-page-head h3 { margin: 0 0 24px; padding-bottom: 14px; overflow: hidden; border-bottom: 3px solid var(--primary); font-size: 32px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.report-page-body { min-height: 0; overflow: hidden; }
+.report-page-body.has-caption-side { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 40px; align-items: start; }
+.report-page-body.has-caption-below .report-page-caption { margin-top: 20px; }
+.report-page-text { font-size: 24px; line-height: 1.75; overflow-wrap: anywhere; white-space: pre-wrap; }
+.report-page-caption { color: var(--color-text-secondary); font-size: 18px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
+.report-page-empty { color: var(--color-text-secondary); font-size: 22px; }
+.report-page-foot { display: flex; justify-content: space-between; gap: 24px; padding-top: 12px; color: var(--color-text-tertiary); font-size: 16px; font-variant-numeric: tabular-nums; }
+.report-page-foot span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-table { min-width: 0; font-size: 19px; font-variant-numeric: tabular-nums; }
+.report-table.is-dense { font-size: 16px; }
+.report-table th, .report-table td { padding: 6px 12px; line-height: 1.4; white-space: nowrap; }
+.report-table td, .report-table thead th { text-align: right; }
+.report-table thead th { border-bottom: 2px solid var(--color-border); background: transparent; font-size: .85em; font-weight: var(--weight-medium); }
+/* The name takes the room the figures leave and is cut short when it does not fit. */
+.report-table tbody th { width: 100%; min-width: 180px; max-width: 0; padding-inline-start: calc(12px + var(--level, 0) * 22px); overflow: hidden; font-weight: var(--weight-regular); text-overflow: ellipsis; }
+.report-table tbody tr:hover { background: transparent; }
+.report-table tr.is-level-0 > * { background: var(--color-fill-1); font-weight: var(--weight-strong); }
+.report-table tr.is-archived { color: var(--color-text-tertiary); }
+.report-table thead .report-table-corner { color: var(--color-text-secondary); text-align: left; }
+/* Charts: plain boxes, so the PDF shows what the screen shows. A row is a name, its bar and its
+   value; the value is always written out, and stacked parts keep a gap of the paper between them. */
+.report-chart { font-size: 19px; font-variant-numeric: tabular-nums; }
+.report-chart-legend { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 14px; color: var(--color-text-secondary); font-size: 16px; line-height: 22px; }
+.report-chart-key { display: inline-flex; align-items: center; gap: 8px; }
+.report-chart-swatch { width: 14px; height: 14px; border-radius: 3px; }
+.report-chart-row { display: grid; grid-template-columns: 300px minmax(0, 1fr) 96px; align-items: center; gap: 16px; height: 50px; border-bottom: 1px solid var(--color-split); }
+.report-chart-name { display: grid; min-width: 0; line-height: 1.25; }
+.report-chart-name > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-chart-name small { color: var(--color-text-tertiary); font-size: 13px; }
+.report-chart-value { font-weight: var(--weight-medium); text-align: right; }
+.report-chart-track { display: block; height: 18px; overflow: hidden; border-radius: 4px; background: var(--chart-rest); }
+.report-chart-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--primary); }
+.report-chart-area { display: block; min-width: 0; }
+.report-chart-stack { display: flex; gap: 2px; min-width: 4px; height: 26px; }
+.report-chart-part { display: grid; flex: 1 1 0; place-items: center; min-width: 2px; overflow: hidden; color: var(--color-text); font-size: 14px; white-space: nowrap; }
+.report-chart-part:last-child { border-radius: 0 4px 4px 0; }
+.report-chart .is-bugS { background: var(--grade-s); }
+.report-chart .is-bugA { background: var(--grade-a); }
+.report-chart .is-bugB { background: var(--grade-b); }
+.report-chart .is-bugQ { background: var(--grade-q); }
+.report-chart .is-bugV { background: var(--grade-v); }
+.report-chart .is-opinionCount { background: var(--chart-neutral); }
+/* A total whose breakdown is not known is an outline, not a fill. */
+.report-chart .is-unknown { background: transparent; box-shadow: inset 0 0 0 2px var(--color-border); }
+.report-chart .is-plan { background: var(--primary-soft); }
+.report-chart .is-actual { background: var(--primary); }
+.report-chart.is-costChart .report-chart-row { grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1fr); gap: 32px; height: 104px; }
+.report-chart.is-costChart .report-chart-head { height: 30px; color: var(--color-text-secondary); font-size: 16px; }
+.report-chart-group { display: grid; gap: 8px; min-width: 0; }
+/* Without its half of money, the chart of hours and budget gives the hours the whole width. */
+.report-chart.is-costChart.is-hours-only .report-chart-row { grid-template-columns: 240px minmax(0, 1fr); }
+.report-chart-line { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 17px; white-space: nowrap; }
+/* The bar leaves room for its value, which stands right after it. */
+.report-chart-bar { flex: none; width: calc((100% - 190px) * var(--share, 0)); min-width: 2px; height: 18px; border-radius: 0 4px 4px 0; }
+/* The gantt: a row is its name, its lane on the time axis and its dates as text. */
+.report-gantt-row { display: grid; grid-template-columns: 280px minmax(0, 1fr) 150px; align-items: center; gap: 16px; height: 40px; border-bottom: 1px solid var(--color-split); }
+.report-gantt-head { height: 28px; color: var(--color-text-secondary); font-size: 14px; }
+.report-gantt-name { padding-inline-start: calc(var(--level, 0) * 20px); overflow: hidden; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
+.report-gantt-row.is-level-0 .report-gantt-name { font-weight: var(--weight-strong); }
+.report-gantt-row.is-archived { color: var(--color-text-tertiary); }
+.report-gantt-lane { position: relative; display: block; height: 100%; }
+.report-gantt-label { position: absolute; bottom: 4px; padding-inline-start: 4px; white-space: nowrap; }
+.report-gantt-tick, .report-gantt-today { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--color-split); }
+.report-gantt-today { width: 2px; background: var(--color-error); }
+.report-gantt-bar { position: absolute; top: 11px; height: 18px; min-width: 4px; overflow: hidden; border-radius: 4px; background: var(--primary-soft); }
+.report-gantt-fill { display: block; height: 100%; background: var(--primary); }
+.report-gantt-dates { color: var(--color-text-secondary); font-size: 15px; text-align: right; white-space: nowrap; }
+/* The cards: six to a page, each with what the card view of the overview shows for the row. */
+.report-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 24px; }
+.report-page-body.has-caption-side .report-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.report-card { display: grid; align-content: start; gap: 3px; min-width: 0; height: 244px; padding: 12px 16px; overflow: hidden; border: 1px solid var(--color-border); border-radius: 8px; }
+.report-card > small { overflow: hidden; color: var(--color-text-tertiary); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.report-card > strong { overflow: hidden; font-size: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.report-card-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 4px; font-size: 16px; white-space: nowrap; }
+.report-card-summary b { font-size: 20px; font-weight: var(--weight-strong); }
+.report-card-summary span { color: var(--color-text-secondary); }
+.report-card-grades { display: grid; grid-template-columns: 18px minmax(0, 1fr) 44px; align-items: center; gap: 4px 10px; font-size: 14px; line-height: 20px; }
+.report-card-grades .report-chart-track { height: 10px; }
+.report-card-grades > span:last-child, .report-card-grades > span:nth-child(3n) { text-align: right; }
+.report-card-note { color: var(--color-text-tertiary); font-size: 13px; }
+
+/* The daily reports of a report, in a window of their own (the page fills it, see reports.js):
+   the name of the report and the filters stay at the top, the list scrolls under them. */
+.report-daily-window { display: flex; flex-direction: column; height: 100dvh; background: var(--color-bg-container); }
+.report-daily-top { flex: none; padding: var(--space-4) var(--space-4) 0; }
+.report-daily-top h1 { overflow-wrap: anywhere; }
+.report-daily-top p { margin-top: var(--space-1); color: var(--color-text-secondary); font-size: var(--font-sm); font-variant-numeric: tabular-nums; }
+.report-daily-filters { display: flex; gap: var(--space-2); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-split); }
+.report-daily-filters select { flex: 1; min-width: 0; }
+.report-daily-list { flex: 1; overflow-y: auto; padding: var(--space-2) var(--space-4) var(--space-4); }
+.report-daily-list h3 { margin: var(--space-4) 0 var(--space-2); color: var(--color-text-secondary); font-size: var(--font-sm); font-variant-numeric: tabular-nums; }
+.report-daily-item { padding: var(--space-2) 0; border-top: 1px solid var(--color-split); }
+.report-daily-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); color: var(--color-text-secondary); font-size: var(--font-sm); }
+.report-daily-head strong { color: var(--color-text); font-weight: var(--weight-medium); }
+.report-daily-hours { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.report-daily-text { margin-top: var(--space-1); overflow-wrap: anywhere; white-space: pre-wrap; }
+.report-daily-more { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); margin-top: var(--space-1); color: var(--color-text-secondary); font-size: var(--font-sm); overflow-wrap: anywhere; white-space: pre-wrap; }
+.report-page.is-cover { display: flex; flex-direction: column; justify-content: center; padding: 72px 96px 72px 120px; }
+.report-page.is-cover::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 28px; background: var(--primary); }
+.report-cover-kind { align-self: flex-start; padding: 4px 16px; border-radius: var(--radius); background: var(--primary); color: var(--color-on-accent); font-size: 20px; font-weight: var(--weight-medium); }
+.report-cover-title { margin: 28px 0 20px; font-size: 56px; line-height: 1.25; overflow-wrap: anywhere; }
+.report-cover-scope { color: var(--color-text-secondary); font-size: 26px; }
+.report-cover-date { margin-top: 48px; color: var(--color-text-tertiary); font-size: 20px; font-variant-numeric: tabular-nums; }
+
+/* Summary reports: the PDF comes from the print dialog, one landscape sheet to a page. */
+.report-print-area { display: none; }
+@page report-slide { size: 1280px 720px; margin: 0; }
+@media print {
+  html.is-printing-report, html.is-printing-report body { display: block; height: auto; min-height: 0; overflow: visible; }
+  html.is-printing-report body > :not(.report-print-area) { display: none !important; }
+  html.is-printing-report .report-print-area { display: block; page: report-slide; }
+  html.is-printing-report .report-page { break-after: page; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html.is-printing-report .report-page:last-child { break-after: auto; }
+}
+
+/* Native dialogs and drawers */
+dialog { color: var(--color-text); background: var(--color-bg-container); border: 1px solid var(--color-frame); box-shadow: var(--shadow-2); }
+dialog::backdrop { background: var(--color-mask); }
+.drawer { position: fixed; height: 100dvh; max-height: none; margin: 0; padding: 0; }
+.drawer-right { inset: 0 0 0 auto; width: min(440px, 100vw); max-width: none; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-split); }
+.dialog { width: min(460px, calc(100% - 28px)); padding: 0; border-radius: var(--radius-lg); }
+.dialog-head, .dialog-body, .dialog-foot { padding: var(--space-4) var(--space-5); }
+.dialog-head { border-bottom: 1px solid var(--color-split); }
+.dialog-body { display: grid; gap: var(--space-3); }
+.dialog-body .hint, .dialog-body .status { margin: 0; }
+.dialog-foot { justify-content: flex-end; border-top: 1px solid var(--color-split); }
+
+@media (max-width: 1000px) {
+  .daily-layout, .report-work, .mytasks-layout { grid-template-columns: 1fr; }
+  .report-side { position: static; max-height: none; overflow-y: visible; }
+}
+@media (max-width: 650px) {
+  .daily-path, .daily-indirect, .daily-more-fields { grid-template-columns: 1fr; }
+  .daily-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .daily-parts-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .daily-overview { align-items: flex-start; flex-direction: column; gap: var(--space-2); }
+  .daily-counts { justify-content: flex-start; }
+  /* The name and where the row stands take the first line whole; the rest goes below. */
+  .archive-list { grid-template-columns: minmax(0, 1fr) auto; }
+  .archive-item { row-gap: var(--space-2); }
+  /* The name and the button share the first line; the facts take the line below, under the name. */
+  .archive-main { grid-column: 1; }
+  .archive-name small { white-space: normal; }
+  .archive-item > button { grid-column: 2; grid-row: 1; }
+  .archive-meta { grid-column: 1 / -1; flex-wrap: wrap; padding-inline-start: calc(var(--depth, 0) * 20px + 28px); }
+  .mytasks-item { grid-template-columns: minmax(0, 1fr); }
+  .mytasks-meta { flex-wrap: wrap; }
+  .form-row { align-items: stretch; flex-direction: column; }
+  .panel:not(.list-panel, .settings-layout) { padding: 16px; }
+}

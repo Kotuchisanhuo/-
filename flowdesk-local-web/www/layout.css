@@ -1,0 +1,283 @@
+:root {
+  --layout-rail-width: 56px;
+  --layout-sider-width: 240px;
+  --layout-header-height: 64px;
+  --layout-content-gutter: clamp(16px, 3vw, 32px);
+  --layout-rail-layer: 32;
+  --layout-sider-layer: 30;
+  --layout-scrim-layer: 19;
+  --layout-header-layer: 10;
+}
+
+/* Layout: fixed navigation rail and an independent work area. */
+.app-shell { display: flex; min-height: 100vh; }
+.app-main { flex: 1; min-width: 0; }
+.side-rail {
+  position: sticky;
+  top: 0;
+  z-index: var(--layout-rail-layer);
+  flex: 0 0 var(--layout-rail-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100dvh;
+  padding: var(--space-3) var(--space-2);
+  border-right: 1px solid var(--color-split);
+  background: var(--color-bg-container);
+  box-shadow: none;
+}
+.rail-toggle { margin-bottom: 16px; color: var(--primary-text); }
+.rail-nav, .rail-title-nav { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; }
+.rail-nav { padding-bottom: 16px; border-bottom: 1px solid var(--color-split); }
+.rail-title-nav { flex: 1; min-height: 0; overflow-y: auto; margin-top: 12px; scrollbar-width: none; }
+/* A title in the rail is a block of its colour. Its name is the tooltip. */
+.rail-title { position: relative; }
+.rail-title::after { width: 16px; height: 16px; border-radius: var(--radius-sm); background: var(--title-dot, var(--hue-purple)); content: ""; }
+/* The colour of a title: its dot, its bars on the time chart, and its tag on a card. Purple is the colour without a class. */
+.title-color-orange { --title-dot: var(--hue-orange); --title-bar: var(--hue-orange-bar); --title-tag-bg: var(--hue-orange-bg); --title-tag-text: var(--hue-orange-text); }
+.title-color-blue { --title-dot: var(--hue-blue); --title-bar: var(--hue-blue-bar); --title-tag-bg: var(--hue-blue-bg); --title-tag-text: var(--hue-blue-text); }
+.title-color-green { --title-dot: var(--hue-green); --title-bar: var(--hue-green-bar); --title-tag-bg: var(--hue-green-bg); --title-tag-text: var(--hue-green-text); }
+.title-color-red { --title-dot: var(--hue-red); --title-bar: var(--hue-red-bar); --title-tag-bg: var(--hue-red-bg); --title-tag-text: var(--hue-red-text); }
+.title-color-brown { --title-dot: var(--hue-brown); --title-bar: var(--hue-brown-bar); --title-tag-bg: var(--hue-brown-bg); --title-tag-text: var(--hue-brown-text); }
+.title-color-magenta { --title-dot: var(--hue-magenta); --title-bar: var(--hue-magenta-bar); --title-tag-bg: var(--hue-magenta-bg); --title-tag-text: var(--hue-magenta-text); }
+.title-color-pink { --title-dot: var(--hue-pink); --title-bar: var(--hue-pink-bar); --title-tag-bg: var(--hue-pink-bg); --title-tag-text: var(--hue-pink-text); }
+.rail-title-nav .icon-button:focus-visible { outline-offset: -3px; }
+.rail-nav a[aria-current], .rail-title[aria-current] { position: relative; background: var(--nav-current-bg); color: var(--nav-current-text); }
+.side-rail .icon-button { width: var(--control-height-lg); height: var(--control-height-lg); }
+.rail-nav a[aria-current]::before { position: absolute; left: calc(-1 * var(--space-2)); width: 3px; height: 20px; border-radius: 0 3px 3px 0; background: var(--primary); content: ""; }
+.rail-notice { position: relative; margin-top: var(--space-2); }
+/* The bell: the number of updates by others not seen yet, and the list that opens beside the rail. */
+.activity-badge { position: absolute; inset: 2px 0 auto auto; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--color-error); color: var(--color-on-accent); font-size: 10px; font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; line-height: 1; }
+.activity-panel { position: fixed; inset: auto auto var(--space-4) calc(var(--layout-rail-width) + var(--space-2)); z-index: calc(var(--layout-rail-layer) + 1); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-2); width: min(380px, calc(100vw - var(--layout-rail-width) - var(--space-4))); max-height: min(560px, calc(100dvh - var(--space-6))); padding: var(--space-2); border: 1px solid var(--color-frame); border-radius: var(--radius-lg); background: var(--color-bg-container); box-shadow: var(--shadow-2); }
+.activity-list { display: grid; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.activity-item, .activity-item:hover { display: grid; gap: 2px; width: 100%; min-height: 0; padding: var(--space-2); border: 0; border-bottom: 1px solid var(--color-split); border-radius: 0; background: transparent; color: var(--color-text); font-weight: var(--weight-regular); text-align: start; }
+.activity-list li:last-child .activity-item { border-bottom: 0; }
+.activity-item:hover:not(:disabled) { background: var(--color-fill-1); }
+.activity-item:disabled { opacity: 1; cursor: default; }
+.activity-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-sm); }
+.activity-top strong { font-weight: var(--weight-regular); }
+.activity-top time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.activity-place { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.activity-place span { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.activity-place small { min-width: 0; overflow: hidden; color: var(--color-text-tertiary); font-size: var(--font-sm); text-overflow: ellipsis; white-space: nowrap; }
+.activity-what { color: var(--color-text-secondary); font-size: var(--font-sm); overflow-wrap: anywhere; }
+/* Not seen yet: the name of the row is set strong and a dot of the accent stands before the person. */
+.activity-item.is-unread .activity-place span { font-weight: var(--weight-strong); }
+.activity-item.is-unread .activity-top strong::before { display: inline-block; width: 6px; height: 6px; margin-inline-end: var(--space-1); border-radius: 50%; background: var(--primary); vertical-align: middle; content: ""; }
+.activity-panel .empty { padding: var(--space-4); }
+.activity-panel > button { justify-self: end; }
+.rail-profile { margin-top: var(--space-1); }
+.rail-profile, .profile-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  /* The usual icon is filled with the accent and carries its text colour; one in a colour the member chose carries the other. */
+  color: var(--avatar-text, var(--color-on-primary));
+  background: var(--avatar, var(--primary));
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+}
+/* One flat colour that steps with the pointer: at rest, under the pointer, pressed or with the sider open. */
+.rail-profile:hover, button.profile-avatar:hover { background: var(--avatar-hover, var(--primary-hover)); color: var(--avatar-text, var(--color-on-primary)); }
+.rail-profile:active, .rail-profile[aria-expanded="true"], button.profile-avatar:active { background: var(--avatar-active, var(--primary-active)); color: var(--avatar-text, var(--color-on-primary)); }
+/* The icon of a member in the colour the member chose (Schema v2 constraint member-preference):
+   the strong step of the hue, and the same two steps under the pointer and when pressed. */
+.avatar-color-purple { --avatar-hue: var(--hue-purple-strong); }
+.avatar-color-orange { --avatar-hue: var(--hue-orange-strong); }
+.avatar-color-blue { --avatar-hue: var(--hue-blue-strong); }
+.avatar-color-green { --avatar-hue: var(--hue-green-strong); }
+.avatar-color-red { --avatar-hue: var(--hue-red-strong); }
+.avatar-color-brown { --avatar-hue: var(--hue-brown-strong); }
+.avatar-color-magenta { --avatar-hue: var(--hue-magenta-strong); }
+.avatar-color-pink { --avatar-hue: var(--hue-pink-strong); }
+[class*="avatar-color-"] {
+  --avatar-text: var(--color-on-accent);
+  --avatar: var(--avatar-hue);
+  --avatar-hover: color-mix(in srgb, var(--avatar-hue) 86%, var(--color-text));
+  --avatar-active: color-mix(in srgb, var(--avatar-hue) 72%, var(--color-text));
+}
+/* The icon beside the member selector opens the member's own settings. */
+button.profile-avatar { min-height: 0; padding: 0; border: 0; cursor: pointer; }
+button.profile-avatar:disabled { cursor: default; opacity: 1; }
+
+/* Sider: overlay, navigation groups and workspace controls. */
+.layout-sider {
+  position: fixed;
+  inset: 0 auto 0 var(--layout-rail-width);
+  z-index: var(--layout-sider-layer);
+  display: flex;
+  flex-direction: column;
+  width: min(var(--layout-sider-width), calc(100vw - var(--layout-rail-width)));
+  background: var(--color-bg-container);
+  border-right: 1px solid var(--color-split);
+  box-shadow: var(--shadow-side);
+  transform: translateX(calc(-100% - var(--layout-rail-width)));
+  transition: transform .23s ease;
+}
+.layout-sider.is-open { transform: translateX(0); }
+.layout-scrim { position: fixed; inset: 0 0 0 var(--layout-rail-width); z-index: var(--layout-scrim-layer); background: var(--color-mask); }
+.sider-head { display: flex; justify-content: space-between; align-items: center; min-height: 72px; padding: 0 16px 0 20px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: var(--font-xl); font-weight: var(--weight-strong); letter-spacing: -1px; }
+.brand-mark { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; width: 24px; height: 24px; transform: rotate(-10deg); }
+.brand-mark i { background: var(--primary); border-radius: var(--radius-sm); }
+.brand-mark i:nth-child(even) { opacity: .55; }
+.brand-dot { color: var(--primary); margin-inline-start: -5px; }
+/* A theme with two colours shows the second one in the mark: two of the squares, and the dot. */
+:root[data-theme="capcom"] .brand-mark i:nth-child(even) { background: var(--brand-second); opacity: 1; }
+:root[data-theme="capcom"] .brand-dot { color: var(--brand-second); }
+.workspace-card { display: flex; align-items: center; gap: 8px; margin: 4px 16px 24px; padding: 8px; border: 1px solid var(--color-frame); border-radius: var(--radius-lg); background: var(--color-fill-1); color: var(--color-text); text-decoration: none; }
+.workspace-card:hover { background: var(--primary-bg); }
+.workspace-icon { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: var(--radius); background: var(--color-bg-inverse); color: var(--color-on-inverse); }
+.workspace-copy { min-width: 0; }
+.workspace-copy strong, .workspace-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-copy strong { font-size: var(--font-base); }
+.workspace-copy small { color: var(--color-text-secondary); }
+.sider-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 12px; }
+.sider-scroll > .eyebrow { padding-inline: 8px; }
+.side-nav { display: grid; gap: 4px; margin: 8px 0 24px; }
+.side-link, .side-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-base);
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.side-link:hover, .side-title:hover { background: var(--primary-bg); color: var(--primary-text); }
+/* The page one is on (after the rule for the pointer: it keeps its colours under the pointer too). */
+.side-nav [aria-current], .side-nav [aria-current]:hover { background: var(--nav-current-bg); color: var(--nav-current-text); }
+.side-title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--title-dot, var(--hue-purple)); flex: none; }
+.sider-account { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--color-split); }
+/* Light, dark, or what the PC is set to: three icons in one track, the chosen one raised. */
+.theme-switch { display: grid; grid-template-columns: repeat(4, 1fr); flex: 1 0 100%; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--color-fill-2); }
+/* The theme "カプコン" has no picture of its own: its button shows its two colours, each a flat half of a disc. */
+.theme-sample { display: grid; grid-template-columns: 1fr 1fr; width: 16px; height: 16px; overflow: hidden; border-radius: 50%; }
+.theme-sample i:first-child { background: var(--theme-sample-capcom); }
+.theme-sample i:last-child { background: var(--theme-sample-capcom-second); }
+.theme-switch button, .theme-switch button:hover { display: grid; place-items: center; min-height: 28px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); }
+.theme-switch button:hover { color: var(--color-text); }
+.theme-switch .icon { width: 16px; height: 16px; }
+.theme-switch button[aria-pressed="true"] { background: var(--color-bg-container); color: var(--primary-text); box-shadow: var(--shadow-1); }
+.sider-account label { flex: 1; min-width: 0; }
+/* With a login, the name of the member is shown instead of the selector, with the way out beside it. */
+.member-fixed { flex: 1; min-width: 0; overflow: hidden; font-weight: var(--weight-medium); text-overflow: ellipsis; white-space: nowrap; }
+/* Where the workspace requires a login and nobody is logged in, the login screen is all there is
+   (Schema v2 constraint workspace-identity). */
+body.is-login .app-shell { display: none; }
+.login-screen { display: grid; place-items: center; min-height: 100vh; padding: var(--space-5) var(--space-4); background: var(--color-bg-layout); }
+.login-screen[hidden] { display: none; }
+.login-card { display: grid; gap: var(--space-5); width: min(380px, 100%); padding: var(--space-6); border: 1px solid var(--color-frame); border-radius: var(--radius-lg); background: var(--color-bg-container); box-shadow: var(--shadow-2); }
+.login-form { display: grid; gap: var(--space-4); }
+.login-form[hidden], .login-folder[hidden] { display: none; }
+.login-form h1 { font-size: var(--font-xl); }
+.login-form .status { margin: 0; }
+.login-form button { min-height: var(--control-height-lg); }
+/* The folder a copy is fixed to, said in full where it cannot be used. */
+.login-path { margin: 0; overflow-wrap: anywhere; }
+/* The data folder this PC reads: under the login, where it can be pointed elsewhere. */
+.login-folder { display: flex; align-items: end; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--color-split); }
+.login-folder label { color: var(--color-text-secondary); font-size: var(--font-sm); }
+/* Started with -Recovery: said once, above every page. */
+.recovery-banner { border-color: var(--color-warning-border); background: var(--color-warning-bg); }
+.sider-account select { width: 100%; }
+.profile-avatar { width: 34px; height: 34px; }
+
+/* Header and content slots. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--layout-header-layer);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--layout-header-height);
+  padding: 0 var(--layout-content-gutter);
+  border-bottom: 1px solid var(--color-split);
+  background: var(--color-bg-container);
+}
+/* The bar is one line at every width: the name of the page, its controls, the search button.
+   When the line is too short for the controls, layout.js fits it in steps and marks the step as
+   data-fit on the bar (the list fits its own bar, see overview.css):
+   1  the words marked tool-label go - labels of fields, the text of buttons that have an icon -
+      and long texts take their short form. They stay as tooltips and for screen readers.
+   2  the controls of less weight (data-more="1") move into a panel that the "..." button opens.
+   3  so do the next ones (data-more="2"), and the name of the page goes.
+   4  what a page can still do without goes too; each page says what in its own styles. */
+.page-toolbar-host { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; gap: 12px; }
+.page-toolbar-host h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-tools { position: relative; display: flex; align-items: center; flex: none; gap: var(--space-2); margin-inline-start: auto; }
+.page-tools > *, .tools-more > * { flex: none; }
+.page-tools .inline-field { white-space: nowrap; }
+.page-tools [id="titleSelect"] { width: clamp(110px, 16vw, 220px); }
+.layout-search { margin-inline-start: auto; }
+.page-tools:not([hidden]) ~ .layout-search, .overview-toolbar:not([hidden]) ~ .layout-search { margin-inline-start: 0; }
+/* While the bar is measured every part takes the width it asks for. */
+.topbar.is-measuring > * { flex: none; }
+.topbar:not(.topbar-overview):is([data-fit="3"], [data-fit="4"]) .page-toolbar-host { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.topbar:not(.topbar-overview):is([data-fit="1"], [data-fit="2"], [data-fit="3"], [data-fit="4"]) .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* At the last step the arrows for a day or a week back and ahead go: the date field and the list
+   of weeks between them choose any day or week. */
+.topbar:not(.topbar-overview)[data-fit="4"] .page-tools > .step-button { display: none; }
+/* A group of controls is part of the line until it becomes the panel. */
+.tools-more { display: contents; }
+.tools-more-toggle, .view-controls-toggle { border: 1px solid var(--color-border); }
+.tools-more-toggle[aria-expanded="true"], .view-controls-toggle[aria-expanded="true"] { border-color: var(--primary-border); background: var(--primary-bg); color: var(--primary-text); }
+.tools-panel-text { display: none; }
+.tools-more.is-panel {
+  position: absolute;
+  inset: calc(100% + var(--space-2)) 0 auto auto;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  width: max-content;
+  min-width: 200px;
+  max-width: calc(100vw - var(--layout-rail-width) - var(--layout-content-gutter) * 2);
+  max-height: calc(100dvh - var(--layout-header-height) - var(--space-4));
+  overflow-y: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--color-frame);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-container);
+  box-shadow: var(--shadow-2);
+}
+.tools-more.is-panel.is-open { display: flex; }
+/* In the panel every control has a line of its own, with its words. */
+.topbar:not(.topbar-overview) .page-tools .tools-more.is-panel .tool-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.tools-more.is-panel .inline-field { display: grid; gap: var(--space-1); color: var(--color-text-secondary); font-size: var(--font-sm); }
+.tools-more.is-panel > :is(button, select), .tools-more.is-panel > .tools-more > :is(button, select),
+.tools-more.is-panel .inline-field > :is(select, input) { width: 100%; max-width: none; }
+.tools-more.is-panel button.icon-square { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: 0 var(--space-3); }
+.tools-more.is-panel .tools-panel-text { display: inline; }
+.layout-search { position: relative; flex: none; }
+.layout-search .icon-button { background: var(--color-fill-2); }
+.layout-search input {
+  position: absolute;
+  inset: var(--control-height-lg) 0 auto auto;
+  width: min(256px, calc(100vw - var(--layout-rail-width) - var(--space-6)));
+  box-shadow: var(--shadow-2);
+}
+.main-content { max-width: 1760px; margin: 0 auto; padding: 24px var(--layout-content-gutter) 56px; }
+
+@media (max-width: 760px) {
+  :root { --layout-rail-width: 48px; }
+  .side-rail { padding-inline: 4px; }
+  .page-toolbar-host { gap: 8px; }
+}
+@media (max-height: 600px) {
+  .rail-toggle { margin-bottom: 8px; }
+  .rail-nav { gap: 0; padding-bottom: 8px; }
+  .rail-title-nav { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-sider { transition: none; }
+}

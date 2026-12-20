@@ -1,0 +1,90 @@
+{
+  "formatVersion": 2,
+  "generatedAt": "2026-11-20T09:00:00+09:00",
+  "workspaceId": "11111111-2222-3333-4444-555555555555",
+  "titleFolder": "\\\\server\\share\\Titles",
+  "importFolders": {
+    "daily": "\\\\server\\share\\FlowDesk\\_Import\\日報"
+  },
+  "members": [
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000001",
+      "name": "山田 太郎",
+      "loginName": "yamada"
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000002",
+      "name": "田中 花子",
+      "loginName": "tanaka"
+    }
+  ],
+  "titles": [
+    {
+      "id": "00000000-0000-0000-0000-000000000010",
+      "name": "タイトルA",
+      "confidential": false,
+      "archived": false,
+      "folder": "\\\\server\\share\\Titles\\タイトルA",
+      "versions": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "v1.0",
+          "status": "progress",
+          "leader": "田中",
+          "startDate": "2026-11-20",
+          "dueDate": "2026-12-10",
+          "noTouchDate": "2026-11-25",
+          "master1Date": "2026-11-26",
+          "master2Date": "2026-12-03",
+          "bugCloseDate": "2026-12-08",
+          "archived": false,
+          "folder": "\\\\server\\share\\Titles\\タイトルA\\v1.0",
+          "tasks": [
+            {
+              "id": "00000000-0000-0000-0000-000000000002",
+              "name": "LQA",
+              "status": "todo",
+              "owner": "山田 太郎",
+              "startDate": "2026-11-20",
+              "dueDate": "2026-11-28",
+              "archived": false,
+              "folder": "\\\\server\\share\\Titles\\タイトルA\\v1.0\\LQA",
+              "languages": [
+                {
+                  "id": "00000000-0000-0000-0000-000000000003",
+                  "name": "日本語",
+                  "status": "progress",
+                  "owner": "山田 太郎",
+                  "startDate": null,
+                  "dueDate": null,
+                  "archived": false,
+                  "folder": "\\\\server\\share\\Titles\\タイトルA\\v1.0\\LQA\\日本語",
+                  "bugFolder": "\\\\server\\share\\Titles\\タイトルA\\v1.0\\LQA\\日本語\\BUG"
+                },
+                {
+                  "id": "00000000-0000-0000-0000-000000000004",
+                  "name": "繁体字",
+                  "status": "todo",
+                  "owner": null,
+                  "startDate": null,
+                  "dueDate": null,
+                  "archived": false,
+                  "folder": "\\\\server\\share\\Titles\\タイトルA\\v1.0\\LQA\\繁体字",
+                  "bugFolder": "\\\\server\\share\\Titles\\タイトルA\\v1.0\\LQA\\繁体字\\BUG"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000020",
+      "name": "タイトルB",
+      "confidential": true,
+      "archived": false,
+      "folder": "\\\\server\\share\\Titles\\タイトルB",
+      "versions": []
+    }
+  ]
+}

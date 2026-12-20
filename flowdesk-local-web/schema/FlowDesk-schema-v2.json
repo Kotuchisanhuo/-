@@ -1,0 +1,4823 @@
+{
+  "schemaVersion": 2,
+  "modelStatus": "draft",
+  "language": "ja",
+  "storageIndependent": false,
+  "entities": {
+    "Member": {
+      "label": "メンバー",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "displayName",
+        "active",
+        "isAdmin",
+        "canViewConfidential",
+        "windowsUserName",
+        "loginName",
+        "role",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "表示名",
+        "有効",
+        "管理者",
+        "秘匿タイトルの表示可",
+        "Windowsユーザー名",
+        "ログインID",
+        "役割",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "displayName",
+          "label": "表示名",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "利用者が画面で選ぶ名前。本人認証ではない"
+        },
+        {
+          "key": "active",
+          "label": "有効",
+          "type": "boolean",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "isAdmin",
+          "label": "管理者",
+          "type": "boolean",
+          "refId": null,
+          "status": "v2提案",
+          "note": "タイトルの公開範囲と利用者の権限を設定できる。すべてのタイトルを表示できる。変更の規則は constraints の member-admin を参照（2026-11-11 確定）"
+        },
+        {
+          "key": "canViewConfidential",
+          "label": "秘匿タイトルの表示可",
+          "type": "boolean",
+          "refId": null,
+          "status": "v2提案",
+          "note": "trueの利用者は、公開範囲が秘匿のタイトルをすべて表示・編集できる。管理者が設定する"
+        },
+        {
+          "key": "windowsUserName",
+          "label": "Windowsユーザー名",
+          "type": "string?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "その利用者がPCにログインするときのWindowsのユーザー名。画面で利用者を選ぶ間は、起動時にいまのPCのユーザー名と一致する利用者を自動で選ぶ。ログインが必須のときは、ログイン画面の「Windowsのユーザーでログイン」で使う。規則は constraints の member-windows-user と member-login を参照"
+        },
+        {
+          "key": "loginName",
+          "label": "ログインID",
+          "type": "string?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "ログイン画面で入力する名前。半角の英数字と . _ - で3〜32文字、先頭は英数字。大文字と小文字は区別せず、ほかの利用者と同じにはできない。規則は constraints の member-login を参照（2026-11-14 確定）"
+        },
+        {
+          "key": "role",
+          "label": "役割",
+          "type": "member | admin | viewer",
+          "refId": null,
+          "status": "v2提案",
+          "note": "admin＝管理者、member＝メンバー（表示できるタイトルを編集できる）、viewer＝閲覧のみ（何も変更できない）。isAdmin はこの値から決まる（admin のとき true）。値のない以前のレコードは、isAdmin が true なら admin、そうでなければ member として扱う。規則は constraints の member-role を参照（2026-11-14 確定）"
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "shared"
+      }
+    },
+    "WorkspaceSetting": {
+      "label": "ワークスペースの設定",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "identityMode",
+        "workFolderRoot",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "利用者の決め方",
+        "タイトルのフォルダー",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "v2提案",
+          "note": "安定したID。ワークスペースに1件だけ"
+        },
+        {
+          "key": "identityMode",
+          "label": "利用者の決め方",
+          "type": "choose | login",
+          "refId": null,
+          "status": "v2提案",
+          "note": "choose＝画面で利用者を選ぶ（既定）。login＝ログインが必須で、ログインした利用者として使う。規則は constraints の workspace-identity と member-login を参照（2026-11-14 確定。同じ日に一度だけあった windows は login として扱う）"
+        },
+        {
+          "key": "workFolderRoot",
+          "label": "タイトルのフォルダー",
+          "type": "string?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "タイトルの作業フォルダーを置く場所のパス（C:\\… または \\\\サーバー\\共有\\…）。空欄ならデータフォルダーの中に置く。規則は constraints の work-folder-root を参照（2026-11-16 追加）"
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "shared"
+      }
+    },
+    "MemberCredential": {
+      "label": "ログインのパスワード",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "memberId",
+        "passwordSalt",
+        "passwordHash",
+        "iterations",
+        "mustChangePassword",
+        "failedAttempts",
+        "lockedUntil",
+        "passwordChangedAt",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "利用者ID",
+        "ソルト",
+        "ハッシュ",
+        "計算回数",
+        "変更が必要",
+        "続けて誤った回数",
+        "ロックの終わり",
+        "パスワードを決めた日時",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "v2提案",
+          "note": "安定したID。利用者1人につき1件"
+        },
+        {
+          "key": "memberId",
+          "label": "利用者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": "このパスワードの持ち主。作成後は変更できない"
+        },
+        {
+          "key": "passwordSalt",
+          "label": "ソルト",
+          "type": "string",
+          "refId": null,
+          "status": "v2提案",
+          "note": "パスワードを決めるたびに作る乱数（Base64）"
+        },
+        {
+          "key": "passwordHash",
+          "label": "ハッシュ",
+          "type": "string",
+          "refId": null,
+          "status": "v2提案",
+          "note": "PBKDF2（HMAC-SHA256）で求めた値（Base64）。パスワードそのものは保存しない"
+        },
+        {
+          "key": "iterations",
+          "label": "計算回数",
+          "type": "positive integer",
+          "refId": null,
+          "status": "v2提案",
+          "note": "PBKDF2 の繰り返し回数"
+        },
+        {
+          "key": "mustChangePassword",
+          "label": "変更が必要",
+          "type": "boolean",
+          "refId": null,
+          "status": "v2提案",
+          "note": "管理者が決めた初期パスワードのままなら true。本人が自分のパスワードに変えるまで、ほかの操作はできない"
+        },
+        {
+          "key": "failedAttempts",
+          "label": "続けて誤った回数",
+          "type": "Count",
+          "refId": null,
+          "status": "v2提案",
+          "note": "パスワードを続けて誤った回数。正しく入力するか、ロックされると 0 に戻る"
+        },
+        {
+          "key": "lockedUntil",
+          "label": "ロックの終わり",
+          "type": "Instant?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "この日時まではパスワードを受け付けない。空ならロックされていない"
+        },
+        {
+          "key": "passwordChangedAt",
+          "label": "パスワードを決めた日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": "いまのパスワードを決めた日時。これより前のログインは、どのPCでも無効になる"
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "shared"
+      }
+    },
+    "MemberPreference": {
+      "label": "利用者ごとの設定",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "memberId",
+        "notificationsSeenThrough",
+        "avatarColor",
+        "theme",
+        "viewSettings",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "利用者ID",
+        "通知を確認した日時",
+        "アイコンの色",
+        "テーマ",
+        "画面の表示設定",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "v2提案",
+          "note": "安定したID。再利用しない"
+        },
+        {
+          "key": "memberId",
+          "label": "利用者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": "この設定の持ち主。利用者1人につき1件。作成後は変更できない。規則は constraints の member-preference を参照"
+        },
+        {
+          "key": "notificationsSeenThrough",
+          "label": "通知を確認した日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "この日時までの「ほかの利用者の更新」は既読として扱う。空なら、すべて未読。規則は constraints の activity-feed を参照"
+        },
+        {
+          "key": "avatarColor",
+          "label": "アイコンの色",
+          "type": "string?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "利用者の丸いアイコンの色。purple・orange・blue・green・red・brown・magenta・pink のいずれか（タイトルの識別色と同じ8色）。空なら既定の色。規則は constraints の member-preference を参照（2026-11-14 確定）"
+        },
+        {
+          "key": "theme",
+          "label": "テーマ",
+          "type": "string?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "light・dark・system（PC の設定に合わせる）・capcom（カプコン：ライトと同じ明るい地に、青と黄をアクセントに使う。2026-11-20 追加）のいずれか。空なら、そのブラウザーで選んだまま"
+        },
+        {
+          "key": "viewSettings",
+          "label": "画面の表示設定",
+          "type": "JSON?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "画面の見せ方の選択。overviewColumns（総覧の一覧に出す列のキー）、hiddenCustomColumns（隠した日付の列のキー）、cardChart（カード表示のグラフ：pies または bars）、weeklyColumns（週報の列の並び順）を持つ"
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "shared"
+      }
+    },
+    "Title": {
+      "label": "タイトル",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "name",
+        "description",
+        "color",
+        "visibility",
+        "sortOrder",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId",
+        "archivedAt",
+        "deletedAt"
+      ],
+      "labelRow": [
+        "レコードID",
+        "タイトル名",
+        "説明",
+        "識別色",
+        "公開範囲",
+        "表示順",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID",
+        "アーカイブ日時",
+        "削除日時"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "name",
+          "label": "タイトル名",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "description",
+          "label": "説明",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "color",
+          "label": "識別色",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "visibility",
+          "label": "公開範囲",
+          "type": "public | confidential",
+          "refId": null,
+          "status": "v2提案",
+          "note": "public（公開）は全利用者、confidential（秘匿）は秘匿タイトルの表示可を持つ利用者と管理者だけが表示・編集できる。値のない既存のタイトルは公開として扱う。規則は constraints の title-visibility を参照（2026-11-11 確定）"
+        },
+        {
+          "key": "sortOrder",
+          "label": "表示順",
+          "type": "number",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "archivedAt",
+          "label": "アーカイブ日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "deletedAt",
+          "label": "削除日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "削除した行は画面に表示せず、元に戻せない。削除できる条件は constraints の hierarchy-delete を参照（2026-11-12 確定）"
+        }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "id"
+      }
+    },
+    "Version": {
+      "label": "バージョン",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "titleId",
+        "name",
+        "description",
+        "status",
+        "contactName",
+        "startDate",
+        "dueDate",
+        "noTouchDate",
+        "master1Date",
+        "master2Date",
+        "bugCloseDate",
+        "deliveryUrl",
+        "versionNote",
+        "topic",
+        "sortOrder",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId",
+        "archivedAt",
+        "deletedAt"
+      ],
+      "labelRow": [
+        "レコードID",
+        "タイトルID",
+        "バージョン名",
+        "説明",
+        "状態",
+        "リーダー",
+        "開始予定日",
+        "終了予定日",
+        "ノータッチ日",
+        "1st Master日",
+        "2nd Master日",
+        "BUG締切日",
+        "リンク",
+        "バージョンメモ",
+        "バージョンのトピックス",
+        "表示順",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID",
+        "アーカイブ日時",
+        "削除日時"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "titleId",
+          "label": "タイトルID",
+          "type": "Id",
+          "refId": "Title.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "name",
+          "label": "バージョン名",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "description",
+          "label": "説明",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "status",
+          "label": "状態",
+          "type": "todo | progress | hold | done",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "保留（hold）は事情により作業を中断し、解決後に再開する状態"
+        },
+        {
+          "key": "contactName",
+          "label": "リーダー",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "startDate",
+          "label": "開始予定日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "dueDate",
+          "label": "終了予定日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "noTouchDate",
+          "label": "ノータッチ日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "master1Date",
+          "label": "1st Master日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "master2Date",
+          "label": "2nd Master日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "bugCloseDate",
+          "label": "BUG締切日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "deliveryUrl",
+          "label": "リンク",
+          "type": "Link?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "バージョンの資料の場所。Webアドレス、またはローカル・共有フォルダーのパス。規則は constraints の link-address を参照（2026-11-12 確定。以前の表示名は「納品リンク」）"
+        },
+        {
+          "key": "versionNote",
+          "label": "バージョンメモ",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "topic",
+          "label": "バージョンのトピックス",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "sortOrder",
+          "label": "表示順",
+          "type": "number",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "archivedAt",
+          "label": "アーカイブ日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "deletedAt",
+          "label": "削除日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "削除した行は画面に表示せず、元に戻せない。削除できる条件は constraints の hierarchy-delete を参照（2026-11-12 確定）"
+        }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "titleId"
+      }
+    },
+    "Task": {
+      "label": "タスク",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "versionId",
+        "name",
+        "description",
+        "status",
+        "ownerMemberId",
+        "topic",
+        "startDate",
+        "dueDate",
+        "sortOrder",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId",
+        "archivedAt",
+        "deletedAt"
+      ],
+      "labelRow": [
+        "レコードID",
+        "バージョンID",
+        "タスク名",
+        "説明",
+        "状態",
+        "担当メンバーID",
+        "トピックス",
+        "開始予定日",
+        "終了予定日",
+        "表示順",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID",
+        "アーカイブ日時",
+        "削除日時"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "versionId",
+          "label": "バージョンID",
+          "type": "Id",
+          "refId": "Version.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "name",
+          "label": "タスク名",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "description",
+          "label": "説明",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "status",
+          "label": "状態",
+          "type": "todo | progress | hold | done",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "保留（hold）は事情により作業を中断し、解決後に再開する状態"
+        },
+        {
+          "key": "ownerMemberId",
+          "label": "担当メンバーID",
+          "type": "Id?",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "topic",
+          "label": "トピックス",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "startDate",
+          "label": "開始予定日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "dueDate",
+          "label": "終了予定日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "sortOrder",
+          "label": "表示順",
+          "type": "number",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "archivedAt",
+          "label": "アーカイブ日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "deletedAt",
+          "label": "削除日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "削除した行は画面に表示せず、元に戻せない。削除できる条件は constraints の hierarchy-delete を参照（2026-11-12 確定）"
+        }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "versionId -> Version.titleId"
+      }
+    },
+    "LanguageOption": {
+      "label": "言語選択肢",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "label",
+        "active",
+        "deletedAt",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "表示名",
+        "有効",
+        "削除日時",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "label",
+          "label": "表示名",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "active",
+          "label": "有効",
+          "type": "boolean",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "deletedAt",
+          "label": "削除日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "言語行から参照されていない候補のみ削除できる。削除済みのIDは再利用しない"
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "shared"
+      }
+    },
+    "LanguageRow": {
+      "label": "各言語行",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "taskId",
+        "languageOptionId",
+        "ownerMemberId",
+        "status",
+        "startDate",
+        "dueDate",
+        "currentProgressPercent",
+        "currentProposedTotal",
+        "manualBreakdownKnown",
+        "plannedHours",
+        "actualMinutesAdjustment",
+        "budget",
+        "volume",
+        "bugS",
+        "bugA",
+        "bugB",
+        "bugQ",
+        "bugV",
+        "opinionCount",
+        "checkOk",
+        "checkReview",
+        "checkPending",
+        "checkExcluded",
+        "bugMistranslation",
+        "bugTypo",
+        "bugInconsistency",
+        "bugSpecQuestion",
+        "bugCreationStandard",
+        "hpSubmitS",
+        "hpSubmitA",
+        "hpSubmitB",
+        "hpSubmitV",
+        "hpSubmitQ",
+        "hpSubmitOpinion",
+        "hpFixS",
+        "hpFixA",
+        "hpFixB",
+        "hpFixV",
+        "hpFixQ",
+        "hpFixOpinion",
+        "hpMistranslation",
+        "hpTypo",
+        "hpInconsistency",
+        "hpSpecQuestion",
+        "hpCreationStandard",
+        "recordDate",
+        "actualStartDate",
+        "actualEndDate",
+        "attainmentLine",
+        "cautionThreshold",
+        "deliveryUrl",
+        "sortOrder",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId",
+        "archivedAt",
+        "deletedAt"
+      ],
+      "labelRow": [
+        "レコードID",
+        "タスクID",
+        "言語選択肢ID",
+        "担当メンバーID",
+        "状態",
+        "開始予定日",
+        "終了予定日",
+        "現在の進捗（%）",
+        "現在の提出数合計",
+        "提出数の内訳を照合済み",
+        "計画工数（h）",
+        "実工数の手動調整（分）",
+        "旧手入力予算（¥）",
+        "物量",
+        "BUG S",
+        "BUG A",
+        "BUG B",
+        "BUG Q",
+        "BUG V",
+        "意見数",
+        "チェックOK",
+        "要確認",
+        "未確認",
+        "対象外",
+        "BUG 誤訳",
+        "BUG 誤字脱字",
+        "BUG 不統一",
+        "BUG 仕様確認",
+        "BUG 作成基準",
+        "HP提出 S",
+        "HP提出 A",
+        "HP提出 B",
+        "HP提出 V",
+        "HP提出 Q",
+        "HP提出 意見",
+        "HP修正 S",
+        "HP修正 A",
+        "HP修正 B",
+        "HP修正 V",
+        "HP修正 Q",
+        "HP修正 意見",
+        "HP 誤訳",
+        "HP 誤字脱字",
+        "HP 不統一",
+        "HP 仕様確認",
+        "HP 作成基準",
+        "記録日",
+        "実作業開始日",
+        "実作業完了日",
+        "達成ライン（%）",
+        "注意判定閾値（%）",
+        "リンク",
+        "表示順",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID",
+        "アーカイブ日時",
+        "削除日時"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "taskId",
+          "label": "タスクID",
+          "type": "Id",
+          "refId": "Task.id",
+          "status": "推奨コア",
+          "note": "同一タスクに同じ言語の行を複数登録できる"
+        },
+        {
+          "key": "languageOptionId",
+          "label": "言語選択肢ID",
+          "type": "Id",
+          "refId": "LanguageOption.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "ownerMemberId",
+          "label": "担当メンバーID",
+          "type": "Id?",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "status",
+          "label": "状態",
+          "type": "todo | progress | hold | done",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "保留（hold）は事情により作業を中断し、解決後に再開する状態"
+        },
+        {
+          "key": "startDate",
+          "label": "開始予定日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "dueDate",
+          "label": "終了予定日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "currentProgressPercent",
+          "label": "現在の進捗（%）",
+          "type": "Percent",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "currentProposedTotal",
+          "label": "現在の提出数合計",
+          "type": "Count?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "手入力値がある場合はBUGと意見の内訳合計より優先する"
+        },
+        {
+          "key": "manualBreakdownKnown",
+          "label": "提出数の内訳を照合済み",
+          "type": "boolean",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "plannedHours",
+          "label": "計画工数（h）",
+          "type": "Hours",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "actualMinutesAdjustment",
+          "label": "実工数の手動調整（分）",
+          "type": "number",
+          "refId": null,
+          "status": "v2提案",
+          "note": "総覧で実工数を手で直したときの、日報の合計との差（分。整数で、マイナスもある。0 は調整なし）。規則は constraints の actual-hours-adjustment を参照（2026-11-16 追加）"
+        },
+        {
+          "key": "budget",
+          "label": "旧手入力予算（¥）",
+          "type": "Money?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "既存データの当初予算として保持する読み取り専用の金額。新規の予算はBudgetRevisionに保存する"
+        },
+        {
+          "key": "volume",
+          "label": "物量",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "bugS",
+          "label": "BUG S",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "bugA",
+          "label": "BUG A",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "bugB",
+          "label": "BUG B",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "bugQ",
+          "label": "BUG Q",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "bugV",
+          "label": "BUG V",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "opinionCount",
+          "label": "意見数",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "checkOk",
+          "label": "チェックOK",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "物量に含まれるBUG以外のテキストのうち、「チェックOK」に分類された件数"
+        },
+        {
+          "key": "checkReview",
+          "label": "要確認",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "物量に含まれるBUG以外のテキストのうち、「要確認」に分類された件数"
+        },
+        {
+          "key": "checkPending",
+          "label": "未確認",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "物量に含まれるBUG以外のテキストのうち、「未確認」に分類された件数"
+        },
+        {
+          "key": "checkExcluded",
+          "label": "対象外",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "物量に含まれるBUG以外のテキストのうち、「対象外」に分類された件数"
+        },
+        {
+          "key": "bugMistranslation",
+          "label": "BUG 誤訳",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "S・A・B・Q・VのBUGのうち、種類が「誤訳」の件数"
+        },
+        {
+          "key": "bugTypo",
+          "label": "BUG 誤字脱字",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "S・A・B・Q・VのBUGのうち、種類が「誤字脱字」の件数"
+        },
+        {
+          "key": "bugInconsistency",
+          "label": "BUG 不統一",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "S・A・B・Q・VのBUGのうち、種類が「不統一」の件数"
+        },
+        {
+          "key": "bugSpecQuestion",
+          "label": "BUG 仕様確認",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "S・A・B・Q・VのBUGのうち、種類が「仕様確認」の件数"
+        },
+        {
+          "key": "bugCreationStandard",
+          "label": "BUG 作成基準",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "S・A・B・Q・VのBUGのうち、種類が「作成基準」の件数"
+        },
+        {
+          "key": "hpSubmitS",
+          "label": "HP提出 S",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程でHPに提出したランクSのBUGの件数"
+        },
+        {
+          "key": "hpSubmitA",
+          "label": "HP提出 A",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程でHPに提出したランクAのBUGの件数"
+        },
+        {
+          "key": "hpSubmitB",
+          "label": "HP提出 B",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程でHPに提出したランクBのBUGの件数"
+        },
+        {
+          "key": "hpSubmitV",
+          "label": "HP提出 V",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程でHPに提出したランクVのBUGの件数"
+        },
+        {
+          "key": "hpSubmitQ",
+          "label": "HP提出 Q",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程でHPに提出したランクQのBUGの件数"
+        },
+        {
+          "key": "hpSubmitOpinion",
+          "label": "HP提出 意見",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程でHPに提出した意見の件数"
+        },
+        {
+          "key": "hpFixS",
+          "label": "HP修正 S",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程で修正したHPのランクSのBUGの件数"
+        },
+        {
+          "key": "hpFixA",
+          "label": "HP修正 A",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程で修正したHPのランクAのBUGの件数"
+        },
+        {
+          "key": "hpFixB",
+          "label": "HP修正 B",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程で修正したHPのランクBのBUGの件数"
+        },
+        {
+          "key": "hpFixV",
+          "label": "HP修正 V",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程で修正したHPのランクVのBUGの件数"
+        },
+        {
+          "key": "hpFixQ",
+          "label": "HP修正 Q",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程で修正したHPのランクQのBUGの件数"
+        },
+        {
+          "key": "hpFixOpinion",
+          "label": "HP修正 意見",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "後続工程で修正したHPの意見の件数"
+        },
+        {
+          "key": "hpMistranslation",
+          "label": "HP 誤訳",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "HPに提出したS・A・B・Q・VのBUGのうち、種類が「誤訳」の件数"
+        },
+        {
+          "key": "hpTypo",
+          "label": "HP 誤字脱字",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "HPに提出したS・A・B・Q・VのBUGのうち、種類が「誤字脱字」の件数"
+        },
+        {
+          "key": "hpInconsistency",
+          "label": "HP 不統一",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "HPに提出したS・A・B・Q・VのBUGのうち、種類が「不統一」の件数"
+        },
+        {
+          "key": "hpSpecQuestion",
+          "label": "HP 仕様確認",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "HPに提出したS・A・B・Q・VのBUGのうち、種類が「仕様確認」の件数"
+        },
+        {
+          "key": "hpCreationStandard",
+          "label": "HP 作成基準",
+          "type": "Count",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "HPに提出したS・A・B・Q・VのBUGのうち、種類が「作成基準」の件数"
+        },
+        {
+          "key": "recordDate",
+          "label": "記録日",
+          "type": "Date?",
+          "refId": null,
+          "status": "要確認",
+          "note": "用途を要確認"
+        },
+        {
+          "key": "actualStartDate",
+          "label": "実作業開始日",
+          "type": "Date?",
+          "refId": null,
+          "status": "要確認",
+          "note": "用途を要確認"
+        },
+        {
+          "key": "actualEndDate",
+          "label": "実作業完了日",
+          "type": "Date?",
+          "refId": null,
+          "status": "要確認",
+          "note": "用途を要確認"
+        },
+        {
+          "key": "attainmentLine",
+          "label": "達成ライン（%）",
+          "type": "Percent?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "完了判定に用いる最低進捗率。進捗目標の計算には用いない"
+        },
+        {
+          "key": "cautionThreshold",
+          "label": "注意判定閾値（%）",
+          "type": "Percent?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "進捗目標を下回った場合に安全と判定する遅れの上限。単位はパーセントポイント"
+        },
+        {
+          "key": "deliveryUrl",
+          "label": "リンク",
+          "type": "Link?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "言語行の資料の場所。バージョンのリンク（Version.deliveryUrl）と同じ項目。Webアドレス、またはローカル・共有フォルダーのパス。規則は constraints の link-address を参照（2026-11-12 追加）"
+        },
+        {
+          "key": "sortOrder",
+          "label": "表示順",
+          "type": "number",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "archivedAt",
+          "label": "アーカイブ日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "deletedAt",
+          "label": "削除日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "削除した行は画面に表示せず、元に戻せない。削除できる条件は constraints の hierarchy-delete を参照（2026-11-12 確定）"
+        }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "taskId -> Task.versionId -> Version.titleId"
+      }
+    },
+    "DailyWorkEntry": {
+      "label": "日報作業項目・工数",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "workDate",
+        "memberMemberId",
+        "kind",
+        "titleId",
+        "languageRowId",
+        "indirectWorkName",
+        "minutes",
+        "completedToday",
+        "blockers",
+        "tomorrowPlan",
+        "status",
+        "submittedAt",
+        "voidedAt",
+        "voidedByMemberId",
+        "progressAtWorkDate",
+        "proposedTotalAtWorkDate",
+        "bugSAtWorkDate",
+        "bugAAtWorkDate",
+        "bugBAtWorkDate",
+        "bugQAtWorkDate",
+        "bugVAtWorkDate",
+        "opinionCountAtWorkDate",
+        "progressWasInherited",
+        "proposedWasInherited",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "作業日",
+        "作業担当メンバーID",
+        "作業区分",
+        "タイトルID",
+        "各言語行ID",
+        "間接作業内容",
+        "作業時間（分）",
+        "本日の完了内容",
+        "課題・支援",
+        "翌日の予定",
+        "提出状態",
+        "最終提出日時",
+        "取消日時",
+        "取消者ID",
+        "作業日の進捗スナップショット（%）",
+        "累計NG数",
+        "作業日の BUG S",
+        "作業日の BUG A",
+        "作業日の BUG B",
+        "作業日の BUG Q",
+        "作業日の BUG V",
+        "作業日の意見数",
+        "進捗を前回記録から引き継いだ",
+        "提出数を前回記録から引き継いだ",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "workDate",
+          "label": "作業日",
+          "type": "Date",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "memberMemberId",
+          "label": "作業担当メンバーID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "kind",
+          "label": "作業区分",
+          "type": "direct | indirect",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "titleId",
+          "label": "タイトルID",
+          "type": "Id?",
+          "refId": "Title.id",
+          "status": "v2提案",
+          "note": "直接作業では必須、間接作業では空欄。保存先の決定に使う"
+        },
+        {
+          "key": "languageRowId",
+          "label": "各言語行ID",
+          "type": "Id?",
+          "refId": "LanguageRow.id",
+          "status": "推奨コア",
+          "note": "直接作業では必須、間接作業では空欄。titleIdと同じタイトルを参照する"
+        },
+        {
+          "key": "indirectWorkName",
+          "label": "間接作業内容",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "minutes",
+          "label": "作業時間（分）",
+          "type": "Minutes",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "30分単位。1件あたり0分以上、1440分（24時間）以下"
+        },
+        {
+          "key": "completedToday",
+          "label": "本日の完了内容",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "blockers",
+          "label": "課題・支援",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "tomorrowPlan",
+          "label": "翌日の予定",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "status",
+          "label": "提出状態",
+          "type": "draft | submitted",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "submittedAt",
+          "label": "最終提出日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "voidedAt",
+          "label": "取消日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "要確認",
+          "note": "取消のルールは constraints の daily-work-void を参照（2026-11-11 確定）"
+        },
+        {
+          "key": "voidedByMemberId",
+          "label": "取消者ID",
+          "type": "Id?",
+          "refId": "Member.id",
+          "status": "要確認",
+          "note": null
+        },
+        {
+          "key": "progressAtWorkDate",
+          "label": "作業日の進捗スナップショット（%）",
+          "type": "Percent?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "proposedTotalAtWorkDate",
+          "label": "累計NG数",
+          "type": "Count?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "bugSAtWorkDate",
+          "label": "作業日の BUG S",
+          "type": "Count?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "累計NG数の内訳（2026-11-18 追加）。6項目そろって持つか、どれも持たない。constraints の daily-work-current-values を参照"
+        },
+        {
+          "key": "bugAAtWorkDate",
+          "label": "作業日の BUG A",
+          "type": "Count?",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "bugBAtWorkDate",
+          "label": "作業日の BUG B",
+          "type": "Count?",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "bugQAtWorkDate",
+          "label": "作業日の BUG Q",
+          "type": "Count?",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "bugVAtWorkDate",
+          "label": "作業日の BUG V",
+          "type": "Count?",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "opinionCountAtWorkDate",
+          "label": "作業日の意見数",
+          "type": "Count?",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "progressWasInherited",
+          "label": "進捗を前回記録から引き継いだ",
+          "type": "boolean",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "proposedWasInherited",
+          "label": "提出数を前回記録から引き継いだ",
+          "type": "boolean",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "conditional",
+        "cases": [
+          {
+            "when": {
+              "kind": "direct"
+            },
+            "scope": "title",
+            "titleIdFrom": "titleId"
+          },
+          {
+            "when": {
+              "kind": "indirect"
+            },
+            "scope": "shared"
+          }
+        ]
+      }
+    },
+    "RateVersion": {
+      "label": "単価バージョン",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "versionDate",
+        "amountPerHour",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "単価バージョン日",
+        "時間単価（JPY/h）",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "versionDate",
+          "label": "単価バージョン日",
+          "type": "Date",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "日付と時間単価の組み合わせで一意。登録した単価は版として保持する"
+        },
+        {
+          "key": "amountPerHour",
+          "label": "時間単価（JPY/h）",
+          "type": "RatePerHour",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "shared"
+      }
+    },
+    "TitleRateAssignment": {
+      "label": "タイトル単価割当",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "titleId",
+        "effectiveFrom",
+        "rateVersionId",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "タイトルID",
+        "適用開始日",
+        "単価バージョンID",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "titleId",
+          "label": "タイトルID",
+          "type": "Id",
+          "refId": "Title.id",
+          "status": "推奨コア",
+          "note": "effectiveFromとの組み合わせで一意"
+        },
+        {
+          "key": "effectiveFrom",
+          "label": "適用開始日",
+          "type": "Date",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "rateVersionId",
+          "label": "単価バージョンID",
+          "type": "Id",
+          "refId": "RateVersion.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "titleId"
+      }
+    },
+    "BudgetRevision": {
+      "label": "予算版",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "languageRowId",
+        "languageHeadEventId",
+        "previousRevisionId",
+        "revisionNo",
+        "reason",
+        "plannedHours",
+        "segments",
+        "amount",
+        "createdAt",
+        "createdByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "言語行ID",
+        "言語行の参照版ID",
+        "直前の予算版ID",
+        "予算版番号",
+        "改定理由",
+        "計画工数（h）",
+        "単価別の計画工数明細",
+        "確定予算（¥）",
+        "確定日時",
+        "確定者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "languageRowId",
+          "label": "言語行ID",
+          "type": "Id",
+          "refId": "LanguageRow.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "languageHeadEventId",
+          "label": "言語行の参照版ID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "previousRevisionId",
+          "label": "直前の予算版ID",
+          "type": "Id?",
+          "refId": "BudgetRevision.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "revisionNo",
+          "label": "予算版番号",
+          "type": "positive integer",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "reason",
+          "label": "改定理由",
+          "type": "string?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "plannedHours",
+          "label": "計画工数（h）",
+          "type": "Hours",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "segments",
+          "label": "単価別の計画工数明細",
+          "type": "JSON[]",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "各明細にassignmentId、rateVersionId、effectiveFrom、plannedHours、amountPerHourを保存する。"
+        },
+        {
+          "key": "amount",
+          "label": "確定予算（¥）",
+          "type": "Money",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdAt",
+          "label": "確定日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "確定者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "LanguageRowの親タイトル"
+      }
+    },
+    "WeeklyNote": {
+      "label": "週報タスクコメント",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "weekStartDate",
+        "taskId",
+        "text",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "週開始日（月曜）",
+        "タスクID",
+        "担当者コメント",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "weekStartDate",
+          "label": "週開始日（月曜）",
+          "type": "Date",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "taskIdとの組み合わせで一意"
+        },
+        {
+          "key": "taskId",
+          "label": "タスクID",
+          "type": "Id",
+          "refId": "Task.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "text",
+          "label": "担当者コメント",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "taskId -> Task.versionId -> Version.titleId"
+      }
+    },
+    "CustomDateColumn": {
+      "label": "カスタム列",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "titleId",
+        "name",
+        "valueType",
+        "options",
+        "sumRows",
+        "mark",
+        "color",
+        "showOnGantt",
+        "sortOrder",
+        "deletedAt",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "タイトルID",
+        "列の名前",
+        "種類",
+        "選択肢",
+        "下の行を合計",
+        "記号",
+        "色",
+        "ガントに表示",
+        "表示順",
+        "削除日時",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "v2提案",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "titleId",
+          "label": "タイトルID",
+          "type": "Id?",
+          "refId": "Title.id",
+          "status": "v2提案",
+          "note": "この列を使うタイトル。空欄は「すべてのタイトル」で使う列（2026-12-16）。作成後は変更できない"
+        },
+        {
+          "key": "name",
+          "label": "列の名前",
+          "type": "string",
+          "refId": null,
+          "status": "v2提案",
+          "note": "40文字まで。同じタイトルの中で重複できない"
+        },
+        {
+          "key": "valueType",
+          "label": "種類",
+          "type": "date | text | number | choice",
+          "refId": null,
+          "status": "v2提案",
+          "note": "日付・文字・数値・選択肢。作成後は変更できない。この項目ができる前の列（2026-12-16 より前）は date として扱う"
+        },
+        {
+          "key": "options",
+          "label": "選択肢",
+          "type": "JSON[]",
+          "refId": null,
+          "status": "v2提案",
+          "note": "種類が選択肢のとき：{ id, label } の一覧（1〜100件、labelは40文字まで、同じ名前は不可）。ほかの種類では空"
+        },
+        {
+          "key": "sumRows",
+          "label": "下の行を合計",
+          "type": "boolean",
+          "refId": null,
+          "status": "v2提案",
+          "note": "種類が数値のとき：true なら言語行だけに入力し、上の行には下の言語行の合計を表示する。ほかの種類では false"
+        },
+        {
+          "key": "mark",
+          "label": "記号",
+          "type": "string",
+          "refId": null,
+          "status": "v2提案",
+          "note": "ガントの印に表示する1〜2文字。空欄のときは列の名前の先頭1文字"
+        },
+        {
+          "key": "color",
+          "label": "色",
+          "type": "purple | orange | blue | green | red | brown | magenta | pink",
+          "refId": null,
+          "status": "v2提案",
+          "note": "ガントの印の色"
+        },
+        {
+          "key": "showOnGantt",
+          "label": "ガントに表示",
+          "type": "boolean",
+          "refId": null,
+          "status": "v2提案",
+          "note": "true のとき、この列の日付をガントの印として表示する。種類が日付の列だけ"
+        },
+        {
+          "key": "sortOrder",
+          "label": "表示順",
+          "type": "number",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "deletedAt",
+          "label": "削除日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "削除した列とその値は画面に表示せず、元に戻せない"
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "conditional",
+        "cases": [
+          {
+            "when": {
+              "titleId": "あり"
+            },
+            "scope": "title",
+            "titleIdFrom": "titleId"
+          },
+          {
+            "when": {
+              "titleId": null
+            },
+            "scope": "shared"
+          }
+        ]
+      }
+    },
+    "CustomDateValue": {
+      "label": "カスタム列の値",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "columnId",
+        "rowEntity",
+        "rowId",
+        "date",
+        "text",
+        "number",
+        "optionId",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "カスタム列ID",
+        "行の種類",
+        "行ID",
+        "日付",
+        "文字",
+        "数値",
+        "選択肢ID",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "v2提案",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "columnId",
+          "label": "カスタム列ID",
+          "type": "Id",
+          "refId": "CustomDateColumn.id",
+          "status": "v2提案",
+          "note": "rowIdとの組み合わせで一意。作成後は変更できない"
+        },
+        {
+          "key": "rowEntity",
+          "label": "行の種類",
+          "type": "Version | Task | LanguageRow",
+          "refId": null,
+          "status": "v2提案",
+          "note": "値を持つ行の種類。作成後は変更できない"
+        },
+        {
+          "key": "rowId",
+          "label": "行ID",
+          "type": "Id",
+          "refId": null,
+          "status": "v2提案",
+          "note": "rowEntityの行のID。列がタイトルのものなら、同じタイトルの行。作成後は変更できない"
+        },
+        {
+          "key": "date",
+          "label": "日付",
+          "type": "Date?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "列の種類が日付のときの値。空欄は未設定"
+        },
+        {
+          "key": "text",
+          "label": "文字",
+          "type": "string?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "列の種類が文字のときの値。1行で500文字まで。空欄は未設定"
+        },
+        {
+          "key": "number",
+          "label": "数値",
+          "type": "number?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "列の種類が数値のときの値。小数と負の数も可（±1兆まで）。空欄は未設定で、0とは別"
+        },
+        {
+          "key": "optionId",
+          "label": "選択肢ID",
+          "type": "Id?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "列の種類が選択肢のときの値。列のoptionsの中のid。一覧にない選択肢は未設定として扱う"
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "rowId -> Version | Task | LanguageRow の属するタイトル"
+      }
+    },
+    "WeeklySubmission": {
+      "label": "提出済み週報スナップショット",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "titleId",
+        "memberId",
+        "weekStartDate",
+        "version",
+        "submittedAt",
+        "submittedByMemberId",
+        "sections"
+      ],
+      "labelRow": [
+        "レコードID",
+        "タイトルID",
+        "対象メンバーID（旧個人版）",
+        "週開始日（月曜）",
+        "提出バージョン番号",
+        "提出日時",
+        "提出者ID",
+        "固定したタイトル・階層行"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "titleId",
+          "label": "タイトルID",
+          "type": "Id",
+          "refId": "Title.id",
+          "status": "v2提案",
+          "note": "1件の提出は1タイトルに属する"
+        },
+        {
+          "key": "memberId",
+          "label": "対象メンバーID（旧個人版）",
+          "type": "Id?",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": "タイトル内の全メンバーをまとめた提出はnull。既存の個人版では対象メンバーIDを保持する"
+        },
+        {
+          "key": "weekStartDate",
+          "label": "週開始日（月曜）",
+          "type": "Date",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "titleId、memberId、versionとの組み合わせで一意。全員分の版番号はタイトルと週ごとに管理する"
+        },
+        {
+          "key": "version",
+          "label": "提出バージョン番号",
+          "type": "positive integer",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "submittedAt",
+          "label": "提出日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "submittedByMemberId",
+          "label": "提出者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "sections",
+          "label": "固定したタイトル・階層行",
+          "type": "WeeklySnapshotSection[]",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "titleIdと同じタイトルの当時の名称とIDを含む固定スナップショット。現在値で書き換えない。1件のsectionに、titleId、titleName、weekEndDate、totalMinutes（対象週の工数）、unlinkedCount、tasks（タスクごとの対象週の工数minutes、担当者コメントnoteText、日報の内訳records）、ledger（タイトルの値と、バージョン・タスク・言語行のrows。各行は派生項目（derivedFields）と同じ名前で、提出時に総覧が表示していた値を持つ：progressPercent、progressCompletedCount、progressTotalCount、plannedHours、actualMinutes、remainingHours、budget、revisedBudget、actualCost。加えて週報だけの値weekMinutesとprogressChangeInWeek）、contentToken（内容の照合用）、submittedByNameを保存する。ledgerのない版は、台帳を導入する前に提出された版"
+        }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "titleId"
+      }
+    },
+    "WeeklyIndirectSubmission": {
+      "label": "週次・間接作業提出",
+      "primaryKey": "id",
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "weekStartDate",
+          "label": "週開始日（月曜）",
+          "type": "Date",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "memberId",
+          "label": "対象メンバーID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": "間接作業を行った本人。提出者（submittedByMemberId）と同じ"
+        },
+        {
+          "key": "version",
+          "label": "提出バージョン番号",
+          "type": "positive integer",
+          "refId": null,
+          "status": "v2提案",
+          "note": "メンバーと週ごとに1から番号を付ける"
+        },
+        {
+          "key": "submittedAt",
+          "label": "提出日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "submittedByMemberId",
+          "label": "提出者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "indirectMinutes",
+          "label": "間接作業時間（分）",
+          "type": "Minutes",
+          "refId": null,
+          "status": "v2提案",
+          "note": "対象週（月曜から日曜）の本人の、提出済みの間接作業の日報の合計。草稿と取り消した記録は含めない"
+        }
+      ],
+      "storage": {
+        "kind": "shared"
+      },
+      "keyRow": [
+        "id",
+        "weekStartDate",
+        "memberId",
+        "version",
+        "submittedAt",
+        "submittedByMemberId",
+        "indirectMinutes"
+      ],
+      "labelRow": [
+        "レコードID",
+        "週開始日（月曜）",
+        "対象メンバーID",
+        "提出バージョン番号",
+        "提出日時",
+        "提出者ID",
+        "間接作業時間（分）"
+      ]
+    },
+    "SummaryReport": {
+      "label": "総括レポート",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "scopeKind",
+        "scopeTitleId",
+        "periodStart",
+        "periodEnd",
+        "asOfDate",
+        "title",
+        "sourceTitleIds",
+        "visibility",
+        "deletedAt",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "レポートの場面",
+        "対象タイトルID",
+        "期間開始日",
+        "期間終了日",
+        "基準日",
+        "レポート名",
+        "対象タイトルID一覧",
+        "公開範囲",
+        "削除日時",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "安定したID。再利用せず、複製時は新しいIDを発行する"
+        },
+        {
+          "key": "scopeKind",
+          "label": "レポートの場面",
+          "type": "title | quarter | annual | meeting",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "title＝タイトルの完了時や途中のまとめ、quarter＝会計年度の四半期、annual＝会計年度、meeting＝会議の資料など自由な範囲。作成後は変更できない。規則は constraints の summary-report を参照（2026-11-14 確定。以前の weekly は廃止）"
+        },
+        {
+          "key": "scopeTitleId",
+          "label": "対象タイトルID",
+          "type": "Id?",
+          "refId": "Title.id",
+          "status": "推奨コア",
+          "note": "scopeKind=title のときだけ持つ"
+        },
+        {
+          "key": "periodStart",
+          "label": "期間開始日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "periodEnd",
+          "label": "期間終了日",
+          "type": "Date?",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "asOfDate",
+          "label": "基準日",
+          "type": "Date?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "数値をどの日の終わりの状態で載せるか。空欄なら開いた時点の値。規則は constraints の report-as-of を参照（2026-11-14 確定）"
+        },
+        {
+          "key": "title",
+          "label": "レポート名",
+          "type": "string",
+          "refId": null,
+          "status": "推奨コア",
+          "note": "160文字まで。表紙と一覧に表示する"
+        },
+        {
+          "key": "sourceTitleIds",
+          "label": "対象タイトルID一覧",
+          "type": "Id[]",
+          "refId": "Title.id",
+          "status": "推奨コア",
+          "note": "このレポートが数値を集めるタイトル。画面表示には、ここにある全タイトルが表示可能であることが必要。meeting のレポートは0件でもよい（作成したときは0件。その間は、公開のレポートなら利用中のすべての利用者に表示する）。作成後も変更できるが、確定した版のあるレポートからは外せない。どの場面のレポートでも、ブロックが載せているタイトルに合わせて画面が増減する（constraints の summary-report と title-report-scope。2026-12-20）"
+        },
+        {
+          "key": "visibility",
+          "label": "公開範囲",
+          "type": "public | confidential",
+          "refId": null,
+          "status": "v2提案",
+          "note": "public（公開）は対象タイトルをすべて表示できる利用者、confidential（秘匿）はそのうち管理者と秘匿タイトルの表示可を持つ利用者だけが表示・編集できる。値のない既存のレポートは公開として扱う。規則は constraints の report-visibility を参照（2026-12-20）"
+        },
+        {
+          "key": "deletedAt",
+          "label": "削除日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "削除したレポートはどの画面にも表示しない。元に戻せない"
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "conditional",
+        "cases": [
+          {
+            "when": {
+              "scopeKind": "title"
+            },
+            "scope": "title",
+            "titleIdFrom": "scopeTitleId"
+          },
+          {
+            "when": {
+              "scopeKind": [
+                "quarter",
+                "annual",
+                "meeting"
+              ]
+            },
+            "scope": "shared"
+          }
+        ]
+      }
+    },
+    "ReportBlock": {
+      "label": "レポートのブロック",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "reportId",
+        "kind",
+        "position",
+        "heading",
+        "text",
+        "settings",
+        "deletedAt",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "レポートID",
+        "ブロックの種類",
+        "並び順",
+        "見出し",
+        "文章",
+        "設定",
+        "削除日時",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "v2提案",
+          "note": "安定したID。再利用しない"
+        },
+        {
+          "key": "reportId",
+          "label": "レポートID",
+          "type": "Id",
+          "refId": "SummaryReport.id",
+          "status": "v2提案",
+          "note": "このブロックが属するレポート。作成後は変更できない"
+        },
+        {
+          "key": "kind",
+          "label": "ブロックの種類",
+          "type": "text | metricTable | progressChart | bugChart | costChart | gantt | cards",
+          "refId": null,
+          "status": "v2提案",
+          "note": "text＝文章、metricTable＝数値の表、progressChart＝進捗のグラフ、bugChart＝BUG と意見の内訳のグラフ、costChart＝工数と予算のグラフ、gantt＝予定期間のガント、cards＝行ごとのカード。作成後は変更できない。規則は constraints の report-block を参照（以前の ReportEmbed と SummaryReport.body の代わり。2026-11-14 確定）"
+        },
+        {
+          "key": "position",
+          "label": "並び順",
+          "type": "number",
+          "refId": null,
+          "status": "v2提案",
+          "note": "レポートの中での順番。小さいほうが先"
+        },
+        {
+          "key": "heading",
+          "label": "見出し",
+          "type": "string?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "そのページの題。120文字まで"
+        },
+        {
+          "key": "text",
+          "label": "文章",
+          "type": "string?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "text では本文、表とグラフでは添える説明。4000文字まで。書式は持たず、改行だけを保つ"
+        },
+        {
+          "key": "settings",
+          "label": "設定",
+          "type": "JSON?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "metricTable のとき、depth（表に出す行の深さ：Title・Version・Task・LanguageRow のいずれか）、columns（表に出す列のキーの一覧）、figures（total＝基準日までの累計、period＝レポートの期間内の増分）を持つ。グラフ、ガント、カードのときは depth（出す行の階層）を持つ。text 以外のどの種類も hiddenRows（載せない行の ID の一覧）と titleIds（このブロックが載せるタイトルの ID の一覧。持たなければレポートのいつものタイトル）を持てる。bugChart と costChart は series（行ごとに描くものの一覧）を持てる（constraints の report-block。2026-12-20）"
+        },
+        {
+          "key": "deletedAt",
+          "label": "削除日時",
+          "type": "Instant?",
+          "refId": null,
+          "status": "v2提案",
+          "note": "削除したブロックは表示しない。元に戻せない"
+        },
+        {
+          "key": "createdAt",
+          "label": "作成日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "作成者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedAt",
+          "label": "更新日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "推奨コア",
+          "note": null
+        },
+        {
+          "key": "updatedByMemberId",
+          "label": "更新者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "推奨コア",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "same-as-parent",
+        "parent": "SummaryReport",
+        "via": "reportId"
+      }
+    },
+    "SummaryReportVersion": {
+      "label": "レポートの確定版",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "reportId",
+        "versionNo",
+        "asOfDate",
+        "pages",
+        "createdAt",
+        "createdByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "レポートID",
+        "版番号",
+        "基準日",
+        "ページの内容",
+        "確定日時",
+        "確定者ID"
+      ],
+      "fields": [
+        {
+          "key": "id",
+          "label": "レコードID",
+          "type": "Id",
+          "refId": null,
+          "status": "v2提案",
+          "note": "安定したID。再利用しない"
+        },
+        {
+          "key": "reportId",
+          "label": "レポートID",
+          "type": "Id",
+          "refId": "SummaryReport.id",
+          "status": "v2提案",
+          "note": "この版が属するレポート"
+        },
+        {
+          "key": "versionNo",
+          "label": "版番号",
+          "type": "positive integer",
+          "refId": null,
+          "status": "v2提案",
+          "note": "レポートごとに第1版から順に、サーバーが付ける"
+        },
+        {
+          "key": "asOfDate",
+          "label": "基準日",
+          "type": "Date",
+          "refId": null,
+          "status": "v2提案",
+          "note": "この版の数値がどの日の終わりの状態か。レポートの基準日が空欄だったときは確定した日"
+        },
+        {
+          "key": "pages",
+          "label": "ページの内容",
+          "type": "JSON[]",
+          "refId": null,
+          "status": "v2提案",
+          "note": "確定した時点の全ページ（表紙、文章、表の行と値、グラフの行と値）。計算し直さず、このまま表示・印刷する"
+        },
+        {
+          "key": "createdAt",
+          "label": "確定日時",
+          "type": "Instant",
+          "refId": null,
+          "status": "v2提案",
+          "note": null
+        },
+        {
+          "key": "createdByMemberId",
+          "label": "確定者ID",
+          "type": "Id",
+          "refId": "Member.id",
+          "status": "v2提案",
+          "note": null
+        }
+      ],
+      "storage": {
+        "kind": "same-as-parent",
+        "parent": "SummaryReport",
+        "via": "reportId"
+      }
+    },
+    "ImportRun": {
+      "label": "取り込み履歴",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "sourceId",
+        "fileName",
+        "fileHash",
+        "rowCount",
+        "result",
+        "createdAt",
+        "createdByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "取り込み設定ID",
+        "ファイル名",
+        "ファイルの指紋",
+        "行数",
+        "結果",
+        "取り込み日時",
+        "取り込んだ利用者ID"
+      ],
+      "fields": [
+        { "key": "id", "label": "レコードID", "type": "Id", "refId": null, "status": "v2提案", "note": "安定したID" },
+        { "key": "sourceId", "label": "取り込み設定ID", "type": "Id?", "refId": null, "status": "v2提案", "note": "使わなくなった項目。2026-11-20 に「取り込み設定」（保存した対応づけ）をやめたので、新しい履歴ではいつも空。以前の履歴には、使った設定の ID が残っている" },
+        { "key": "fileName", "label": "ファイル名", "type": "string", "refId": null, "status": "v2提案", "note": "取り込んだファイルの名前" },
+        { "key": "fileHash", "label": "ファイルの指紋", "type": "string?", "refId": null, "status": "v2提案", "note": "ファイルの中身の SHA-256。同じファイルを二度取り込まないために使う" },
+        { "key": "rowCount", "label": "行数", "type": "Count", "refId": null, "status": "v2提案", "note": "取り込みに渡した行の数" },
+        { "key": "result", "label": "結果", "type": "JSON", "refId": null, "status": "v2提案", "note": "作成・更新・変更なしの件数（タイトル、バージョン、タスク、言語行ごと）と、取り込めなかった行とその理由" },
+        { "key": "createdAt", "label": "取り込み日時", "type": "Instant", "refId": null, "status": "v2提案", "note": null },
+        { "key": "createdByMemberId", "label": "取り込んだ利用者ID", "type": "Id", "refId": "Member.id", "status": "v2提案", "note": null }
+      ],
+      "storage": {
+        "kind": "shared"
+      }
+    },
+    "DailyMailTemplate": {
+      "label": "日報メールのテンプレート",
+      "primaryKey": "id",
+      "keyRow": [
+        "id",
+        "name",
+        "body",
+        "ownerMemberId",
+        "deletedAt",
+        "createdAt",
+        "createdByMemberId",
+        "updatedAt",
+        "updatedByMemberId"
+      ],
+      "labelRow": [
+        "レコードID",
+        "テンプレート名",
+        "本文",
+        "持ち主の利用者ID",
+        "削除日時",
+        "作成日時",
+        "作成者ID",
+        "更新日時",
+        "更新者ID"
+      ],
+      "fields": [
+        { "key": "id", "label": "レコードID", "type": "Id", "refId": null, "status": "v2提案", "note": "安定したID" },
+        { "key": "name", "label": "テンプレート名", "type": "string", "refId": null, "status": "v2提案", "note": "1〜80文字" },
+        { "key": "body", "label": "本文", "type": "string", "refId": null, "status": "v2提案", "note": "メールの文面のひな形。{日付} のような項目名と、作業ごとに繰り返す範囲を書く。20000文字まで" },
+        { "key": "ownerMemberId", "label": "持ち主の利用者ID", "type": "Id?", "refId": "Member.id", "status": "v2提案", "note": "空なら共用（全員が使え、管理者が変更する）。値があればその利用者だけのもの。作成後は変更できない" },
+        { "key": "deletedAt", "label": "削除日時", "type": "Instant?", "refId": null, "status": "v2提案", "note": "削除したテンプレートは一覧に出さない" },
+        { "key": "createdAt", "label": "作成日時", "type": "Instant", "refId": null, "status": "v2提案", "note": null },
+        { "key": "createdByMemberId", "label": "作成者ID", "type": "Id", "refId": "Member.id", "status": "v2提案", "note": null },
+        { "key": "updatedAt", "label": "更新日時", "type": "Instant", "refId": null, "status": "v2提案", "note": null },
+        { "key": "updatedByMemberId", "label": "更新者ID", "type": "Id", "refId": "Member.id", "status": "v2提案", "note": null }
+      ],
+      "storage": {
+        "kind": "shared"
+      }
+    },
+    "LanguageRowDay": {
+      "label": "言語行の日次記録",
+      "primaryKey": "id",
+      "keyRow": ["id", "languageRowId", "date", "progressPercent", "proposedTotal", "bugS", "bugA", "bugB", "bugQ", "bugV", "opinionCount", "volume", "checkOk", "checkReview", "checkPending", "checkExcluded", "bugMistranslation", "bugTypo", "bugInconsistency", "bugSpecQuestion", "bugCreationStandard", "hpSubmitS", "hpSubmitA", "hpSubmitB", "hpSubmitV", "hpSubmitQ", "hpSubmitOpinion", "hpFixS", "hpFixA", "hpFixB", "hpFixV", "hpFixQ", "hpFixOpinion", "hpMistranslation", "hpTypo", "hpInconsistency", "hpSpecQuestion", "hpCreationStandard", "createdAt", "createdByMemberId", "updatedAt", "updatedByMemberId"],
+      "labelRow": ["レコードID", "言語行ID", "日付", "進捗（%）", "累計NG数", "BUG S", "BUG A", "BUG B", "BUG Q", "BUG V", "意見数", "物量", "チェックOK", "要確認", "未確認", "対象外", "BUG 誤訳", "BUG 誤字脱字", "BUG 不統一", "BUG 仕様確認", "BUG 作成基準", "HP提出 S", "HP提出 A", "HP提出 B", "HP提出 V", "HP提出 Q", "HP提出 意見", "HP修正 S", "HP修正 A", "HP修正 B", "HP修正 V", "HP修正 Q", "HP修正 意見", "HP 誤訳", "HP 誤字脱字", "HP 不統一", "HP 仕様確認", "HP 作成基準", "作成日時", "作成者ID", "更新日時", "更新者ID"],
+      "fields": [
+        { "key": "id", "label": "レコードID", "type": "Id", "refId": null, "status": "v2提案", "note": "言語行のIDと日付から決まるID。同じ言語行・同じ日付の記録は1件だけになる" },
+        { "key": "languageRowId", "label": "言語行ID", "type": "Id", "refId": "LanguageRow.id", "status": "v2提案", "note": "どの言語行の値か" },
+        { "key": "date", "label": "日付", "type": "Date", "refId": null, "status": "v2提案", "note": "どの日の値か。languageRowIdとの組み合わせで一意" },
+        { "key": "progressPercent", "label": "進捗（%）", "type": "Percent?", "refId": null, "status": "v2提案", "note": "その日の進捗。記録がなければ空" },
+        { "key": "proposedTotal", "label": "累計NG数", "type": "Count?", "refId": null, "status": "v2提案", "note": "その日までの提出数の合計。内訳があるときは内訳の合計と同じ" },
+        { "key": "bugS", "label": "BUG S", "type": "Count?", "refId": null, "status": "v2提案", "note": "その日の内訳。6項目そろって持つか、どれも持たない" },
+        { "key": "bugA", "label": "BUG A", "type": "Count?", "refId": null, "status": "v2提案", "note": "その日の内訳。6項目そろって持つか、どれも持たない" },
+        { "key": "bugB", "label": "BUG B", "type": "Count?", "refId": null, "status": "v2提案", "note": "その日の内訳。6項目そろって持つか、どれも持たない" },
+        { "key": "bugQ", "label": "BUG Q", "type": "Count?", "refId": null, "status": "v2提案", "note": "その日の内訳。6項目そろって持つか、どれも持たない" },
+        { "key": "bugV", "label": "BUG V", "type": "Count?", "refId": null, "status": "v2提案", "note": "その日の内訳。6項目そろって持つか、どれも持たない" },
+        { "key": "opinionCount", "label": "意見数", "type": "Count?", "refId": null, "status": "v2提案", "note": "その日の内訳。6項目そろって持つか、どれも持たない" },
+        { "key": "volume", "label": "物量", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "checkOk", "label": "チェックOK", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "checkReview", "label": "要確認", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "checkPending", "label": "未確認", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "checkExcluded", "label": "対象外", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "bugMistranslation", "label": "BUG 誤訳", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "bugTypo", "label": "BUG 誤字脱字", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "bugInconsistency", "label": "BUG 不統一", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "bugSpecQuestion", "label": "BUG 仕様確認", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "bugCreationStandard", "label": "BUG 作成基準", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpSubmitS", "label": "HP提出 S", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpSubmitA", "label": "HP提出 A", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpSubmitB", "label": "HP提出 B", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpSubmitV", "label": "HP提出 V", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpSubmitQ", "label": "HP提出 Q", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpSubmitOpinion", "label": "HP提出 意見", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpFixS", "label": "HP修正 S", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpFixA", "label": "HP修正 A", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpFixB", "label": "HP修正 B", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpFixV", "label": "HP修正 V", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpFixQ", "label": "HP修正 Q", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpFixOpinion", "label": "HP修正 意見", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpMistranslation", "label": "HP 誤訳", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpTypo", "label": "HP 誤字脱字", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpInconsistency", "label": "HP 不統一", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpSpecQuestion", "label": "HP 仕様確認", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "hpCreationStandard", "label": "HP 作成基準", "type": "Count?", "refId": null, "status": "v2提案", "note": null },
+        { "key": "createdAt", "label": "作成日時", "type": "Instant", "refId": null, "status": "v2提案", "note": null },
+        { "key": "createdByMemberId", "label": "作成者ID", "type": "Id", "refId": "Member.id", "status": "v2提案", "note": null },
+        { "key": "updatedAt", "label": "更新日時", "type": "Instant", "refId": null, "status": "v2提案", "note": null },
+        { "key": "updatedByMemberId", "label": "更新者ID", "type": "Id", "refId": "Member.id", "status": "v2提案", "note": null }
+      ],
+      "storage": {
+        "kind": "title",
+        "titleIdFrom": "LanguageRowの親タイトル"
+      }
+    }
+  },
+  "relations": [
+    { "fromEntity": "LanguageRowDay", "fromKey": "languageRowId", "toKey": "LanguageRow.id", "nullable": false, "rule": "IDで関連付ける。言語行1つと日付1つにつき1件" },
+    { "fromEntity": "LanguageRowDay", "fromKey": "createdByMemberId", "toKey": "Member.id", "nullable": false, "rule": "IDで関連付ける" },
+    { "fromEntity": "LanguageRowDay", "fromKey": "updatedByMemberId", "toKey": "Member.id", "nullable": false, "rule": "IDで関連付ける" },
+    {
+      "fromEntity": "DailyMailTemplate",
+      "fromKey": "ownerMemberId",
+      "toKey": "Member.id",
+      "nullable": true,
+      "rule": "IDで関連付ける。空なら共用のテンプレート"
+    },
+    {
+      "fromEntity": "DailyMailTemplate",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "DailyMailTemplate",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "MemberCredential",
+      "fromKey": "memberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける。利用者1人につき1件"
+    },
+    {
+      "fromEntity": "MemberCredential",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "MemberCredential",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "WorkspaceSetting",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "WorkspaceSetting",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "MemberPreference",
+      "fromKey": "memberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける。利用者1人につき1件"
+    },
+    {
+      "fromEntity": "MemberPreference",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "MemberPreference",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Title",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Title",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Version",
+      "fromKey": "titleId",
+      "toKey": "Title.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Version",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Version",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Task",
+      "fromKey": "versionId",
+      "toKey": "Version.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Task",
+      "fromKey": "ownerMemberId",
+      "toKey": "Member.id",
+      "nullable": true,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Task",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Task",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "LanguageOption",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "LanguageOption",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "LanguageRow",
+      "fromKey": "taskId",
+      "toKey": "Task.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "LanguageRow",
+      "fromKey": "languageOptionId",
+      "toKey": "LanguageOption.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "LanguageRow",
+      "fromKey": "ownerMemberId",
+      "toKey": "Member.id",
+      "nullable": true,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "LanguageRow",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "LanguageRow",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "DailyWorkEntry",
+      "fromKey": "memberMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "DailyWorkEntry",
+      "fromKey": "titleId",
+      "toKey": "Title.id",
+      "nullable": true,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "DailyWorkEntry",
+      "fromKey": "languageRowId",
+      "toKey": "LanguageRow.id",
+      "nullable": true,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "DailyWorkEntry",
+      "fromKey": "voidedByMemberId",
+      "toKey": "Member.id",
+      "nullable": true,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "DailyWorkEntry",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "DailyWorkEntry",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "RateVersion",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "RateVersion",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "TitleRateAssignment",
+      "fromKey": "titleId",
+      "toKey": "Title.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "TitleRateAssignment",
+      "fromKey": "rateVersionId",
+      "toKey": "RateVersion.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "TitleRateAssignment",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "TitleRateAssignment",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "WeeklyNote",
+      "fromKey": "taskId",
+      "toKey": "Task.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "WeeklyNote",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "WeeklyNote",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "CustomDateColumn",
+      "fromKey": "titleId",
+      "toKey": "Title.id",
+      "nullable": true,
+      "rule": "IDで関連付ける。空欄はすべてのタイトルで使う列"
+    },
+    {
+      "fromEntity": "CustomDateColumn",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "CustomDateColumn",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "CustomDateValue",
+      "fromKey": "columnId",
+      "toKey": "CustomDateColumn.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "CustomDateValue",
+      "fromKey": "rowId",
+      "toKey": "Version.id | Task.id | LanguageRow.id",
+      "nullable": false,
+      "rule": "rowEntityが示す種類の行にIDで関連付ける"
+    },
+    {
+      "fromEntity": "CustomDateValue",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "CustomDateValue",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "WeeklySubmission",
+      "fromKey": "titleId",
+      "toKey": "Title.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "WeeklySubmission",
+      "fromKey": "memberId",
+      "toKey": "Member.id",
+      "nullable": true,
+      "rule": "旧個人版の対象メンバー。全員分の提出ではnull"
+    },
+    {
+      "fromEntity": "WeeklySubmission",
+      "fromKey": "submittedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "SummaryReport",
+      "fromKey": "scopeTitleId",
+      "toKey": "Title.id",
+      "nullable": true,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "SummaryReport",
+      "fromKey": "sourceTitleIds",
+      "toKey": "Title.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "SummaryReport",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "SummaryReport",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "ReportBlock",
+      "fromKey": "reportId",
+      "toKey": "SummaryReport.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "SummaryReportVersion",
+      "fromKey": "reportId",
+      "toKey": "SummaryReport.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "SummaryReportVersion",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "ReportBlock",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "ReportBlock",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Member",
+      "fromKey": "createdByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "Member",
+      "fromKey": "updatedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "WeeklyIndirectSubmission",
+      "fromKey": "memberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    },
+    {
+      "fromEntity": "WeeklyIndirectSubmission",
+      "fromKey": "submittedByMemberId",
+      "toKey": "Member.id",
+      "nullable": false,
+      "rule": "IDで関連付ける"
+    }
+  ],
+  "derivedFields": [
+    {
+      "key": "displayName",
+      "label": "現在の表示名",
+      "type": "string",
+      "source": "Title・Version・Taskのname、またはLanguageOption.label"
+    },
+    {
+      "key": "actualMinutes",
+      "label": "実作業時間（分）",
+      "type": "Minutes",
+      "source": "提出済み（status=submitted）で取り消されていないDailyWorkEntry.minutesの合計に、言語行の手動調整（LanguageRow.actualMinutesAdjustment）を足したもの。0 を下回る場合は 0。草稿は数えない（constraints の daily-work-submit、actual-hours-adjustment）"
+    },
+    {
+      "key": "actualHours",
+      "label": "実工数（h）",
+      "type": "Hours",
+      "source": "actualMinutes / 60"
+    },
+    {
+      "key": "dailyWork",
+      "label": "指定日の稼働時間（h）",
+      "type": "Hours",
+      "source": "提出済みのDailyWorkEntry.minutesとLanguageRow.recordDate"
+    },
+    {
+      "key": "remainingHours",
+      "label": "残作業時間（h）",
+      "type": "Hours",
+      "source": "plannedHours - actualHours"
+    },
+    {
+      "key": "appliedRateVersionId",
+      "label": "適用単価バージョンID",
+      "type": "Id?",
+      "source": "TitleRateAssignment.rateVersionId"
+    },
+    {
+      "key": "appliedRatePerHour",
+      "label": "適用時間単価（JPY/h）",
+      "type": "RatePerHour?",
+      "source": "RateVersion.amountPerHour"
+    },
+    {
+      "key": "entryCost",
+      "label": "作業項目の費用（JPY）",
+      "type": "Money?",
+      "source": "提出済みのDailyWorkEntry.minutesと作業日に適用される単価"
+    },
+    {
+      "key": "actualCost",
+      "label": "実績（¥）",
+      "type": "Money?",
+      "source": "関連する作業項目のentryCostの合計に、言語行の手動調整（actualMinutesAdjustment）×今日（まとめレポートの基準日）に適用される単価を足したもの。0 を下回る場合は 0（constraints の actual-hours-adjustment）"
+    },
+    {
+      "key": "budget",
+      "label": "当初予算（¥）",
+      "type": "Money?",
+      "source": "言語行のBudgetRevision第1版の確定額。旧データはLanguageRow.budget。確定前は適用単価×計画工数を未確定額として表示する。上位階層は金額のある言語行を合計し、不足がある場合は一部と表示する"
+    },
+    {
+      "key": "revisedBudget",
+      "label": "改定予算（¥）",
+      "type": "Money?",
+      "source": "言語行の最新の改定版の確定額。上位階層では改定がある場合に各言語行の最新予算を合計し、改定がない言語行は当初予算を使用する"
+    },
+    {
+      "key": "plannedHours",
+      "label": "上位階層の計画工数（h）",
+      "type": "Hours",
+      "source": "下位のLanguageRow.plannedHoursの合計"
+    },
+    {
+      "key": "bug",
+      "label": "BUG合計",
+      "type": "Count",
+      "source": "BUG S・A・B・Q・Vの合計"
+    },
+    {
+      "key": "opinion",
+      "label": "意見合計",
+      "type": "Count",
+      "source": "LanguageRow.opinionCount"
+    },
+    {
+      "key": "proposed",
+      "label": "提出数合計",
+      "type": "Count?",
+      "source": "手入力のcurrentProposedTotalを優先。なければBUGと意見の合計"
+    },
+    {
+      "key": "progressPercent",
+      "label": "タスク・言語の進捗（%）",
+      "type": "Percent",
+      "source": "LanguageRow.currentProgressPercent。タスクは直下の言語行の単純平均"
+    },
+    {
+      "key": "progressTarget",
+      "label": "進捗目標（%）",
+      "type": "Percent?",
+      "source": "言語行の実工数（h）÷計画工数（h）×100。上限は100%。物量または計画工数が0の場合は未算出"
+    },
+    {
+      "key": "completionCheck",
+      "label": "完了判定",
+      "type": "reached | pending | unassessed",
+      "source": "言語行の進捗が達成ライン以上なら達成、下回れば未達。必要な値がなければ未判定"
+    },
+    {
+      "key": "progressHealth",
+      "label": "安全判定",
+      "type": "safe | caution | unassessed",
+      "source": "言語行の進捗目標を下回る差が注意判定閾値を超える場合は注意、閾値以内は安全。必要な値がなければ未判定"
+    },
+    {
+      "key": "progressCompletedCount",
+      "label": "終了数の分子",
+      "type": "Count",
+      "source": "バージョンは完了タスク数、タイトルは完了バージョン数"
+    },
+    {
+      "key": "progressTotalCount",
+      "label": "終了数の分母",
+      "type": "Count",
+      "source": "バージョンはタスク数、タイトルはバージョン数"
+    },
+    {
+      "key": "plannedWork",
+      "label": "計画工数の表示用別名",
+      "type": "Hours",
+      "source": "plannedHours"
+    },
+    {
+      "key": "weekMinutes",
+      "label": "対象週の作業時間（分）",
+      "type": "Minutes",
+      "source": "作業日が対象週（月曜から日曜）で、提出済みのDailyWorkEntry.minutesの合計。週報だけが持つ値"
+    },
+    {
+      "key": "hpSubmitTotal",
+      "label": "HP提出 合計",
+      "type": "Count",
+      "source": "hpSubmitS + hpSubmitA + hpSubmitB + hpSubmitV + hpSubmitQ + hpSubmitOpinion。意見も数える。上位階層は言語行の合計（constraints の hp-fix-rate）"
+    },
+    {
+      "key": "hpFixTotal",
+      "label": "HP修正 合計",
+      "type": "Count",
+      "source": "hpFixS + hpFixA + hpFixB + hpFixV + hpFixQ + hpFixOpinion。意見も数える。上位階層は言語行の合計（constraints の hp-fix-rate）"
+    },
+    {
+      "key": "hpFixRate",
+      "label": "バグ修正率（%）",
+      "type": "Percent?",
+      "source": "hpFixTotal ÷ hpSubmitTotal × 100。hpSubmitTotal が 0 のときは値なし。上位階層は合計どうしで計算する。保存しない（constraints の hp-fix-rate）"
+    },
+    {
+      "key": "progressChangeInWeek",
+      "label": "対象週の進捗の変化（ポイント）",
+      "type": "number?",
+      "source": "言語行ごとに、対象週で最も新しい作業日のDailyWorkEntry.progressAtWorkDateと、対象週より前で最も新しい作業日のprogressAtWorkDateとの差。対象週に値を持つ日報がない場合と、それより前の日報がない場合は未算出。週報だけが持つ値"
+    }
+  ],
+  "previousSchemaVersion": 1,
+  "folderTemplate": {
+    "version": 2,
+    "note": "版 2（2026-11-16）：タイトルの記録を置くフォルダーの名前を titles から _Log に変え、作業フォルダーを files の下からデータフォルダーの直下に移した。版 1 のデータフォルダーは、開いたときにアプリが移す（titles を _Log に改名する。別の PC が開いていて改名できないときは、次に開くまで titles のまま使う）。版 1 のアプリは版 2 のデータフォルダーのタイトルを読めないので、同じデータフォルダーを使う PC はそろって版 2 にする",
+    "root": {
+      "requiredFile": "workspace.json",
+      "requiredDirectories": [
+        "shared/operations",
+        "_Log"
+      ],
+      "workFolders": "<Title.name>/<Version.name>/<Task.name>/<LanguageOption.label>/BUG（constraints の work-folders）"
+    },
+    "title": {
+      "folderPath": "_Log/<Title.id>",
+      "requiredFile": "manifest.json",
+      "requiredDirectories": [
+        "operations"
+      ],
+      "additionalUserFilesAllowed": true,
+      "manifestFields": [
+        {
+          "key": "titleId",
+          "label": "タイトルID",
+          "type": "Id",
+          "refId": "Title.id"
+        },
+        {
+          "key": "templateVersion",
+          "label": "フォルダーテンプレート版",
+          "type": "positive integer",
+          "refId": null
+        },
+        {
+          "key": "initializedAt",
+          "label": "初期化日時",
+          "type": "Instant",
+          "refId": null
+        }
+      ]
+    },
+    "workspaceManifestFields": [
+      {
+        "key": "workspaceId",
+        "label": "ワークスペースID",
+        "type": "Id",
+        "refId": null
+      },
+      {
+        "key": "schemaVersion",
+        "label": "Schema版",
+        "type": "positive integer",
+        "refId": null
+      },
+      {
+        "key": "folderTemplateVersion",
+        "label": "フォルダーテンプレート版",
+        "type": "positive integer",
+        "refId": null
+      }
+    ]
+  },
+  "operationEnvelope": {
+    "label": "操作ファイル",
+    "fields": [
+      {
+        "key": "operationId",
+        "label": "操作ID",
+        "type": "Id",
+        "refId": null,
+        "status": "v2提案",
+        "note": null
+      },
+      {
+        "key": "schemaVersion",
+        "label": "Schema版",
+        "type": "positive integer",
+        "refId": null,
+        "status": "v2提案",
+        "note": null
+      },
+      {
+        "key": "scope",
+        "label": "保存領域",
+        "type": "shared | title",
+        "refId": null,
+        "status": "v2提案",
+        "note": null
+      },
+      {
+        "key": "titleId",
+        "label": "タイトルID",
+        "type": "Id?",
+        "refId": "Title.id",
+        "status": "v2提案",
+        "note": null
+      },
+      {
+        "key": "actorMemberId",
+        "label": "操作メンバーID",
+        "type": "Id",
+        "refId": "Member.id",
+        "status": "v2提案",
+        "note": "画面で選択した名前。本人認証ではない"
+      },
+      {
+        "key": "occurredAt",
+        "label": "操作日時",
+        "type": "Instant",
+        "refId": null,
+        "status": "v2提案",
+        "note": null
+      },
+      {
+        "key": "origin",
+        "label": "操作の由来",
+        "type": "string?",
+        "refId": null,
+        "status": "v2提案",
+        "note": "import＝取り込みによる保存。ほかの利用者の更新（ベル）に出さない（constraints の data-import）。画面からの保存では持たない"
+      },
+      {
+        "key": "changes",
+        "label": "変更一覧",
+        "type": "OperationChange[]",
+        "refId": null,
+        "status": "v2提案",
+        "note": "各変更にentity、recordId、baseEventIds、dataを含む"
+      }
+    ],
+    "keyRow": [
+      "operationId",
+      "schemaVersion",
+      "scope",
+      "titleId",
+      "actorMemberId",
+      "occurredAt",
+      "changes"
+    ],
+    "labelRow": [
+      "操作ID",
+      "Schema版",
+      "保存領域",
+      "タイトルID",
+      "操作メンバーID",
+      "操作日時",
+      "変更一覧"
+    ],
+    "changeFields": [
+      {
+        "key": "entity",
+        "label": "対象エンティティ",
+        "type": "string",
+        "refId": null,
+        "status": "v2提案",
+        "note": null
+      },
+      {
+        "key": "recordId",
+        "label": "対象レコードID",
+        "type": "Id",
+        "refId": null,
+        "status": "v2提案",
+        "note": null
+      },
+      {
+        "key": "baseEventIds",
+        "label": "変更元イベントID一覧",
+        "type": "Id[]",
+        "refId": null,
+        "status": "v2提案",
+        "note": null
+      },
+      {
+        "key": "data",
+        "label": "変更後レコード",
+        "type": "JSON",
+        "refId": null,
+        "status": "v2提案",
+        "note": null
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "id": "language-option-label-unique",
+      "entity": "LanguageOption",
+      "key": [
+        "label"
+      ],
+      "rule": "削除済みを除き、有効・無効を問わず、追加・改名時の表示名は一意。Unicode NFKCと前後の空白を正規化し、大文字・小文字を区別せず比較する"
+    },
+    {
+      "id": "title-visibility",
+      "entity": "Title",
+      "key": [
+        "visibility"
+      ],
+      "rule": "公開（public）のタイトルは登録済みの利用者全員が表示できる。秘匿（confidential）のタイトルは、秘匿タイトルの表示可（Member.canViewConfidential）を持つ利用者と管理者だけが表示できる。表示できるタイトルは、その下のバージョン・タスク・言語行・週報も含めて編集できる（日報と間接作業の週合計は本人だけ。daily-work-owner、weekly-indirect-owner）。新しいタイトルは公開で作成する。公開範囲を変更できるのは管理者だけ。タイトルと利用者の組み合わせごとの表示可・編集可（旧TitleAccess）は廃止し、既存の操作ファイルに残っていても読み込まない"
+    },
+    {
+      "id": "member-preference",
+      "entity": "MemberPreference",
+      "key": [
+        "memberId"
+      ],
+      "rule": "利用者ごとの設定は、利用者1人につき1件だけ持つ。共有フォルダーに保存するので、PCを替えても同じ設定になる。作成と変更ができるのは、その利用者として画面を使っている人だけ（memberId が操作している利用者と同じ場合だけ保存できる）。memberId は作成後に変更できない。持つ項目は、通知を確認した日時（activity-feed）、アイコンの色（avatarColor：8色のいずれか。本人のアイコン、利用者の一覧、ボードのカードの担当者に出る）、テーマ（theme：light・dark・system・capcom。capcom は 2026-11-20 追加：ライト・ダークと並ぶ4つめのテーマ「カプコン」で、地と文字はライトと同じ、アクセントが青と黄になる。塗り（ボタン、選んだ日、ナビゲーションのいまいるページ、色を選んでいない利用者のアイコン）は青で文字が黄、リンクと選択中のタブは青、パネルやカードなどの枠線も青。まとめレポートのページは、どのテーマでも標準の色のまま）、画面の表示設定（viewSettings：総覧に出す列、隠した日付の列、カード表示のグラフ、週報の列の並び順）。テーマと画面の表示設定は、選んだときにそのブラウザーにも控えを残し、利用者を選ぶと保存してある設定をそのブラウザーに反映する。利用者を選んでいない間の選択は、そのブラウザーだけに残る。ほかの利用者の設定は読めるが変更できない（アイコンの色はほかの利用者の画面にも出る）（2026-11-14 確定）"
+    },
+    {
+      "id": "activity-feed",
+      "entity": "Title, Version, Task, LanguageRow, MemberPreference",
+      "key": [
+        "notificationsSeenThrough"
+      ],
+      "rule": "左のレールのベルに、ほかの利用者の更新を表示する。更新として数えるのは、総覧の行（タイトル・バージョン・タスク・言語行）に対する、行の作成、項目の変更（項目ごとに1件。変更前と変更後の値を持つ）、アーカイブ、アーカイブの解除、削除、別の上位の行への移動。操作ファイルの記録（誰が・いつ・どの行を）から求め、新しいデータは保存しない。自分がした操作、表示できないタイトルの操作、並び順だけの変更、更新日時などの記録用の項目は数えない。日報の提出で言語行の提出数や進捗が変わった場合は、その言語行の項目の変更として数える。日報や週報の提出そのものは数えない。対象は直近30日、新しい順に最大200件。「通知を確認した日時」より後の更新が未読で、ベルに未読の件数を表示する（100件以上は「99+」）。ベルを開くと更新の一覧が出て、「すべて既読にする」で、いちばん新しい更新の日時を「通知を確認した日時」として保存する。既読は利用者ごとに保存するので、PCを替えても引き継ぐ。1件ずつ、または行ごとに既読にすることはできない。未読の更新がある行には、総覧の一覧とガントで点を表示する（その行自身への更新だけを数え、下の行の更新は上の行には出さない）。点は変更されたマスの中、値の前に置く。そのマスが画面にない更新（行の作成、アーカイブ、アーカイブの解除、移動、名前の変更、表示していない列やガントでの項目の変更）は、行の名前の前に置く。その行の詳細を開くと、いちばん上に未読の更新を新しい順に5件まで表示し、変更された項目には印を付ける（編集中は表示しない）。「すべて既読にする」を押すと、点と詳細の表示も消える（2026-11-14 確定）"
+    },
+    {
+      "id": "member-windows-user",
+      "entity": "Member",
+      "key": [
+        "windowsUserName"
+      ],
+      "rule": "利用者ごとに、Windowsのユーザー名（PCにログインするときの名前。ドメイン名は含めない）を1つ登録できる。空でもよい。120文字まで。前後の空白は除き、大文字と小文字は区別せずに比べる。同じ名前を2人の利用者に登録することはできない。画面を開いたとき、利用者がまだ選ばれていなければ、そのPCで動いているアプリのWindowsユーザー名と一致する利用者を自動で選ぶ。一致する利用者がいなければ、これまでどおり手で選ぶ（利用者が1人だけならその人を選ぶ）。選んだあとで別の利用者に切り替えることはできる。登録と変更は「全体設定」の「利用者」で行い、登録済みの利用者なら誰でもできる。本人認証ではなく、選ぶ手間を省くための設定として扱う（2026-11-13 確定）"
+    },
+    {
+      "id": "member-admin",
+      "entity": "Member",
+      "key": [
+        "isAdmin",
+        "canViewConfidential",
+        "active"
+      ],
+      "rule": "管理者（isAdmin）と秘匿タイトルの表示可（canViewConfidential）を変更できるのは管理者だけ。管理者が1人もいない間は、登録済みの利用者なら誰でも管理者を設定できる。管理者はすべてのタイトルを表示できる。管理者かどうかは役割（role）で決まる（member-role）。管理者が1人でもいるワークスペースでは、利用者の追加、利用の停止と再開（active）、ログインIDとWindowsユーザー名の登録、役割の変更ができるのも管理者だけ（管理者がいない間は誰でも利用者を追加できる）。言語候補（LanguageOption）、時間単価（RateVersion）、タイトルへの単価の割り当て（TitleRateAssignment）、すべてのタイトルで使うカスタム列（titleId が空欄の CustomDateColumn。値の入力は含まない）を変更できるのも管理者だけ（管理者がいない間は誰でも）。「全体設定」の利用者・権限・言語候補・時間単価の画面を開けるのは管理者だけで（管理者がいない間は誰でも）、ほかの利用者にはメニューに出さず、開こうとすると「権限がありません」と表示する。データフォルダーの画面は誰でも開ける（2026-11-14 確定）。利用者名を変えられるのは管理者と本人（本人は個人設定で変える。閲覧のみの利用者は変えられない）。利用を停止した利用者（active=false）は、どのタイトルも表示・編集できず、利用者の選択にも出ない。記録は残る。最後の1人の管理者は、利用の停止も管理者の解除もできない。利用者を画面で選ぶ間（workspace-identity の choose）は名前選択であり本人認証ではないため、誤操作を防ぐための設定として扱う（2026-11-14 改定）"
+    },
+    {
+      "id": "workspace-identity",
+      "entity": "WorkspaceSetting",
+      "key": [
+        "identityMode"
+      ],
+      "rule": "誰が画面を使っているかの決め方は、ワークスペースごとに1つ。choose（既定。設定のレコードがない場合も同じ）：画面で利用者を選ぶ。login：ログインが必須。サーバーはログインした利用者として読み書きし、画面から送られてきた利用者IDは使わない。ログインしていない要求は、起動情報、ログイン、データフォルダーの切り替えのほかはすべて断る（member-login）。こうして、権限のない利用者はアプリの中で秘匿タイトルの内容を見られない（title-visibility、cross-title-report-visibility）。データフォルダーのファイルを直接開くことは、このアプリでは防がない（フォルダーの権限は利用する側で管理する。2026-11-14 確定）。設定は1件だけ持ち、変更できるのは管理者だけ。login に切り替えられるのは、切り替える管理者がログインIDとパスワードを持っているとき（自分を締め出さないため）。choose に戻すことはいつでもできる。復旧モード（起動時に -Recovery を付ける）で動いている間は、この設定にかかわらず画面で利用者を選ぶ"
+    },
+    {
+      "id": "member-login",
+      "entity": "Member, MemberCredential",
+      "key": [
+        "loginName",
+        "passwordHash"
+      ],
+      "rule": "利用者が1人もいないデータフォルダーを開くと、最初の管理者を作る画面になる。利用者名・ログインID・パスワードを入力すると、その利用者が管理者として登録され、ログインが必須になり、そのままログインした状態で始まる（1回だけ。2026-11-14 確定）。ログインは2通り。① ログインID（Member.loginName）とパスワード。② そのPCのWindowsユーザー名が登録されている利用者は、パスワードなしで「Windowsのユーザーでログイン」できる。どちらも、利用を停止していない利用者だけ。ログインすると、そのPCでは「ログアウト」するまでログインしたままになる（ログインの控えはそのPCの中に置き、データフォルダーには書かない）。パスワードを変えるか、管理者が決め直すと、それより前のパスワードでのログインはどのPCでも無効になる。パスワードは8〜128文字で、そのものは保存せず、利用者ごとのソルトと PBKDF2（HMAC-SHA256）の値だけを MemberCredential に保存する。MemberCredential はどの読み出しでも返さず、専用の操作でしか書けない。パスワードを5回続けて誤ると、その利用者は30分間ロックされ、正しいパスワードでもログインできない。管理者はロックを解除できる。ログインIDが違う場合も、パスワードが違う場合と同じ言い方で断る。ログインが必須の間、ほかの利用者のログインIDとWindowsユーザー名を読めるのは管理者だけ（自分のものは読める）。利用者のパスワードを最初に決めるのは管理者（初期パスワード）で、本人は最初のログインのあと、自分のパスワードに変えるまでほかの操作ができない。本人は、いまのパスワードを入力して自分のパスワードを変えられる。パスワードを忘れたときは管理者が初期パスワードを決め直す。まだパスワードのない利用者は、画面で利用者を選べる間に、自分のパスワードを自分で決められる。Windowsのユーザーでログインした管理者は、管理者の権限を使う操作（利用者の追加・停止・役割・ログインID・Windowsユーザー名・初期パスワード・ロック解除、タイトルの公開範囲、ワークスペースの設定）の前に自分のパスワードを入力する。入力は15分間有効。パスワードでログインした管理者には、この入力は要らない。復旧モード（起動時に -Recovery を付ける）では、利用者を画面で選び、管理者は自分を含めて誰の初期パスワードでも決め直せる。画面には復旧モードであることを常に出す。ただ1人の管理者がパスワードを忘れた場合に元へ戻すための手段で、この起動方法を知っている人は制限を越えられる（2026-11-14 確定）"
+    },
+    {
+      "id": "member-role",
+      "entity": "Member",
+      "key": [
+        "role"
+      ],
+      "rule": "利用者の役割は admin（管理者）・member（メンバー）・viewer（閲覧のみ）のどれか1つ。新しい利用者は member。管理者：利用者と権限の管理ができ、すべてのタイトルを表示できる。メンバー：表示できるタイトルを編集できる（title-visibility）。閲覧のみ：表示できるタイトルを見るだけで、何も作成・変更・削除・提出できない。例外は自分の個人設定、通知の既読、自分のパスワードだけ。閲覧のみの利用者にも、自分のタスク・総覧・日報・週報・まとめレポート・アーカイブの画面はすべて表示し、作成・編集・提出・削除・元に戻すためのボタンと入力欄だけを出さない。秘匿タイトルの表示可（canViewConfidential）は役割とは別に持つ。役割を変えられるのは管理者だけ（管理者が1人もいない間は、登録済みの利用者なら誰でも最初の管理者を決められる）。isAdmin は役割から決まる値として残し、role=admin のとき true（2026-11-14 確定）"
+    },
+    {
+      "id": "data-import",
+      "entity": "ImportRun, Title, Version, Task, LanguageRow, DailyWorkEntry",
+      "key": [
+        "result",
+        "origin"
+      ],
+      "rule": "アプリを使い始める前のデータ（過去のデータ）を、ファイルから1度入れるためのもの。画面は「全体設定 › 過去データの移行」（2026-11-20。それまでは「全体設定 › 取り込み」にあり、外部のツールのファイルをアプリが自分で読むものと同じ画面だった。「取り込み」は自分で読むものだけの画面にした：data-exchange）。Excel（.xlsx）・CSV・JSON のファイルを選び、取り込む内容（総覧の行か、工数と日報か）と、どの列が何かを画面で決めて取り込む。取り込めるのは管理者だけ。総覧の行では、ファイルの1行（JSON では1レコード）が言語行1つにあたり、タイトル・バージョン・タスク・言語行と、その項目の値を入れる。どの列がタイトル名・バージョン名・タスク名・言語名で、どの列がどの項目かは、取り込むたびに画面で対応づける。列の見出しがアプリの項目名や決まった言い方と同じ列は、取り込み先を最初から選んでおく（選び直せる）：rows では行の名前と各項目（「担当者」は言語行の担当者）、work では行の名前と、利用者・作業日・時間・進捗・累計NG数・完了内容・課題・支援・翌日の予定・間接作業内容（2026-11-19。それまで work では行の名前だけだった）。同じ行かどうかは名前で決める：タイトル名、その下のバージョン名、その下のタスク名、その下の言語（言語候補の名前）が一致すれば同じ行として値を更新し、一致しなければ新しく作る。同じ親の下に同じ名前（言語行は同じ言語）の行が2つ以上あるときは、どれを指すのか名前では決められないので、その行は取り込まず、理由を結果に残す（2026-11-19。それまでは、見つかった1つに書いていた）。ただし、アーカイブしていない行が1つだけなら、その行を指すものとして扱う。言語候補にない言語は、取り込みのときに言語候補へ追加する。値の規則は画面から保存するときと同じで（日付の前後、提出数の内訳、型など）、規則に合わない行は取り込まず、理由と一緒に結果へ残す。空の欄は「変更しない」として扱い、値を消さない。アーカイブ済みの行（上の行がアーカイブ済みの行を含む）は変更しない：値を変える行、その下に行を作る行、その行への作業の記録（work）は取り込まず、理由を結果に残す。値がいまと同じ行は「変更なし」として数える（2026-12-20：名前で指した行への作業の記録だけは取り込まれ、累計NG数と進捗が行に書かれていたのを直した。ID で指す行は以前から取り込まない）。手で取り込んだ提出数と進捗は言語行に書く（画面で言語行を変更したときと同じで、提出済みの日報は変えない。daily-work-current-values）。取り込みによる保存は操作ファイルに origin=import と記録し、ほかの利用者の更新（ベル）には出さない。取り込むたびに、ファイル名、ファイルの指紋、件数、取り込めなかった行を取り込み履歴に残す。履歴は変更も削除もできない。金額の項目（旧手入力予算）は取り込まない。取り込む内容は2通りで、画面の「取り込む内容」で選ぶ。rows「総覧の行を作成・更新する」：1行が言語行で、列の値を項目に入れる。work「工数と日報を登録する」：1行が1人1日の作業で、利用者名・作業日・作業時間（時間または分）・累計NG数・進捗・完了内容から、その利用者の提出済みの日報（直接作業）を作る。count「BUG票などを数えて件数を入れる」（1行が数える対象1件で、同じ言語行の行を数えて件数の項目に入れるもの）は 2026-11-20 に廃止した：過去の件数は rows で言語行の項目として入れ、これからの件数は外部のツールが渡す（data-exchange）。この日報は取り込んだ管理者が作るが、作業した利用者（memberMemberId）はファイルの利用者名の利用者で、作業時間は分単位のまま0〜1440分を受け付ける（daily-work-owner と daily-work-minutes-step の例外）。同じ利用者・言語行・作業日について、前の取り込みが作った日報があればそれを更新し、本人が自分で記録した日報があるときは取り込まない（工数を二重に数えないため）。工数と日報の内容は、1つのファイルでも、別々のファイルでも入れられる（2026-11-20）：同じ利用者・作業日・言語行（間接作業は間接作業内容）の記録は1件で、あとから取り込んだ行は、その行に値がある欄だけを書き、空の欄は変えない。作業時間の欄がない（または空の）行は、すでにある記録の作業時間を変えず、新しく作るときは0分にする（それまでは、時間のない行が、先に入れた作業時間を0にしていた）。完了内容がない行も取り込める：取り込みが作る日報は、完了内容が空でも提出済みにする（daily-work-submit の例外。過去の工数の記録には文面がないことが多い。それまでは、空のときファイル名を完了内容に入れていた）。累計NG数と進捗は日報に入り、日報から言語行に反映される（daily-work-current-values）。work の行が「間接作業内容」を持ち、タイトル・バージョン・タスク・言語の名前を持たないときは、その利用者の間接作業の日報（提出済み）を作る（2026-11-19 追加）。間接作業の行は累計NG数と進捗を持てない。同じ利用者・作業日・間接作業内容（大文字と小文字、全角と半角を区別しない）について、前の取り込みが作った日報があれば更新し、本人が記録した日報があれば取り込まない。行の名前と間接作業内容の両方を持つ行は取り込まない。全行に同じ値を入れる名前（ファイルにない名前）は、間接作業の行には付けない。課題・支援と翌日の予定の列も日報に入れられる。1回の取り込みの保存は、行ごとに操作ファイルを書かず、保存領域（共通の領域と、タイトルごとの領域）ごとにまとめて書く（1ファイルは300レコードまで。2026-11-19：1行ずつ書くと、ファイルが増えるほど次の行にかかる時間が延び、数千行の取り込みが終わらなかったため）。規則の検査はこれまでどおり1行ずつ行い、同じレコードを1回の取り込みの中で2度保存したときは最後の内容を1件として書く。取り込みが途中で止まったとき（行の誤り以外の理由）は何も書かない。行の多いファイルは、画面が何回かに分けてサーバーへ送り、どこまで進んだかを棒と「済んだ行数 / 全体の行数」で表示する（2026-11-19。ファイルの20分の1ずつ、1回は50行から500行。50行までのファイルは1回で送る。確認のときも同じ）。分けて送るとき、件数と、数え終わった行と、取り込めなかった行は回から回へ引き継ぎ、取り込み履歴は最後の回に1件だけ記録する。「何も書かない」のは1回分についてで、前の回までに書いたものは残る。途中の回で止まったときは、そこまでの分で履歴を1件残す（同じファイルをもう一度取り込めば、すでに入っている行はそのままで、残りが入る）。「取り込む内容」の呼び名は 2026-11-19 に決めた（それまでは「1行が言語行（値を入れる）」「1行が1人1日の作業（日報にする）」で、何をするものか分かりにくかった）。対応づけは保存しない（2026-11-20 廃止：対応づけに名前を付けて保存する取り込み設定 ImportSource と、設定ごとに確認するフォルダーを決めて「開いたときに自動で取り込む」機能。過去のデータは1度入れれば済み、これからのデータは外部のツールが決まった形で渡すものを data-exchange が読むため。ImportSource の記録は読まず、保存もできない。取り込み履歴の sourceId は使わない）。取り込み履歴は、この画面で取り込んだものを「過去データの移行」に、アプリが自分で読んだもの（ファイル名にフォルダーの名前が付く）を「取り込み」に表示する（2026-11-14 確定、2026-11-20 に画面を分けた）"
+    },
+    {
+      "id": "member-money",
+      "entity": "Member, RateVersion, TitleRateAssignment, BudgetRevision, LanguageRow, WeeklySubmission, SummaryReport, SummaryReportVersion",
+      "key": [
+        "role",
+        "amountPerHour",
+        "amount",
+        "budget",
+        "scopeKind"
+      ],
+      "rule": "金額（時間単価、予算、実績の費用）を見られるのは、管理者と閲覧のみの利用者だけ。メンバー（記録・編集する利用者）には金額をどこにも出さない。管理者が1人もいない間は誰でも見られる。メンバーには、時間単価（RateVersion）、タイトルへの単価の割り当て（TitleRateAssignment）、確定予算（BudgetRevision）を読み出さず、言語行の旧手入力予算（LanguageRow.budget）、提出済み週報の台帳の当初予算・改定予算・実績、確定したまとめレポートの表の金額の列（当初予算・実績）と「工数と予算」の金額は空にして渡す。画面では、総覧の当初予算・改定予算・実績の列と言語行の詳細の予算、週報の同じ3列、まとめレポートの表の金額の列と「工数と予算」の金額の側を出さない。工数（計画工数、実工数）は金額ではないので誰にでも出す。予算の確定と改定ができるのは管理者だけ（member-admin の言語候補・時間単価と同じ）。まとめレポートのうち、タイトル・四半期・年度のレポートは予算と費用の報告なので、メンバーには見せず、作らせない。メンバーが開いて作れるのは会議資料だけ。閲覧のみの利用者はすべての種類を金額つきで見られる。メンバーが提出した週報の版と確定した会議資料の版には金額が入らない（提出したときの画面に金額がないため）。管理者がその版を開くと金額の欄は空になる。管理者が作った版には金額が入り、メンバーが開くと金額だけが抜かれる。メンバーがほかの人の選んだ金額の列を含む表を編集しても、その列の選択は残る（2026-11-14 確定）"
+    },
+    {
+      "id": "title-folder-id",
+      "entity": "Title",
+      "key": [
+        "id"
+      ],
+      "rule": "フォルダー名、manifest.titleId、Title.idを一致させる"
+    },
+    {
+      "id": "title-reference-boundary",
+      "entity": "Title",
+      "rule": "タイトル領域の子レコードが参照する親は同じタイトルに属する"
+    },
+    {
+      "id": "daily-work-kind",
+      "entity": "DailyWorkEntry",
+      "rule": "直接作業はtitleIdと言語行IDが必須。間接作業では両方空欄"
+    },
+    {
+      "id": "daily-work-minutes-step",
+      "entity": "DailyWorkEntry",
+      "key": [
+        "minutes"
+      ],
+      "rule": "作業時間は30分単位で入力する。1件あたり0分以上、1440分（24時間）以下。0分の日報も保存・提出できる（2026-12-02。それまでは30分以上だった）：その日に時間を使っていない作業について、完了内容・課題・翌日の予定や、進捗・累計NG数だけを記録するため。0分の日報は、時間の合計には0として入り、件数には1件として数える。外部ファイルの取り込みで作る日報だけは例外で、分単位のまま0〜1440分を受け付ける（data-import）"
+    },
+    {
+      "id": "daily-work-owner",
+      "entity": "DailyWorkEntry",
+      "key": [
+        "memberMemberId"
+      ],
+      "rule": "記録の作成・変更・取消ができるのは作業担当メンバー本人（画面で選択中の利用者）だけ。閲覧は、直接作業はタイトルを表示できる利用者全員、間接作業は同じデータフォルダーの利用者全員ができる。例外は外部ファイルの取り込みだけで、管理者がファイルの利用者名の利用者の日報を作成・更新できる（data-import）"
+    },
+    {
+      "id": "daily-work-submit",
+      "entity": "DailyWorkEntry",
+      "key": [
+        "status",
+        "submittedAt",
+        "completedToday"
+      ],
+      "rule": "status=submittedで保存するには本日の完了内容が必須。ただし取り込み（data-import、data-exchange）が作る日報は、完了内容が空でも提出済みにする（2026-11-20：過去の工数の記録には文面がなく、工数と文面を別々のファイルで入れることもあるため。こうした日報を本人が画面で開いて提出済みのまま保存し直すときは、完了内容を書く必要がある）。submittedAtは提出のたびに保存時刻を記録する。提出後も編集でき、草稿に戻して保存できる。作業時間の集計（総覧の実工数・実績・当日稼働、週報の今週の工数と日報の内訳、間接作業の週合計、総覧の工数記録）に数えるのは提出済みの記録だけで、草稿は日報の画面にだけ表示する。草稿に入力した累計NG数と進捗も、提出するまで総覧と週報には反映しない（daily-work-current-values）（2026-11-12 確定）"
+    },
+    {
+      "id": "daily-work-void",
+      "entity": "DailyWorkEntry",
+      "key": [
+        "voidedAt",
+        "voidedByMemberId"
+      ],
+      "rule": "記録は削除せず、voidedAtとvoidedByMemberIdを記録して取り消す。取り消した記録は一覧と集計から除き、以後は変更できない。間接作業は共通領域、直接作業はタイトル領域に保存するため、編集で作業区分またはタイトルを変えたときは、新しい記録を作成して元の記録を取り消す"
+    },
+    {
+      "id": "daily-work-current-values",
+      "entity": "DailyWorkEntry",
+      "key": [
+        "proposedTotalAtWorkDate",
+        "progressAtWorkDate",
+        "bugSAtWorkDate",
+        "bugAAtWorkDate",
+        "bugBAtWorkDate",
+        "bugQAtWorkDate",
+        "bugVAtWorkDate",
+        "opinionCountAtWorkDate",
+        "proposedWasInherited",
+        "progressWasInherited"
+      ],
+      "rule": "この規則の対象は提出済みの日報だけで、草稿は入力した値をそのまま持ち、言語行にもほかの日報にも影響しない（daily-work-submit。2026-11-12 確定）。提出済みの日報は、その作業日の累計NG数・その内訳（BUG S・A・B・Q・V と意見数）・進捗を持ち、提出したあとは言語行の値が変わっても変わらない（2026-11-18 確定。それまでは、最も新しい作業日の日報を言語行の現在値に合わせて書き換えていた）。持つ値は提出のときに決まる。入力欄を変えなかった値（引き継ぎフラグが true）は、最も新しい作業日の日報なら、提出した時点の言語行の値（提出数合計＝currentProposedTotal、なければ内訳の合計。進捗＝currentProgressPercent）を入れる。内訳も、言語行の提出数合計が内訳の合計に従っているとき（手入力の提出数合計がないか、内訳と一致しているとき）は言語行の6項目を入れ、そうでないときは持たない。入力欄で変えた値は日報にそのまま入り、最も新しい作業日の日報なら言語行にも書く：累計NG数は提出数合計の手入力として、進捗は進捗として、内訳は言語行の6項目として（内訳を書いたときは手入力の提出数合計を空欄にし、内訳の合計に従わせる）。内訳は6項目そろって持つか、どれも持たない。内訳を入力した日報の累計NG数は内訳の合計にする。内訳を入力せずに累計NG数だけを変えた日報は、合計が合わなくなった内訳を持たない。提出済みの日報を直すとき、変えなかった値はそのまま残し、言語行にも書かない。累計NG数・内訳・進捗は「言語行と作業日」ごとに1組で、同じ言語行・同じ作業日の提出済みの日報は、あとから保存したものと同じ値にする。より前の作業日の日報を保存しても言語行は変わらない。日報を取り消す・草稿に戻す・別の行へ移すときも言語行は変えない（2026-11-18。それまでは、残っている最も新しい作業日の値に戻していた）。総覧や取り込みで言語行の値を変えても、提出済みの日報は変えない。前回との差（増減）は、同じ言語行の、その作業日より前で最も新しい提出済みの日報との差で、日報の画面に表示する。BUG 合計（S・A・B・Q・V の合計）とその増減は内訳から求め、データとしては持たない。日報画面は入力欄に最初からこの値を入れ、変更しなかった場合に引き継ぎフラグをtrueにする。内訳の入力欄は「内訳」を開いたときだけ表示し、開かなくても上の規則で言語行の内訳が記録される。「最も新しい作業日の日報」かどうかは、ほかの日報だけでなく言語行の日ごとの記録（language-row-day）も見て、累計NG数と進捗のそれぞれについて決める（2026-11-19）：その日報の作業日より後の日に累計NG数の記録があれば、累計NG数と内訳については最も新しい日報とみなさず、手で変えても言語行には書かない（日報と、その作業日の記録には入る）。進捗についても同じ。片方にだけ後の日の記録があるときは、もう片方は言語行に書く。たとえば、今朝ほかのツールのファイルで件数が入ったあとに昨日の日報を提出すると、進捗は言語行に反映し、件数は今朝の値のままにする"
+    },
+    {
+      "id": "weekly-submission-unique",
+      "entity": "WeeklySubmission",
+      "key": [
+        "titleId",
+        "memberId",
+        "weekStartDate",
+        "version"
+      ],
+      "rule": "全員分の提出はmemberIdをnullとしてタイトル・週ごとに版を管理する。旧個人版とは別の版系列。sectionsは同じtitleIdの行だけを含み、提出済みスナップショットは変更しない"
+    },
+    {
+      "id": "weekly-submission-scope",
+      "entity": "WeeklySubmission",
+      "key": [
+        "titleId",
+        "weekStartDate",
+        "sections"
+      ],
+      "rule": "週報の画面は表示できる全タイトルを並べるが、提出はタイトルごとに1版ずつ記録する。提出できるのはそのタイトルを表示できる利用者。版には提出時点の台帳の行と、タスク別の対象週の工数・担当者コメント・日報の内訳を固定する。内容が最新の版と同じ場合は新しい版を作らない（sectionsのcontentTokenで照合する。総覧の値のもとになるレコード、対象週の日報と担当者コメントのどれかが変われば内容が変わったとみなす）。どの週でも草稿を表示して提出できる。提出時に、画面に表示した後で内容または最新の版が変わっていた場合は拒否する"
+    },
+    {
+      "id": "weekly-ledger-values",
+      "entity": "WeeklySubmission",
+      "rule": "週報の台帳は総覧と同じ行（タイトル > バージョン > タスク > 言語行）を表示する。状態、物量（volume。2026-11-30 追加。言語行は自分の物量、タスク・バージョン・タイトル・合計の行は下の行の合計で、総覧の物量の列と同じ。追加より前に提出した版は物量を持たず、「—」と表示する）、進捗（progressPercent）、終了数（progressCompletedCount / progressTotalCount）、計画工数（plannedHours）、実工数（actualMinutes）、残作業時間（remainingHours）、当初予算（budget）、改定予算（revisedBudget）、実績（actualCost）は、総覧が表示している現在値をそのまま使う。週報のために同じ内容を別の項目として集計しない。週報だけが持つ値は、対象週の作業時間（weekMinutes）、対象週の進捗の変化（progressChangeInWeek）、担当者コメント、提出の版。対象週の作業時間は提出済みの日報だけを数え、草稿と取り消した日報は数えない（daily-work-submit）。提出する版には、画面に表示している総覧の値を同じ項目名で固定する。合計の行の進捗の欄は「完了したタスクの数 / タスクの数」で、表示しているタイトルのバージョンの行の終了数を足したもの。アーカイブした行も総覧と同じ位置に並べ、灰色で表示する（hierarchy-archive）。アーカイブしたタスクの担当者コメントは表示だけで、変更できない"
+    },
+    {
+      "id": "weekly-read-view",
+      "entity": "WeeklySubmission",
+      "rule": "週報の「閲覧ビュー」は、表示できるタイトルをすべて表示する。対象週に提出済みの版があるタイトルは、最新の版を提出した時点の内容で表示する（あとから日報や総覧を変更しても変わらない）。対象週にまだ提出していないタイトルは、編集の画面と同じ現在の内容（総覧の現在値、提出済みの日報から集計した今週の工数、担当者コメント）を表示する。提出済みのタイトルの行には版・提出日時・提出者を表示し、未提出のタイトルの行には印を付けない。閲覧ビューでは何も変更できない。提出済みの版を選んで見られるのは、1つのタイトルだけを表示しているとき"
+    },
+    {
+      "id": "weekly-daily-records",
+      "entity": "WeeklySubmission",
+      "rule": "週報の画面と、週報から保存する HTML ファイルは、タスクごとの日報の一覧（日報の内訳）を表示しない（2026-11-15 に廃止。以前はタスク名の横の「日報の内訳 n件」で開閉できた）。対象週の日報は、画面上部の件数（「今週の日報」）と今週の工数としてだけ表す（「記録のあるタスク」の件数は 2026-11-16 に廃止）。件数を数えるため、週報のデータ（WeeklyDraft と、提出した版の sections[].tasks[].records）にはこれまでどおり日報の内訳を含め、提出した版にも固定して保存する。個々の日報を読むのは日報の画面"
+    },
+    {
+      "id": "weekly-export",
+      "entity": "WeeklySubmission",
+      "rule": "週報は、画面に表示している内容（編集か閲覧ビューか、対象週、タイトルの絞り込み、表示している列）を1つの HTML ファイルとして保存できる（「HTMLで保存」）。ファイルは単独で開ける：ほかのファイルを必要としない。行はすべて書き出す（画面で閉じている行も）。状態などのタグの色と、状態・進捗の列の中央揃えは画面と同じにする（色は明るい配色のもの）。進捗の列には薄い色を付けて目立たせる（見出しと、タイトル・合計の行は1段濃い色。印刷でも色を出す）。進捗の欄に出すのは進捗（%）だけで、対象週の進捗の変化（画面の「今週 +3」）はファイルには出さない（2026-11-30）。ファイルを開いたあとにできること（2026-11-30 追加。ファイルの中の小さなスクリプトで行う）：1 行の折りたたみ：下に行がある行（タイトル・バージョン・タスク）の名前の前の印を押すと、その下の行を閉じる・開く。アーカイブした行は最初から閉じた状態で開く。タスクを閉じると、担当者コメントの欄はそのタスクの1行分になる。2 状態で絞り込み：表の上の「状態」を押すと一覧が開き、未着手・進行中・保留・完了 のそれぞれにチェックがある（表の中の状態と同じ色。最初は4つともチェックが入っている。いくつでも選べる）。チェックを外した状態の行は表示しない。絞り込んでいる間は、「状態」のところに残っている状態の名前を表示し（「状態：進行中・保留」。1つも残っていなければ「状態：なし」）、色を1段変える。一覧は、ほかの場所を押すと閉じる。表示するのは、選ばれている状態の行と、その行の上にある行（バージョン・タスク・タイトル。自分の状態が選ばれていなくても、下に表示する行があれば残す）。下に表示する行が1つもないタイトルは、タイトルごと表示しない。状態を持たず、下にも状態のある行がないもの（間接作業と利用者の行、行のないタイトル）は絞り込みの対象にしない。合計の行は変えない（絞り込んでも、合計は全体の値のまま）。タスクの言語行が減ると、担当者コメントの欄はその分だけ短くなる。行の並び順は変えない。タイトルで絞り込み（同日追加）：「状態」の左の「タイトル」も同じ形の一覧で、ファイルに入っているタイトル（と「間接作業」）のそれぞれにチェックがあり、チェックを外したタイトルは、その下の行ごと表示しない。一覧の先頭の「すべて」は、全部にチェックを入れる・全部外す。絞り込んでいる間は「タイトル：3 / 5」のように残っている数を表示し、色を1段変える。状態の絞り込みと同時に使える（両方に残った行だけを表示する）。合計の行と上の件数は変えない。3 列の非表示：「状態」の隣の「列」も同じ形の一覧で、列ごとのチェックを外すとその列を表示しない（名前の列は外せない。非表示の列がある間は「列」の色を1段変える）。絞り込みと列の非表示は印刷にも反映する（2つの一覧そのものは印刷しない）。折りたたんだ状態・絞り込み・非表示にした列はファイルには保存されず、開き直すともとに戻る。スクリプトが動かない場所（メールソフトのプレビューなど）で開いたときは、すべての行と列を表示した表になる。画面の週報の表示（行の開閉、列の並び順）は変えない。担当者コメントは、入力中でまだ保存していない内容があればそれを出力する。金額の列は、画面と同じく金額を見られる利用者の出力にだけ含まれる（constraints「member-money」）。ファイルの作成は画面（ブラウザー）で行い、サーバーにもデータフォルダーにも保存しない。ファイル名は「週報_対象週の開始日_タイトル名.html」（すべてのタイトルを表示しているときはタイトル名なし）"
+    },
+    {
+      "id": "weekly-indirect-unique",
+      "entity": "WeeklyIndirectSubmission",
+      "key": [
+        "memberId",
+        "weekStartDate",
+        "version"
+      ],
+      "rule": "提出済みスナップショットは変更しない"
+    },
+    {
+      "id": "weekly-indirect-owner",
+      "entity": "WeeklyIndirectSubmission",
+      "key": [
+        "memberId",
+        "submittedByMemberId",
+        "indirectMinutes"
+      ],
+      "rule": "間接作業の週合計は、メンバー本人だけが提出できる（memberIdとsubmittedByMemberIdは同じ利用者）。indirectMinutesは、対象週の本人の提出済みの間接作業の日報からサーバーが計算する。合計が最新の版と同じ場合と、初回で合計が0分の場合は版を作らない。閲覧は同じデータフォルダーの利用者全員ができる"
+    },
+    {
+      "id": "summary-report",
+      "entity": "SummaryReport",
+      "key": [
+        "scopeKind",
+        "periodStart",
+        "periodEnd"
+      ],
+      "rule": "まとめレポートは、上司に渡す資料を作るためのもの。1件のレポートは「範囲」と「ブロックの並び」でできていて、画面が横向きのページに自動で組む（利用者は配置をしない）。範囲は場面（scopeKind）で決まる。title：1つのタイトルのレポート（scopeTitleId が必須。sourceTitleIds にはそのタイトルを必ず含める。比べるためのほかのタイトルは、作成のときには選ばず、ブロックに載せたときに加わる（title-report-scope）。期間は任意）。quarter：会計年度の四半期（会計年度は4月に始まり、四半期は4〜6月・7〜9月・10〜12月・1〜3月。periodStart と periodEnd が必須）。annual：会計年度（4月1日から翌年3月31日。期間が必須）。meeting：会議の資料など（期間は任意。タイトルは作成のときには選ばず、対象タイトルが0件で始まる。ブロックが載せたタイトルが対象タイトルになる。2026-12-20）。期間を持つときは開始日が終了日以前。レポート名は1〜160文字。場面と scopeTitleId は作成後に変更できない。対象タイトル（sourceTitleIds）は作成後も増やしたり減らしたりできる（2026-12-20。1つ以上。meeting のレポートだけは0件でもよい。title のレポートから、そのタイトル自身は外せない。変更できるのは、変更前の対象タイトルと変更後の対象タイトルをすべて表示できる利用者）。ただし、確定した版のあるレポートからはタイトルを外せない（増やすことはできる。外すと、そのタイトルを表示できない利用者にも、そのタイトルの数値が入った以前の版が見えるようになるため）。ブロックが settings.titleIds で載せているタイトルも外せない（先にブロックから外す。report-block）。画面では、対象タイトルをレポート全体として選び直すことはせず、どの場面のレポートでも、ブロックごとにタイトルを選ぶ（report-block。2026-12-20。同じ日の最初の形は、上のバーのボタンでレポート全体のタイトルを選び直すものだったが、改めた）。画面は sourceTitleIds を「どれかのブロックが載せているタイトル（title のレポートでは、そのタイトル自身も）」に保つ：ブロックに加える前にレポートへ加え、どのブロックも載せなくなったらレポートから外す（確定した版のあるレポートと、行を載せるブロックが1つもないレポートからは外さない）。quarter・annual のレポートは「表示できる全タイトル」を対象タイトルにして始まり、最初のブロックはそのすべてを載せる。meeting のレポートは、作成のときにタイトルを選ばず（2026-12-20。同じ日の前の形は、作成のときに最初のタイトルを選ぶものだった）、対象タイトルが0件で始まり、最初のブロックは何も載せない。どのブロックもタイトルを載せなくなった meeting のレポートは、対象タイトルが0件に戻る（ほかの場面のレポートは、最後のタイトルを外さない）。表紙、レポートの一覧、上のバーに出す範囲は、この対象タイトル（title のレポートでは、そのタイトル自身だけ）。期間、基準日、レポート名も変更できる。数値をどの日の状態で載せるかは基準日（asOfDate）で決める（report-as-of）。作成・変更・削除ができるのは、対象タイトルをすべて表示できる利用者で、分担は決めず誰でも編集できる。削除すると deletedAt を記録し、ブロックと一緒にどの画面にも表示しなくなり、元に戻せない。確定した版のあるレポートは削除できない（report-version）。以前の「同じ週の複数タイトルの週報をまとめる」レポート（scopeKind=weekly）は廃止し、保存済みのものは表示しない（2026-11-14 確定）"
+    },
+    {
+      "id": "report-block",
+      "entity": "ReportBlock",
+      "key": [
+        "reportId",
+        "position"
+      ],
+      "rule": "レポートの中身はブロックの並びで、ブロックは1件ずつ保存する（別のブロックを同時に編集しても互いに影響しない）。種類は text（文章）、metricTable（数値の表）、グラフ3種（progressChart・bugChart・costChart）、gantt（ガント）、cards（カード）。position の小さい順に並べ、順番は入れ替えられる。ブロックは見出し（120文字まで）を持ち、1つのブロックが1ページになる（先頭には、レポート名・範囲・基準日の表紙を自動で付ける）。text は文章（4000文字まで）をそのまま載せ、長いときは次のページに続ける。metricTable は、対象タイトルの行を settings.depth（Title・Version・Task・LanguageRow）の深さまで並べ、settings.columns で選んだ列（物量、提出数、BUG、意見、進捗、計画工数、実工数、予算、実績、HP提出、HP修正、バグ修正率。あとの3つは hp-fix-rate。2026-12-20）の値を載せる。値は総覧と同じ計算。表ごとに settings.figures で、基準日までの累計（total）か、レポートの期間内の増分（period）かを選ぶ。period で選べる列は、提出数、BUG、意見、実工数、実績、HP提出、HP修正だけ（物量、進捗、計画工数、予算、バグ修正率は累計しかない）で、期間のないレポートでは選べない。期間内の値は「期間の終了日（基準日のほうが前なら基準日）の終わりの値」から「期間の開始日の前日の終わりの値」を引いたもの（report-as-of）。グラフは settings.depth の階層の行を1本ずつ並べる（上の行の名前を前に付ける）。progressChart はタイトルとバージョンが「完了数/全体」、タスクと言語行が進捗の％。bugChart は BUG の S・A・B・Q・V と意見の内訳を積み上げ、内訳が提出数合計と合わない行は合計だけを載せる。costChart は計画工数と実工数、予算と実績を並べる。gantt は、対象タイトルの行を settings.depth の深さまで並べ、各行の開始予定日から終了予定日までを帯で示し、進捗の分だけ濃く塗る（日付のないタイトルは下の行の期間をまとめる）。横軸はレポートの期間で、期間のないレポートでは並べた行の最初の日から最後の日まで。基準日の位置に線を引く。cards は settings.depth の階層の行を1枚ずつのカードにし、総覧のカード表示と同じ内容（物量に対する提出数、BUG の等級別の件数）を載せる。グラフ、ガント、カードの値は基準日までの累計。アーカイブした行も含める。行が多いときは次のページに続け、text があれば説明として表やグラフの横（列の多い表では下）に載せる。表、グラフ、ガント、カードは、ブロックごとに載せる行を選べる（2026-12-20）：settings.hiddenRows に載せない行の ID を持ち、その行と、その下の行をすべて載せない（最初は空で、全部載せる。2000件まで）。載せない行があっても、上の行の値は変わらない（上の行の値は総覧と同じで、計算し直さない）。あとから増えた行は、載せない行の下でなければ自動で載る。もう存在しない行の ID が残っていてもよい。bugChart と costChart は、行ごとに描くものも選べる：settings.series に、bugChart は S・A・B・Q・V・意見のうち描くもの（選んだものだけを積み上げ、棒の合計も選んだものの合計にする。内訳が提出数合計と合わない行は、これまでどおり合計だけを載せる）、costChart は hours（工数）と money（金額）のうち描くものを持つ（1つ以上。持たなければ全部を描く）。ブロックごとに載せるタイトルも選べる（2026-12-20）：settings.titleIds に、そのブロックが載せるタイトルの ID を持つ（どれもレポートの sourceTitleIds にあるもので、同じものは1回だけ）。持たなければ、title のレポートではそのタイトル自身だけ、ほかの場面のレポートでは対象タイトルのすべてを載せる（レポートのタイトルが増えれば、それも載る）。title のレポートでは「そのタイトル自身だけ」の一覧は保存しない。ほかの場面のレポートでは、渡された一覧をそのまま保存する（対象タイトルのすべてと同じでも保存する。ほかのブロックのためにレポートのタイトルが増えても、このブロックは変わらない）。タイトルを1件も持たない一覧（空の一覧）もそのまま保存し、そのブロックは、まだどのタイトルも載せない（title のレポートでは、空の一覧は保存せず、そのタイトル自身を載せる）。画面では、どの場面のレポートでも、ブロックの「表示する行」に、載せているタイトルはその行と一緒に、利用者が表示できるほかのタイトル（アーカイブしていないもの）はチェックの外れた状態で並ぶ。チェックを入れるとそのブロックにだけ加わり、外すとそのブロックからだけ外れる（title のレポートのブロックは、タイトルを1つ以上載せる。ほかの場面のレポートのブロックは、すべて外して、何も載せない状態に戻せる）。レポートにまだないタイトルを1つのブロックに加えるとき、画面は先に、titleIds を持たないほかのブロックへ、いま載せているタイトルを titleIds として保存する（そのブロックに新しいタイトルが載らないように）。新しいブロックは、title のレポートでは titleIds を持たずに始まる。ほかの場面のレポートでは、そのときレポートのブロックが載せているタイトルを titleIds に持って始まる（どのブロックもまだ載せていなければ空の一覧で、何も載せない。行を載せるブロックが1つもなければ、レポートの対象タイトル）。title のレポートでは、そのタイトル自身を先頭に、ほかのタイトルを総覧の順に並べる。1つのタイトルだけを載せたグラフとカードは、どのタイトルか分からなくなるとき（title のレポートでほかのタイトルを載せたとき、ほかの場面のレポートでレポートが複数のタイトルを持つとき）、行の名前にタイトルの名前を付ける。タイトルの ID が hiddenRows に入っている以前のブロックでは、そのタイトルは載せていないものとして扱う（チェックを入れると hiddenRows から外し、titleIds に加える）。レポートが削除済み、または対象タイトルを表示できない利用者は、ブロックを保存できない。種類とレポートは作成後に変更できない。削除すると deletedAt を記録し、元に戻せない（2026-11-14 確定）"
+    },
+    {
+      "id": "report-as-of",
+      "entity": "SummaryReport",
+      "key": [
+        "asOfDate"
+      ],
+      "rule": "まとめレポートの数値は、基準日（asOfDate）の終わりの時点でデータフォルダーに保存されていた内容から計算する。基準日が空欄か今日以降なら、開いた時点の値（総覧と同じ）。過去の日を指定すると、各レコードについて、その日の終わりまでに保存された最後の版を使い、総覧と同じ計算をする。対象は行（タイトル・バージョン・タスク・言語行）、日報、単価の割り当て、予算の版で、その日より後に作られた行は載せず、その日より後に削除・アーカイブされた行はその日の状態で載せる。日報の作業日ではなく、保存された日時で決める：6月30日の作業を7月1日に入力した日報は、基準日が6月30日のレポートには入らない（2026-11-14 確定）。日の終わりは、サーバーを動かしている PC の時刻で決める。表示できるタイトルは、いまの公開範囲で決める。言語名はいまの名前を使う。基準日は対象タイトルをすべて表示できる利用者が、いつでも変更できる"
+    },
+    {
+      "id": "report-version",
+      "entity": "SummaryReportVersion",
+      "key": [
+        "reportId",
+        "versionNo"
+      ],
+      "rule": "レポートは「確定」すると、その時点の全ページ（表紙、文章、表とグラフの値）を1つの版として保存する。版番号はレポートごとに第1版から順にサーバーが付ける。確定した版は計算し直さず、保存した内容のまま表示・印刷するので、その後に元のデータ、ブロック、基準日、レポート名が変わっても変わらない。確定した版は変更も削除もできない。確定した後もレポートは編集でき、もう一度確定すると次の版になる。内容が最新の版と同じなら版を作らない。確定できるのは対象タイトルをすべて表示できる利用者。確定した版が1つでもあるレポートは削除できない（上司に渡した記録として残す。2026-11-14 確定）。別の端末が同じ時に確定しているときは受け付けず、やり直してもらう"
+    },
+    {
+      "id": "report-visibility",
+      "entity": "SummaryReport, ReportBlock, SummaryReportVersion",
+      "key": [
+        "visibility"
+      ],
+      "rule": "レポートは公開（public）か秘匿（confidential）のどちらかで、タイトルの公開範囲（title-visibility）と同じ2段階。公開のレポートは、対象タイトルをすべて表示できる利用者に表示する（cross-title-report-visibility）。秘匿のレポートは、そのうち管理者と秘匿タイトルの表示可（Member.canViewConfidential）を持つ利用者にだけ表示する。ブロックと確定した版はレポートに従う。新しいレポートは公開で作成し、作成のときにも、あとからでも変えられる。秘匿にする・公開に戻すことができるのは、秘匿を表示できる利用者（管理者と秘匿タイトルの表示可を持つ利用者）だけ（ほかの利用者は、秘匿にすると自分でも開けなくなるので、画面に公開範囲を出さない）。値のない既存のレポートは公開として扱う。利用を停止した利用者と登録のない利用者には、対象タイトルが0件のレポートも含めて、どのレポートも表示しない。表示できないレポートとそのブロックは、保存の要求にも内容を返さない（2人の変更がぶつかったときの返事も含む）（2026-12-20）"
+    },
+    {
+      "id": "save-conflict-answer",
+      "entity": "Title, Version, Task, LanguageRow, Member, DailyMailTemplate, SummaryReport, ReportBlock",
+      "rule": "2人が同じレコードの同じ項目を別々の値に変えたとき、あとから保存した側には、保存せずに、両方の値とレコードの今の内容を返す（残す値を選び直して保存できるように）。この返事は、その利用者がレコードを読むときと同じ内容にする（2026-12-20）。読めないレコード（表示できないタイトルとその下の行、ほかの利用者の日報メールのテンプレート、管理者でない利用者にとっての取り込みの記録、パスワードの記録など）には、今の内容を返さずに、保存を断る。読めても隠される項目（ログインが必要なデータフォルダーでの、ほかの利用者のログイン名と Windows ユーザー名）がぶつかったときも、同じく断る。金額を読めない利用者への返事のレコードは、読むときと同じく金額を空にする。これにより、タイトルが秘匿になる前に読んだ内容をもとに保存しても、秘匿になったあとの内容は返らない。ここに挙げていないレコードも同じ。レポートとそのブロックは、ぶつかる前に断る（report-visibility）"
+    },
+    {
+      "id": "cross-title-report-visibility",
+      "entity": "SummaryReport, ReportBlock, SummaryReportVersion",
+      "rule": "sourceTitleIdsの全タイトルが表示可能な場合のみ、レポートとそのブロック、確定版を画面に表示する。対象タイトルが0件の meeting のレポート（ブロックがまだタイトルを載せていない会議資料）は、どのタイトルの数値も持たないので、利用中のすべての利用者に表示する（レポート名と文章のブロックは読める。2026-12-20。読ませたくないときはレポートを秘匿にする。report-visibility）。タイトルは、それを載せているブロックがなく、確定した版もないときにだけレポートから外れるので（summary-report）、0件のレポートにタイトルの数値が残ることはない。meeting 以外で対象タイトルが0件のレポートは表示しない"
+    },
+    {
+      "id": "title-report-scope",
+      "entity": "SummaryReport",
+      "rule": "scopeKind=titleならscopeTitleIdが必須で、sourceTitleIdsはそのタイトルを含む。比べるためのほかのタイトルは、レポートを作るときには決めず、内容（ブロック）を足すときにブロックごとに選ぶ（2026-12-20。同じ日の最初の形は、作成のときに「比較するタイトル」を選ぶものだったが、改めた）。ブロックの「表示する行」に、そのタイトル自身の行に続けて、利用者が表示できるほかのタイトル（アーカイブしていないもの）がチェックの外れた状態で並び、チェックを入れるとそのブロックにだけ加わる（ReportBlock.settings.titleIds。report-block）。ほかのブロックは変わらない。画面は sourceTitleIds を「そのタイトル自身と、どれかのブロックが載せているタイトル」に保つ：ブロックに加える前にレポートへ加え、どのブロックも載せなくなったらレポートから外す（確定した版のあるレポートからは外さない。summary-report）。ほかのタイトルを載せたレポートは、そのタイトルも表示できる利用者にしか表示しない（cross-title-report-visibility）。ブロックはタイトルを1つ以上載せる（そのタイトル自身を外して、ほかのタイトルだけにしてもよい）。表紙、レポートの一覧、上のバーの範囲には、そのタイトル自身だけを出す。ほかの場面のレポートも、同じようにブロックごとにタイトルを選ぶ（report-block、summary-report）。このレポートはそのタイトル（scopeTitleId）のフォルダーに保存し、ほかの場面のレポートは共有フォルダーに保存する"
+    },
+    {
+      "id": "title-rate-unique",
+      "entity": "TitleRateAssignment",
+      "key": [
+        "titleId",
+        "effectiveFrom"
+      ],
+      "rule": "同じ組み合わせは1件"
+    },
+    {
+      "id": "weekly-note-unique",
+      "entity": "WeeklyNote",
+      "key": [
+        "weekStartDate",
+        "taskId"
+      ],
+      "rule": "同じ組み合わせは1件"
+    },
+    {
+      "id": "weekly-note-default",
+      "entity": "WeeklyNote",
+      "key": [
+        "text"
+      ],
+      "rule": "担当者コメントを保存できるのは、そのタイトルを表示できる利用者。タスクと週のWeeklyNoteがまだない間は、タスクのトピックス（Task.topic）を担当者コメントとして表示し、提出する版にもその文面を記録する。書き換えて保存すると、その週のWeeklyNoteになる"
+    },
+    {
+      "id": "title-color",
+      "entity": "Title",
+      "key": [
+        "color"
+      ],
+      "rule": "タイトルの識別色は purple・orange・blue・green・red・brown・magenta・pink の8色のいずれか（2026-11-13 に4色から8色に増やした。カスタム列の色と同じ8色。状態のタグと同じ色になる黄・黄緑は入れない）。新しいタイトルには、ほかのタイトルで使われている数がいちばん少ない色を自動で付ける（同数ならこの順で先の色）ので、8タイトルまでは色が重ならない。色のないタイトルは purple として表示し、数える。色が決まる前に作られたタイトルには、画面を開いたときに、並び順に同じ決め方で1回だけ色を付けて保存する（その利用者が表示できるタイトルだけ）。色は総覧のタイトル行の「…」メニューの「識別色」から変更でき、総覧のタイトル行の地の色（その色の淡い段階を行全体に使う。名前の前の丸印は 2026-11-14 に廃止）、左のタイトル一覧、週報、ガントのバー、看板とカードのタグに使う。タイトルを複製すると複製元と同じ色になる（hierarchy-copy）。変更できるのはそのタイトルを表示できる利用者（2026-11-12）"
+    },
+    {
+      "id": "custom-date-column",
+      "entity": "CustomDateColumn",
+      "key": [
+        "titleId",
+        "name"
+      ],
+      "rule": "総覧の一覧に、利用者が列を追加できる（カスタム列）。列の種類（valueType）は、日付・文字・数値・選択肢の4つで、作成後に変更できない（2026-11-12 に日付だけで始め、2026-12-16 に文字・数値・選択肢を加えた。エンティティ名は日付だけのときのまま。種類のない以前の列は日付）。列は、1つのタイトルで使う列か、すべてのタイトルで使う列（titleId が空欄）のどちらかで、作成後に変更できない。すべてのタイトルで使う列はデータフォルダーの共有の場所（shared）に置き、あとから作ったタイトルにも出る。名前は40文字までで、同じタイトルの列どうし、すべてのタイトルで使う列どうしで重複できない（大文字と小文字、全角と半角は区別しない）。すべてのタイトルで使う列にある名前は、タイトルの列に新しく付けられない（先にその名前だったタイトルの列はそのまま。一覧ではタイトル名を付けて区別する）。種類ごとの設定：日付は記号（1〜2文字、空欄なら名前の先頭1文字）、色（紫・橙・青・緑・赤・茶・赤紫・ピンク。タイトルの識別色と同じ8色）、ガントに表示するかどうか。数値は「下の行を合計」（sumRows）：入れると言語行だけに入力し、タスク・バージョン・タイトルの行には下の言語行の合計を表示する（保存はせず、表示のたびに計算する。アーカイブした行も物量と同じく数える）。選択肢は1〜100件の選択肢（40文字まで、同じ名前は不可）。選択肢の名前を変えると、それを選んでいる行の表示も変わる。選択肢を削除すると、それを選んでいた行は空欄になる（画面は削除の前に確認する）。列を削除すると削除日時（deletedAt）を記録し、その列と値はどの画面にも表示せず、元に戻せない。タイトルの列を追加・変更・削除できるのは、そのタイトルを表示できる利用者。すべてのタイトルで使う列を追加・変更・削除できるのは管理者だけ（管理者がいない間は誰でも）。カスタム列は総覧だけのもので、進捗・工数・費用の計算、週報、日報、まとめレポート、外部ファイルの取り込みには使わない（2026-12-16 確定）"
+    },
+    {
+      "id": "custom-date-value",
+      "entity": "CustomDateValue",
+      "key": [
+        "columnId",
+        "rowId"
+      ],
+      "rule": "カスタム列の値は、バージョン・タスク・言語行が1行・1列につき1つ持てる（columnIdとrowIdの組み合わせは1件）。タイトルの列には、そのタイトルの行だけが値を持つ。「下の行を合計」の数値の列に値を持てるのは言語行だけ。値は列の種類の項目（日付は date、文字は text、数値は number、選択肢は optionId）に入れ、ほかの3つは空欄にする。文字は1行で500文字まで（改行は空白にする）、数値は小数と負の数も可、0 と空欄は別。値のレコードは、列ではなく行のタイトルのフォルダーに保存する（すべてのタイトルで使う列でも、秘匿タイトルの行の値は、そのタイトルを表示できない利用者には読めない）。列・行の種類・行は作成後に変更できない。空欄にすると未設定に戻る。アーカイブした行の値は変更できない（hierarchy-archive）。ガントに表示する日付の列の日付は、その行に列の記号と色の印で表示し、印を動かすと日付を保存する。バージョンの日付は下位の行にも同じ位置に線を引く。行を複製すると値も複製する（タイトルの複製では、そのタイトルの列も複製する。すべてのタイトルで使う列はそのまま使う）。バージョンを別のタイトルへ移すと、値も引き継ぐ（hierarchy-move）。入力・変更できるのはその行のタイトルを表示できる利用者（2026-12-16 確定）"
+    },
+    {
+      "id": "hierarchy-delete",
+      "entity": "Title, Version, Task, LanguageRow",
+      "key": [
+        "deletedAt"
+      ],
+      "rule": "タイトル・バージョン・タスク・言語行は、その行と下位の行（アーカイブ済みを含む）のどの言語行にも取り消されていない日報がない場合だけ削除できる。タイトルは、提出済みの週報（WeeklySubmission）がある場合も削除できない。削除は操作ファイルを消さず、その行と下位の行すべてに同じ削除日時（deletedAt）を1回の操作で記録する。削除した行はどの画面にも表示せず、元に戻せない。変更・下位の行の追加・複製もできない。残しておく場合はアーカイブ（archivedAt）を使う。削除できるのはそのタイトルを表示できる利用者。レコードの保存（/api/records）ではdeletedAtを設定できない"
+    },
+    {
+      "id": "hierarchy-archive",
+      "entity": "Title, Version, Task, LanguageRow",
+      "key": [
+        "archivedAt"
+      ],
+      "rule": "アーカイブした行（archivedAtのある行）と、その下の行は、総覧と週報の台帳に表示し続ける。灰色で表示し（「アーカイブ済み」の表示は付けない）、アーカイブした行は折りたたんだ状態から始める。総覧では、値の入力、下位の行の追加、複製、移動、削除はできず、表示と詳細の閲覧だけができる。アーカイブの解除は「アーカイブ」画面からだけできる：その画面には、利用者が表示できるタイトルの中で、アーカイブした行のうち上位にアーカイブした行がないものを、総覧の一覧と同じ順に並べ、行ごとの「元に戻す」で archivedAt を空にする。その行の下の行は、その行の下に字下げして表示する（閲覧だけ。最初は折りたたんであり、矢印で開閉できる）。元に戻すと、その下の行も一緒に使えるようになる（下の行を別にアーカイブしていた場合、その行はアーカイブのまま残り、上の行を戻したあとにこの画面に出る）。上位にアーカイブした行がある間は、下の行だけを元に戻すことはできない。元に戻せるのは、そのタイトルを表示できる利用者（2026-11-13 追加）。上位の行の合計（物量、提出数、進捗、終了数、計画工数、実工数、予算、実績など）には、アーカイブした行も含める。看板・ガント・カード・自分のタスク・日報の作業先の選択肢・一括作成の作成先には出さない。アーカイブしたタイトルは総覧に表示するが、左のタイトル一覧と週報には出さない（2026-11-12 確定）"
+    },
+    {
+      "id": "hierarchy-move",
+      "entity": "Title, Version, Task, LanguageRow",
+      "key": [
+        "sortOrder",
+        "titleId",
+        "versionId",
+        "taskId"
+      ],
+      "rule": "総覧の行は、同じ階層の中で順番を変えられる。タスクは同じタイトルの別のバージョンへ、言語行は同じタイトルの別のタスクへ移せる。タイトルは順番だけを変えられる。別のタイトルへ移せるのはバージョンだけで、そのバージョンと下位の行（アーカイブ済みを含む）のどの言語行にも、取り消されていない日報（草稿を含む）と確定済みの予算（BudgetRevision）がない場合に限る。そのときは下位のタスク・言語行と、タスクの担当者コメント（WeeklyNote）を同じIDのまま移動先のタイトルのフォルダーに1回の操作で書き、以後は移動先のタイトルのレコードとして扱う。移動元のタイトルの提出済みの週報は変えない。タスクと言語行は別のタイトルへ移せない（2026-11-12 確定）。バージョンとその下の行のカスタム列の値（CustomDateValue）も引き継ぐ：移動先のタイトルに同じ名前・同じ種類の列があればその列へ、なければ列を設定ごと移動先のタイトルに複製してその列へ、値のレコードを同じIDのまま移す（同じ名前で種類の違う列があるときは、複製する列の名前に「(2)」などの番号を付ける）。選択肢は移動先の列の同じ名前の選択肢に合わせ、なければその選択肢を移動先の列に加える。すべてのタイトルで使う列の値は、列はそのままで、保存先だけが移動先のタイトルになる。値の入っていない列は複製しない。移動先に同じ行・同じ列のレコードがすでにある場合は、そのレコードに値を入れ、移動元のレコードは空欄にする。値の入ったレコードは移動元のタイトルに残さない（2026-11-12 確定、2026-12-16 に日付以外の種類を追加）。移動すると、移動先の親の下の行すべてに、新しい並び順の位置を表示順（sortOrder）として1回の操作で記録する。アーカイブした行は移動できず、アーカイブした行の下へも移動できない。移動できるのはそのタイトルを表示できる利用者"
+    },
+    {
+      "id": "actual-hours-adjustment",
+      "entity": "LanguageRow",
+      "key": [
+        "actualMinutesAdjustment"
+      ],
+      "rule": "実工数は提出済みの日報の合計から求めるが、総覧の言語行では手で直せる（2026-11-16 確定）。総覧の「実工数（h）」の欄（一覧と言語行の詳細の編集）に合計の時間を入力すると、入力した値と日報の合計との差を分単位で actualMinutesAdjustment に保存する。以後に提出・変更・取り消した日報はこれまでどおり合計に反映され、差はそのまま足される。欄を空にすると調整をやめ（0）、日報の合計に戻る。調整は整数の分で、マイナスもあり、絶対値は 600000 分（10000 時間）まで。合計が 0 を下回る場合は 0 として表示する。直せるのは言語行だけで、タスク・バージョン・タイトルは下位の行の合計。直せるのはその行を編集できる利用者（表示できて、閲覧のみでない利用者）。調整した分は、総覧の実工数・残作業時間・進捗目標、週報の実工数、まとめレポートの実工数に含める。実績（¥）にも含め、調整の分は作業日がないので、今日（まとめレポートでは基準日）にそのタイトルに適用される単価で計算する（単価がなければ実績は空欄）。週報の「今週の工数」、総覧の「当日稼働」と工数記録、日報の画面は日報だけを数え、調整は含めない。調整のある言語行は、総覧の実工数の欄にカーソルを置くと「日報の合計」と「手動の調整」を表示する。行を複製しても調整は引き継がない（0 から始まる）。取り込みでは設定できない"
+    },
+    {
+      "id": "hierarchy-copy",
+      "entity": "Title, Version, Task, LanguageRow",
+      "rule": "行の複製は、その行と下位の行（アーカイブ済み・削除済みを除く）を新しいIDで作る。引き継ぐのは構成と計画だけで、項目はcopiedFieldsに定義する（名前、説明、言語、リーダー、担当者、開始・終了予定日、バージョンの各期日、計画工数、達成ライン、注意判定閾値、表示順。タイトルは識別色と公開範囲も）。それ以外の項目は新規の行と同じ初期値にする：状態は未着手、物量・提出数合計・内訳・進捗・各種の件数は0または空欄、記録日・実作業開始日・実作業完了日・トピックス・バージョンメモ・リンクは空欄。日報（実工数と実績は0から始まる）、確定済みの予算（BudgetRevision）と旧手入力予算、担当者コメント（WeeklyNote）、週報の版、タイトルの単価割当も引き継がない。先頭の行の名前には複製であることを示す語を付ける（言語行は言語のまま）。複製した行は複製元と同じ親の下に置き、表示順は複製元の次にする。カスタム列の値（CustomDateValue）は引き継ぐ。タイトルを複製すると新しいタイトルフォルダーを作り、そのタイトルのカスタム列（CustomDateColumn）も複製する。複製できるのはそのタイトルを表示できる利用者（2026-11-12 確定）",
+      "copiedFields": {
+        "Title": ["name", "description", "color", "visibility", "sortOrder"],
+        "Version": ["titleId", "name", "description", "contactName", "startDate", "dueDate", "noTouchDate", "master1Date", "master2Date", "bugCloseDate", "sortOrder"],
+        "Task": ["versionId", "name", "description", "ownerMemberId", "startDate", "dueDate", "sortOrder"],
+        "LanguageRow": ["taskId", "languageOptionId", "ownerMemberId", "startDate", "dueDate", "plannedHours", "attainmentLine", "cautionThreshold", "sortOrder"]
+      }
+    },
+    {
+      "id": "language-row-breakdown",
+      "entity": "LanguageRow",
+      "key": [
+        "currentProposedTotal",
+        "manualBreakdownKnown",
+        "bugS",
+        "bugA",
+        "bugB",
+        "bugQ",
+        "bugV",
+        "opinionCount"
+      ],
+      "rule": "提出数合計（currentProposedTotal）に手入力の値がある間、内訳（BUG S・A・B・Q・Vと意見数）は1件ずつではなく6項目をまとめて入力し、合計が提出数合計と一致する場合だけ保存できる。保存すると内訳を照合済み（manualBreakdownKnown=true）とする。一致する内訳が入るまで、内訳とBUG合計は未分類として表示する。提出数合計を空欄にすると手入力をやめ、内訳の合計を提出数合計として使う。この規則は画面の入力に適用する（日報からの反映など、サーバーが提出数合計だけを書き換える場合は未分類に戻る）"
+    },
+    {
+      "id": "schedule-date-order",
+      "entity": "Version, Task, LanguageRow",
+      "key": [
+        "startDate",
+        "dueDate",
+        "actualStartDate",
+        "actualEndDate"
+      ],
+      "rule": "開始予定日と終了予定日の両方がある場合、開始予定日は終了予定日より後にできない。言語行の実作業開始日と実作業完了日も同じ。これらの日付を変更する保存で検査する"
+    },
+    {
+      "id": "task-dates",
+      "entity": "Task, LanguageRow",
+      "key": [
+        "startDate",
+        "dueDate",
+        "actualStartDate",
+        "actualEndDate",
+        "recordDate"
+      ],
+      "rule": "タスクの日付は、その下の言語行の日付から自動で決まる（2026-12-16）。開始予定日はいちばん早い開始予定日、終了予定日はいちばん遅い終了予定日、実作業開始日はいちばん早い実作業開始日、記録日はいちばん新しい記録日。実作業完了日は、すべての言語行に実作業完了日が入ったときだけ、いちばん遅い日を出す（1つでも空なら、タスクはまだ終わっていないので空）。アーカイブした言語行は数えない。値は表示のたびに言語行から求め、タスクには保存しない。したがって言語行の日付を変えると、タスクの日付もすぐに変わる。言語行のどれかに開始予定日か終了予定日が入っている間は、タスクの2つの予定日はどちらも言語行から決まり、タスクの行では入力できない（言語行に片方しかなければ、もう片方は空のまま。複数の行をまとめて変更するときも、このタスクには入れない）。言語行のどれにも予定日がないタスクでは、タスク自身の startDate・dueDate を表示し、これまでどおりタスクの行で入力できる。タスク自身に入力してあった予定日は消さずに残し、言語行の予定日がすべて空になれば再び表示する。同じ日付を、総覧の一覧とガントのバー（言語行から決まるタスクのバーは、動かして変えることはできない）、自分のタスク、まとめレポートのガント、ほかのツール用の一覧（_Export/structure.json）で使う。カスタム列の日付とバージョンの日付は対象にしない"
+    },
+    {
+      "id": "overview-fold",
+      "entity": "Title, Version, Task, LanguageRow",
+      "key": [],
+      "rule": "総覧の一覧とガントの行は、名前の列の見出しからまとめて折りたためる（2026-12-16）。見出しの左の矢印は、すべての行を折りたたんでタイトルだけにする。タイトルがすべて閉じているときは、すべてを展開する。見出しの「タイトル / バージョン / タスク / 言語行」はそれぞれ押せて、その階層までを表示する（「タスク」ならタスクまで開き、言語行を閉じる）。いま表示している階層の名前は強調の色にする。行を1つずつ開閉して、どの階層とも一致しないときは、どれも強調しない。アーカイブした行は、すべて展開しても閉じたまま（1行ずつなら開ける）。検索している間は見つかった行をすべて開くので、見出しは押せない。開閉の状態は保存しない（画面を開き直すと、アーカイブした行だけが閉じた状態に戻る）"
+    },
+    {
+      "id": "overview-export",
+      "entity": "Title, Version, Task, LanguageRow",
+      "key": [],
+      "rule": "総覧の一覧は、画面に表示している内容を Excel のファイル（.xlsx）として保存できる（「Excelで保存」。2026-12-16）。列は、一覧に表示している列（カスタム列を含む）を同じ順に出す。金額の列は、画面と同じく金額を見られる利用者のファイルにだけ入る（member-money）。行は、検索で見つかっている行と選んでいるタイトルの行を、一覧と同じ順に出す。折りたたんでいる行も省かずに入れ、Excel のグループ（アウトライン）として画面と同じ折りたたみの状態にする。名前は「タイトル・バージョン・タスク・言語行」の4列に分け、どの行にも上の階層の名前を入れる（Excel のフィルターで絞り込めるように。上の階層の名前は薄い色）。見出しの行と名前の4列は固定し、見出しにフィルターを付け、印刷では見出しを各ページに出して横1ページに収める。数は数値、日付は日付の値として入れ、値のないセル（画面の「—」）は空にする。当初予算の「（未確定）」「（一部）」はセルの表示形式で付け、値は数値のまま。アーカイブした行は薄い色にする。シート名は「総覧」、ファイル名は「総覧_保存した日.xlsx」（タイトルを1つに絞っているときは、その名前を後ろに付ける）。ファイルの作成は画面（ブラウザー）で行い、サーバーにもデータフォルダーにも保存しない。保存したファイルを直しても、データには反映しない。総覧の「メンバー別」の表（overview-by-member）も、同じボタンで保存できる（2026-12-20）：選んでいる利用者と期間について、画面に出ている行（「動きのある行だけ」の指定どおり）を出す。名前は同じく4列に分けて上の階層の名前を薄い色で入れ、続けて画面と同じ見出しの6列（NG発見数、提出バグ件数、提出バグ件数合計、月次修正数、修正数累計、稼働工数）を数値で入れる（稼働工数は時間。0 は 0 と入れる）。先頭の行は「合計」。行は階層ごとの Excel のグループにし、すべて開いた状態にする。アーカイブした行は薄い色。シート名は「利用者の名前 期間」、ファイル名は「メンバー別_利用者の名前_期間.xlsx」（期間は、月なら 2026-12、週なら 2026-12-14_2026-12-20）。出す行がないときはボタンを押せない"
+    },
+    {
+      "id": "link-address",
+      "entity": "Version, LanguageRow",
+      "key": [
+        "deliveryUrl"
+      ],
+      "rule": "リンク（型 Link）は、Webアドレス（http:// または https:// で始まる）か、フォルダーのパス（C:\\ のようなドライブ名で始まるパス、または \\\\サーバー名\\共有名 で始まる共有フォルダーのパス）。2048文字以内で、空欄にできる。画面では、Webアドレスは新しいタブで開くリンクとして、フォルダーのパスは文字とコピー用のボタンで表示する（ブラウザーはページからローカルのフォルダーを開けないため）"
+    },
+    {
+      "id": "fixed-data-folder",
+      "entity": "WorkspaceSetting",
+      "key": [
+        "identityMode"
+      ],
+      "rule": "配布用のコピー：アプリのフォルダー（server.ps1 と同じ場所）に設定ファイル flowdesk.config.json があり、その dataRoot に共有のデータフォルダーの絶対パスが書かれているとき、そのコピーはそのフォルダーだけを開く。画面からデータフォルダーを変えることはできず、開いたフォルダーの記憶も読み書きしない。そのフォルダーを使えないときは、PC 内の既定のフォルダーなど別のデータを開かず、理由を表示して「もう一度接続」だけを出す：フォルダーに届かない（ネットワーク未接続など）、フォルダーはあるが FlowDesk のデータ（workspace.json）がない、設定ファイルにフォルダーが正しく書かれていない、データに利用者がまだ1人もいない。配布用のコピーは、データを新しく作らず、「最初の管理者を作成」も出さない（最初に開いた人が管理者になってしまうため）。最初のデータと最初の管理者は、配布する人が、設定ファイルのないコピーで（またはデータフォルダーを指定して起動して）先に作る。起動時にデータフォルダーを指定した場合（-DataRoot）は、設定ファイルより指定が優先される。設定ファイルは Schema のデータではなく、データフォルダーの外にある"
+    },
+    {
+      "id": "local-cache",
+      "entity": "WorkspaceSetting",
+      "rule": "PC 内の控え（キャッシュ）：アプリは、データフォルダーから1度読んだ操作ファイルの内容を、その PC の中に控えておく（2026-11-21）。操作ファイルは書いたあと変更も削除もしないので、1度読んだ内容はずっと正しい。次に起動したときは、データフォルダーのファイルの一覧（名前・大きさ・更新時刻）だけを取り、控えにないファイルと、大きさか時刻が控えと違うファイルだけをデータフォルダーから読む。共有フォルダー（NAS）からファイルを読むのは起動でいちばん時間がかかる部分で、保存した分だけ増え続けるため（NAS で 153 ファイル 7.7MB に 2.3 秒）。原本はデータフォルダーだけで、控えは読むのを省くためのもの：控えからデータフォルダーへ書き戻すことはなく、保存はこれまでどおりデータフォルダーへ書く（書いたファイルは控えにも入れる）。控えは消してよく、消したり壊れたりしたときは、次の起動でデータフォルダーから読み直す（その1回はこれまでと同じ時間がかかる）。読めない控えは使わずに捨てる。置き場所は、既定のデータフォルダーの隣の %LOCALAPPDATA%\\FlowDeskLocal\\cache で、データフォルダーごと（そのパスごと）に1つのフォルダー。起動時にデータフォルダーを指定したコピー（-DataRoot。試用や検証用）は、控えの場所も指定しない限り（-CacheFolder）控えを作らない。中身は、複数の操作ファイルをまとめて圧縮（gzip）し、Windows がその PC のその利用者に与える保護（DPAPI）で暗号化したファイル（区画）で、ディスク上では読める文字にならず、同じ PC のほかの Windows 利用者にも、ほかの PC でも開けない。区画は書いたあと書き換えず、あとで読んだ分は新しい区画に入れ、区画が 32 個以上になったら小さいものをまとめる。控えを書くのは、アプリへの要求が途切れている間に少しずつ。操作ファイルが 500 個以上になったら、「レコードのいまの内容」だけをまとめた控え（いまの控え）も1つ作る（2026-12-16）。操作ファイルには保存のたびにレコード全体が入るので、1年分（約2万9千ファイル、84MB）をすべてレコードにすると10秒ほどかかるが、いまの内容だけなら1秒ほどで読めるため。次の起動は、いまの控えから始め、データフォルダーのファイルの一覧と照らして、控えを作ったあとに増えたファイルの分を足す。そのため、最初に表示する内容もデータフォルダーにある内容と同じで、前回の終了時のものではない。いまの控えは、それを作ったときのファイルが1つ残らず同じ大きさ・同じ時刻で残っているときだけ使い、ファイルがなくなった・変わったとき、別の版のアプリが作ったもののとき、読めないときは使わず、すべてのファイルから読み直す（アプリを更新したあとの最初の起動は、そのため1度だけ時間がかかる）。レコードの以前の版（同時に保存したときの突き合わせ、ほかの利用者の更新、過去の日の状態に使う）は、表示のあとに裏で読む。読み終わる前にそれが必要な操作（以前に読んだ内容からの保存、まとめレポートの比較、取り込みの確認）は読み終わるまで待ち、ベルは読み終わってから表示する。いまの控えは、控えにないファイルが 100 個以上増えたら、要求が途切れている間に裏で作り直す（10分に1回まで）。控えは Schema のデータではなく、データフォルダーの外にある"
+    },
+    {
+      "id": "work-folders",
+      "entity": "Title, Version, Task, LanguageRow",
+      "key": [
+        "name",
+        "languageOptionId"
+      ],
+      "rule": "作業フォルダー：作業ファイルを置くフォルダーを、データフォルダーの直下に、行の並びと同じ「タイトル / バージョン / タスク / 言語」の入れ子で作る（2026-11-16 確定。それまでは files の下）。タイトルのフォルダーは、記録を置く _Log と shared の隣に並ぶ。アプリが使う名前（_Log、shared、titles、files と、データフォルダー直下のファイルの名前）はタイトルのフォルダー名に使わず、同じ名前のタイトルには「 (2)」を付ける。フォルダー名は行の名前だけ（言語行は言語の名前）。Windows で使えない文字（\\ / : * ? \" < > |）は _ に置き換え、末尾の点と空白を除き、60文字までにする。どの行のフォルダーかは、フォルダーの中の隠しファイル .flowdesk.json（行の種類と ID）で決まり、フォルダー名では決めない。そのため、同じ名前の行が同じ階層に2つあるときは、2つめのフォルダー名に「 (2)」「 (3)」を付けるだけで区別でき、名前を変えられなかったフォルダーや手で名前を変えたフォルダーも、その行のフォルダーとして見つかる（詳細に「フォルダー名が以前の名前のままです」と表示する）。フォルダーは行を作ったときに自動で作る（2026-11-16 確定）：画面での新規作成、複製（複製した行と下位の行。ファイルは複製しない）、取り込みで作った行、アーカイブから戻した行と下位の行。アーカイブした行と削除した行には作らない。それより前からある行のフォルダーは、新しい配置のアプリがそのデータフォルダーを初めて開いたときに1度だけまとめて作り、済んだことを _Log/work-folders.json に記録する。そのあとで人が消したフォルダーは、開くたびに作り直すことはしない（その行の「フォルダーを開く」で、その行と上位の行のフォルダーを作り直せる。作れるのはその行を編集できる利用者。まとめて作り直すのは「全体設定 › データフォルダー」の「不足している作業フォルダーを作成」：その利用者が編集できる、アーカイブしていない全タイトルと下位の行について、ないフォルダーだけを作る。閲覧のみの利用者は使えない。総覧の行のメニューにあった「下位のフォルダーを作成」は、フォルダーを自動で作るようになってめったに使わないので、2026-11-16 にこの場所へ移した）。フォルダーがある場合は行が見える利用者なら誰でも開ける。言語行のフォルダーを作るときは、その中に BUG フォルダーも作る。古い配置（files の下）のフォルダーは、データフォルダーを開いたときに直下へ移す。中のファイルが開かれているなどで移せなかったタイトルのフォルダーは files に残し、残っている間は既存の行のフォルダーをまとめて作る処理を行わず、次に開いたときにもう一度移す。.flowdesk.json のないフォルダー（人が files に置いたもの）は移さない。行の名前を変えたとき・言語を変えたとき・言語候補の名前を変えたとき・行を別の行の下へ移したときは、フォルダーも名前の変更・移動を試みる。中のファイルが開かれているなどでできなかったときは、行の保存や移動は取り消さず、フォルダーは元のままにする（移動できなかったときは元の場所を表示する）。行を削除・アーカイブしても、フォルダーと中のファイルには触れない。.flowdesk.json のないフォルダーは誰のものでもないとみなし、作るときに同じ名前のものがあればそれを使う。同じ行の .flowdesk.json を持つフォルダーが2つあるとき（フォルダーを手でコピーしたとき）は、どちらも使わず、その旨を表示する。言語行のフォルダーの中の BUG フォルダーは、人が資料を置く場所で、アプリは中のファイルを読まない（2026-11-18 まではここの Excel を数える「BUG集計を更新」があった。constraints「bug-source-retired」）。フォルダーの一覧と .flowdesk.json の内容は、読むたびに共有フォルダーとのやりとりになるので、サーバーが読んだ内容を10分間覚えておく（2026-11-21。500個のフォルダーを毎回読み直すと NAS で21秒かかり、それを保存や取り込みのたびに行っていたため）。覚えている内容は、行にフォルダーが「ある」ときはそのまま使い、「ない」ときはその階層を一覧し直してから判断する（ほかの PC が作ったフォルダーを見つけ、同じ行に2つ作らないため）。10分たった階層は一覧し直し、新しく現れたフォルダーの .flowdesk.json だけを読む（.flowdesk.json はフォルダーを作ったときに1度書くだけで、フォルダーと一緒に動く）。サーバーは、アプリへの要求が途切れている間に、フォルダーを少しずつ（1回に0.25秒ほど）読み直す：データフォルダーを開いた直後に1巡し、その後は5分たつごとに1巡する。次の要求が来たら中断して先に答える。アプリを開いたまま使っていない間は読みに行かない。このため、使っている間に覚えた内容が期限切れになることはなく、フォルダーの読み直しを待たされることもない（2026-11-21。それまでは、起動のたびに全フォルダーを読み終えるまでアプリが応答しなかった）。覚えていた場所にフォルダーがなかったときは、その行までの階層を読み直し、古い名前でフォルダーを作り直すことはしない。画面で人が求めたとき（行の詳細のフォルダー表示、「フォルダーを開く」、「不足している作業フォルダーを作成」、行の名前の変更・移動）は、その行までの階層を .flowdesk.json ごと読み直す。そのため、エクスプローラーで人が名前を変えたり移したりしたフォルダーは、その行を画面で開けばすぐに、_Export/structure.json には最長10分後に反映される。このフォルダーの構成は Schema のデータではなく、操作ファイルには記録しない"
+    },
+    {
+      "id": "work-folder-root",
+      "entity": "WorkspaceSetting",
+      "key": [
+        "workFolderRoot"
+      ],
+      "rule": "タイトルのフォルダー：タイトルの作業フォルダーを、データフォルダーとは別の場所に置ける（2026-11-16 確定）。「全体設定 › データフォルダー」の「タイトルのフォルダー」に管理者がパスを入れると、その場所の直下にタイトルのフォルダーが並ぶ（外側にもう1段は作らない）。データフォルダーには記録と受け渡しのフォルダー（_Log、shared、_Import、_Export、workspace.json）だけが残る。設定はワークスペースに1つで、同じデータフォルダーを使うすべての PC が同じ場所を使うので、どの PC からも開ける書き方（ネットワーク共有は \\\\サーバー\\共有\\…）にする。空欄の間は、これまでどおりデータフォルダーの直下に置く。パスはドライブ（C:\\…）か共有（\\\\サーバー\\共有\\…）で始まる 2048 文字までのもので、データフォルダーの中の _Log・shared・_Import・_Export とその下は指定できない。保存する PC で開けない（作れない）場所は保存できない。場所を変えたときは、それまでの場所にあるこのワークスペースのタイトルのフォルダーを新しい場所へ移す。別のドライブへは移せず、中のファイルが開かれていても移せない：移せなかったフォルダーは元の場所に残し、保存の結果に一覧を返す（エクスプローラーで新しい場所へ移せば、そのまま使える）。データフォルダーの直下に残ったタイトルのフォルダーは、新しい場所に同じタイトルのフォルダーがない間はそのまま使う。新しく作るタイトルのフォルダーは、いつも設定した場所に作る"
+    },
+    {
+      "id": "data-exchange",
+      "entity": "Title, Version, Task, LanguageRow",
+      "rule": "外部のツールとの受け渡し（2026-11-16 確定。2026-11-20 に、受け取るファイルを1種類にした）。受け取り：データフォルダーの _Import の下の「日報」フォルダーに、外部のツールが1日につき1つのファイル（*.json）を置く。受け取るのは毎日の実績（その日の進捗、件数、誰が何時間作業して何をしたか）だけで、予定にあたる値（状態、予定日、担当者、計画工数など）は画面で決め、ファイルでは受け取らない。ファイルは { date, rows: [ { id, progress, counts: { … }, work: [ … ] } ] }。date はそのファイルが何日のものか。rows の1件は言語行1つ（id は言語行の ID）のその日で、progress はその日の終わりの進捗、counts はその日の終わりの件数（言語行の件数の項目＝Count。累計で、その日の増分ではない）、work はその日その言語行で作業した利用者ごとの記録 { loginName, member, hours か minutes, completedToday, blockers, tomorrowPlan }。work の1件は、その利用者の提出済みの日報になる（constraints「data-import」の作業の記録と同じ扱い。作業日は date）。利用者はログインID か名前で指定し、両方あるときは同じ利用者でなければならない。本人が自分で記録した日報があるときは、その1件を取り込まない。行に progress があるとき、その日の進捗と累計NG数（内訳つき）を work の各日報にも残す（daily-work-current-values）。アプリが計算する値（提出数合計、BUG 合計、実工数、残作業時間、実績、予算、判定など）は受け取らない。id・name・progress・counts・work 以外のキーがある行、件数でない項目や計算する値を counts に持つ行は、その行の progress と counts を読まない。内訳（BUG S・A・B・Q・V と意見数）は6つそろえて渡す（一部だけの行は progress と counts を読まない）。渡されると、手入力の提出数合計を空欄にして内訳の合計に従わせる。間接作業はファイルでは受け取らない（2026-11-20 確定：本人が日報で入力する）。ファイルの値は date の日のものとして言語行の日次記録に残し（language-row-day。2026-11-19 までは、読んだ日の値として残していた）、言語行のいまの値は、より新しい日が同じ値を持っていなければファイルの値にする。持っていれば言語行は変えず、その日の記録だけを書く。進捗、提出数とその内訳、そのほかの件数を、値ごとに判断する。date のないファイルと、date が今日より先のファイルは読まず、失敗として履歴に残す。まだ読んでいないファイルが複数あるときは、date の古い順に読む。2026-11-19 までは、_Import の下に「BUG」（言語行の件数）、「総覧」（行のそのほかの値）、「日報」（{ entries: […] }：1件が1人の1日の作業）の3つのフォルダーがあり、3種類のファイルを読んでいた。「BUG」と「総覧」は読まず、作らず、空なら起動時に削除する（ファイルが残っているフォルダーはそのままにする）。{ entries } の形の日報ファイルは、当面そのまま読む。各言語行の作業フォルダーの BUG フォルダーは、人が資料を置く場所で、ファイルは読まない（constraints「bug-source-retired」）。渡す：データフォルダーの _Export/structure.json に、いまの「タイトル > バージョン > タスク > 言語行」を書き出す。外部のツールはこのファイルを読むだけで、タイトルなどを自分の側に作れる。各行に ID・名前・状態・予定日・アーカイブ済みかどうか・作業フォルダーのパスを入れ、言語行には BUG フォルダー（資料置き場）のパスも入れる。ファイルを置くフォルダーのパスは先頭の importFolders.daily に入れる（formatVersion 2。1 のときは bug と overview もあった）。外部のツールは名前ではなく ID で行を覚えると、名前を変えたあとも同じ行として扱える。秘匿のタイトルとアーカイブした行も書き出す（confidential、archived で区別する）。削除した行は書き出さない。ファイルはアプリを起動したときと、行・言語候補・利用者・ワークスペースの設定・作業フォルダーが変わったあとに書き直す。書き直すのは変わった直後ではなく、アプリへの要求が1.5秒ほど途切れたとき（要求が途切れないときは1分後。続けて書くときも数秒に1度まで。2026-11-21：書き直している間はほかの操作が待たされるため。それまでは保存のたびに、返事の直後に書いていた）。起動したときの分も、起動の途中ではなく、起動後に要求が途切れてフォルダーを1巡読み終えたときに書く（work-folders）。日報・週報・個人の設定など、このファイルに出ない記録の保存と、取り込みの確認（何も保存しない）では書き直さない。作業フォルダーのパスは、サーバーが覚えているフォルダーの内容から書く（work-folders。人がエクスプローラーで動かしたフォルダーは最長10分後に反映される）。書きかけのファイルが読まれないよう、別の名前で書いてから置き換える。このファイルは記録から作る出力で、Schema のデータではなく、操作ファイルには記録しない。_Import と _Export はアプリが使う名前で、タイトルのフォルダー名には使わない。ファイルの形はアプリが決める（docs/exchange-format.md。2026-11-16 確定：外部のツールがこの形に合わせる）。JSON・UTF-8 で、言語行は ID で指定し、基礎の値だけを書く（上の「受け取り」のとおり）。読むのは、利用者（管理者に限らず、閲覧のみの利用者も含む）がアプリを開いたとき（利用者ごとに1回）と、管理者が「全体設定 › 取り込み」の「フォルダーを今すぐ確認」を押したとき（2026-11-17 確定：管理者だけでなく、利用者が開いたときに読む）。保存する内容はファイルが決めるもので、開いた利用者が選ぶものではないので、開いた利用者の権限には左右されず、いちばん前から管理者である利用者の取り込みとして記録する（管理者がまだいないワークスペースでは、開いた利用者）。取り込み履歴に残り、ベルには出ない。ファイルは内容で見分け、同じ内容は1度だけ読む（1ファイルが1回の取り込み）。1つの言語行の値（progress と counts）と work の1件ずつは別々に判定し、読めないものだけを飛ばして理由を履歴に残す。「全体設定 › 取り込み」には、ファイルを置くフォルダーのパスと、読んだファイルの一覧を表示し、一覧の「取り込めなかった行」を開くと、何件目がなぜ読めなかったかが見える（2026-11-20）。_Export/structure.json には、使用中の利用者の名前とログインID（members）も書き出す"
+    },
+    {
+      "id": "daily-mail-template",
+      "entity": "DailyMailTemplate",
+      "key": [
+        "name",
+        "body",
+        "ownerMemberId",
+        "deletedAt"
+      ],
+      "rule": "日報をメールに貼り付ける文面にするためのテンプレート（2026-11-18 追加）。日報の画面の「メール用に表示」で開く窓に、選んだ利用者・選んだ日の提出済みの日報をテンプレートに当てはめた文面を表示し、「コピー」でクリップボードに入れる。メールソフトは起動せず、送信もしない。窓の中の文面は、コピーする前に手で直せる（直した内容は保存しない）。草稿の日報は文面に入れない。テンプレートは本文（body）に文字をそのまま書き、{日付} のような項目名のところに値が入る。{直接作業} から {/直接作業} まで、{間接作業} から {/間接作業} までの行は、その日の作業1件ごとに繰り返す。項目名がすべて空になった行は出さない（課題・支援が空の日報で、その行ごと消える）。増減の項目（{進捗の増減} など）は、同じ言語行の前回の提出済みの日報との差で（daily-work-current-values）、かっこも含めて入り、前回がなければ空。テンプレートは複数持てる。共用のテンプレート（ownerMemberId が空）は全員が使え、作成・変更・削除は管理者だけ（管理者が1人もいない間は、書き込める利用者なら誰でも）。自分用のテンプレート（ownerMemberId が自分）は本人だけが作成・変更・削除でき、ほかの利用者には読み出さない。共用か自分用かは作成後に変えられない。削除は deletedAt を記録し、以後は一覧に出さず、変更もできない。アプリに最初から入っている「標準」のテンプレートはデータとしては持たず、変更できない（別名で保存して使う）。最後に使ったテンプレートは、そのブラウザーが利用者ごとに覚える。閲覧のみの利用者はテンプレートを保存できない（member-role）。全員分の文面（2026-11-30 追加）：「メール用に表示」の隣の「メール用に表示（全員）」で、同じ窓に、選んだ日の全員の提出済みの日報を1つの文面にして表示する（「表示」でだれを選んでいても同じ）。利用者の並び：入るのは、日報を書く利用者（利用停止でなく、閲覧のみでない利用者）全員と、そのほかにその日の日報がある利用者。その日に提出済みの日報がない利用者も入れ、時間は 0.0、{提出状況} が「未提出」になる（提出済みの日報がある利用者では {提出状況} は空で、その行は出ない）。並びは、操作している利用者が先頭、あとは表示名の順。ほかの利用者の日報は、操作している利用者が見られるものだけが入る。{メンバーごと} から {/メンバーごと} までの行は利用者1人ごとに繰り返す。その中では {氏名}・{合計時間}・{間接時間} などはその利用者の値になり、中に書いた {直接作業}・{間接作業} の行はその利用者の作業1件ごとに繰り返す。{メンバーごと} の外では、{氏名} は文面を作っている利用者（操作している利用者）の名前、時間と件数は全員の合計、{人数} は入っている利用者の数。タイトルの状況：{タスクごと} から {/タスクごと} までの行はタスク1つごとに繰り返し（{タイトル}・{バージョン}・{タスク} が入る。並びは総覧と同じ）、その中の {言語ごと} から {/言語ごと} までの行は、そのタスクの言語行1つごとに繰り返す。入る言語行は、その日に動きがあった行だけ：アーカイブしていない行のうち、その日に提出済みの日報がある行か、その日の日ごとの記録（language-row-day）に進捗か累計NG数がある行（総覧で直した、ほかのツールのファイルで変わった）。状態が進行中でも、その日にだれも触っていない行は出さない。物量やチェック結果の件数だけが変わった行も出さない（総覧の工数記録の表が1行として出す日と同じ決め方。work-hours-records）。入る言語行のないタスクは出ない。言語行の値：{物量}。{確認分} は 物量 × 達成ライン ÷ 100 を四捨五入した数で、{達成ライン} は達成ライン（未入力の行は 100 として計算する）。{進捗}・{累計NG} は、日ごとの記録のうちその日までのいちばん新しい値（記録がまだ1つもない行は言語行のいまの値）、{前回の進捗}・{前回の累計NG} はその日より前のいちばん新しい値。{進捗の推移}・{累計NGの推移} は「23 → 26％（＋3％）」「34 → 76（＋42）」の形で、前回の値がなければ今回の値だけ、変わっていなければ「±0」。{進捗目標} は総覧の進捗目標と同じ計算（その日までに提出済みの直接作業の時間 ＋ 実工数の手動調整）÷ 計画工数 × 100、上限 100）で、物量か計画工数が 0 の行は「—」。値がない項目は「—」と書く。どの繰り返しも1つのテンプレートに何度でも書ける（間接作業の時間の一覧と、1人ずつの日報の内容、のように）。全員分の文面では、時間は小数第1位まで必ず書く（3 ではなく 3.0。縦に並べて読むため）。1人分の文面の時間の書き方は変えない。テンプレートが全員分か1人分かは、本文に {メンバーごと} か {タスクごと} か {言語ごと} の行があるかどうかで決まり（項目は増やさない）、それぞれの窓の一覧には自分の種類のテンプレートだけを出す。合わない種類の本文は保存できない。アプリに最初から入っている「標準」は、1人分と全員分で別の文面を持つ。最後に使ったテンプレートは、1人分と全員分で別々に覚える。タイトル別の作業時間の文面（2026-12-02 追加）：「メール用に表示（タイトル別）」で、同じ窓に、選んだ日にそのタイトルで作業した利用者と作業時間を、タイトルごとに1つずつの文面にして表示する（タイトルごとに報告先が違うため。その日に作業時間のあるタイトルの数だけ文面ができる）。文面はタイトルごとに並べ、それぞれに「コピー」のボタンがある（コピーする前に手で直せる）。数えるのは提出済みの直接作業の日報だけで、草稿と間接作業は入れない。その日にそのタイトルの作業時間が 0 の利用者は作業者に入れず（0分の日報だけの利用者。daily-work-minutes-step）、作業時間のある利用者が1人もいないタイトルは文面を作らない。タイトルの並びは総覧と同じ、利用者の並びは全員分の文面と同じ（操作している利用者が先頭、あとは表示名の順）。タイトル別のテンプレートには {作業者ごと} から {/作業者ごと} までの行があり、その行はそのタイトルで作業した利用者1人ごとに繰り返す。その中の {氏名}・{時間} はその利用者と、そのタイトルでの作業時間の合計で、中に書いた {直接作業} の行は、その利用者のそのタイトルでの作業1件ごとに繰り返す（{バージョン}・{タスク}・{言語}・{時間}・{完了内容} など）。{作業者ごと} の外では、{タイトル} はタイトル名、{人数} は作業者の数、{合計時間} はそのタイトルの作業時間の合計、{氏名} は文面を作っている利用者、{日付} は選んだ日。時間は小数第1位まで必ず書く。テンプレートがタイトル別かどうかは、本文に {作業者ごと} の行があるかどうかで決まり（項目は増やさない）、この窓の一覧にはタイトル別のテンプレートだけを出す。合わない種類の本文は保存できない。「標準」と、最後に使ったテンプレートの記憶は、この種類でも別に持つ。ボタンの統合（2026-12-02、同日）：ボタンは「メール用に表示」の1つだけにし、文面の種類（個人・全員・タイトル別）は、窓の「テンプレート」で選んだテンプレートの種類で決まる。テンプレートの一覧には3種類すべてを種類ごとにまとめて出す（「個人」「全員」「タイトル別」のそれぞれに、アプリに最初から入っている「標準」、共用のテンプレート、自分用のテンプレート。自分用には「（自分用）」と付ける）。窓は最後に使ったテンプレートで開く（記憶は利用者ごとに1つ。最初は個人の「標準」）。種類の違うテンプレートを選ぶと、その種類の文面に切り替わり、上の行（対象の日・人数・草稿の件数など）もその種類のものになる。全員分の値（日ごとの記録の読み出しを含む）は、全員分のテンプレートを選んだときに初めて作る。テンプレートを編集している間は、書いている本文の繰り返しの行に合わせて、表示する文面の種類と、差し込める項目名の一覧が変わる。保存するテンプレートの種類は本文で決まるので、どの種類のテンプレートを選んでいても別の種類のテンプレートを「別名で保存」できる。ただし {作業者ごと} と、全員分の繰り返し（{メンバーごと}・{タスクごと}・{言語ごと}）を同じ本文に入れたものは保存できない。これより前の記述のうち、ボタンが種類ごとにあること、窓ごとに自分の種類のテンプレートだけを出すこと、合わない種類の本文を保存できないこと、最後に使ったテンプレートを種類ごとに覚えることは、この内容に置き換える"
+    },
+    {
+      "id": "bug-source-retired",
+      "entity": "LanguageRow",
+      "rule": "言語行の「BUG集計フォルダー」（bugSourceFolders）と、そのフォルダーの Excel を数える「BUG集計を更新」は 2026-11-18 に廃止した。BUG の件数は、外部のツールが _Import/日報 に置く毎日のファイルの counts から読む（constraints「data-exchange」。2026-11-19 までは _Import/BUG のファイルだった）。bugSourceFolders は使わなくなった項目として扱う：以前の操作ファイルに残っている値は消さないが、言語行を読むときに取り除き、保存の要求に入っていても無視する。各言語行の作業フォルダーの BUG フォルダーは人が資料を置く場所で、アプリは中のファイルを読まない（constraints「work-folders」）。「全体設定 › 取り込み」で Excel ファイルを選んで取り込む機能と、読み方「1行が1件（数える）」は変わらない（constraints「data-import」）"
+    },
+    {
+      "id": "language-row-day",
+      "entity": "LanguageRowDay, LanguageRow, DailyWorkEntry",
+      "key": [
+        "languageRowId",
+        "date",
+        "progressPercent",
+        "proposedTotal"
+      ],
+      "rule": "言語行の進捗・提出数・件数を、日ごとに記録する（2026-11-19 追加）。言語行は「いまの値」として、進捗（currentProgressPercent）、提出数合計と内訳（BUG S・A・B・Q・V と意見数）、そのほかの件数（チェック結果、BUG の原因、HP の提出・修正・原因）と物量を持つ。これらのどれかが変わったとき、言語行をこれまでどおり保存したうえで、変わった値を「その値の日」の記録にも書く。値の日は次のとおり。総覧で言語行を直したとき、取り込みで値が変わったときは、保存した PC の今日。ほかのツールの毎日のファイル（_Import/日報。data-exchange）を読んで値が変わったときは、そのファイルの date の日（2026-11-20。それまでは、ファイルに日付がなく、読んだ日だった）。その日より新しい日が同じ値を持っているときは、言語行は変えず、その日の記録だけに書く。値を持つ直接作業の日報を提出したときは、その日報の作業日で、日報が持つ進捗・累計NG数・内訳を書く（daily-work-current-values）。記録は言語行1つと日付1つにつき1件で、ID は言語行の ID と日付から決まる（別々の PC が同じ日の記録を書いても同じレコードになり、ほかのレコードと同じように項目ごとに合わせられる）。同じ日に何度も変わったときは、あとの保存が、その保存で変わった項目だけを書き換える。値が変わらなかった日には記録を作らない（ほかのツールが毎日ファイルを置いても、件数が同じなら記録は増えない）。累計NG数（proposedTotal）は言語行の提出数合計（手入力の合計、なければ内訳の合計）で、内訳の6項目は、言語行の内訳が合計に従っているときだけ持つ（合計だけが分かっている日は内訳が空。language-row-breakdown）。新しく作った言語行は、最初から値を持って作られたとき（取り込み）にだけ、その値を記録する。複製した行には記録を引き継がない。記録はアプリが書くもので、画面や API から直接は保存できず、削除もしない。読めるのはそのタイトルを表示できる利用者。バージョンを別のタイトルへ移すときは、その下の言語行の記録も一緒に移す（hierarchy-move）。言語行が持つ「いまの値」は、日ごとの記録のうち、値ごとにいちばん新しい日のものと同じになるように保つ（2026-11-19）：今日の日付で記録する保存（総覧、取り込み、ほかのツールのファイル）は言語行も書き換える。日報は、その作業日より後の日にその値（累計NG数、進捗のそれぞれ）の記録がないときだけ、言語行を書き換える（daily-work-current-values）。したがって、ファイルで今日の件数が入ったあとに前の日の日報を提出しても、今日の件数は前の日の値に戻らない。総覧・週報・まとめレポートは、これまでどおり言語行の値を読む。日報が持つ作業日の値（作業日の進捗・累計NG数・内訳）は、日報の画面とメール、週報の「今週の進捗の変化」で使い続ける。この記録を使うのは総覧の工数記録の表で、進捗か累計NG数の記録がある日は、その日に作業の記録がなくても1行として表示する（work-hours-records）"
+    },
+    {
+      "id": "overview-gantt",
+      "entity": "Version, Task, LanguageRow",
+      "key": [
+        "startDate",
+        "dueDate"
+      ],
+      "rule": "総覧のガントは専用のデータを持たない。バージョン・タスク・言語行の予定期間（startDate〜dueDate）を1本のバーで表示する。タスクの予定期間は言語行から決まり（task-dates）、そのバーは言語行の日付に合わせて変わるだけで、動かして変えることはできない（言語行に予定日がないタスクのバーは、これまでどおり動かせる）。終了予定日だけがある行はその3日前から、開始予定日だけがある行はその1日だけを表示し、どちらもない行、開始が終了より後の行にはバーを表示しない（表示だけで、値は補わない）。バーの移動は両方の日付を同じ日数だけ、バーの端の移動は開始予定日または終了予定日だけを変え、端はもう一方の端を越えない（schedule-date-order）。片方の日付だけの行を動かすと、表示していた期間の両方の日付を保存する。保存は一覧の入力と同じ保存処理を通る。バーには名前を表示せず、進捗の分だけ濃く塗る：タスクと言語行は進捗（progressPercent）、バージョンは終了数（progressCompletedCount / progressTotalCount）で、言語行のないタスクとタスクのないバージョンは塗らない。バージョンの行にはノータッチ日・1st Master日・2nd Master日・BUG締切日の位置に印を表示し、その下の行にも同じ位置に線を引く。印を動かすとその日付を保存する（同じ印にまとまった日付は一緒に動く）。ガントに表示するカスタム列（種類が日付の列だけ）の日付も、その行に同じ形の印で表示する（custom-date-value）。タイトルの行にはバーがない。表示する期間は2年未満で、初期値は今日の1か月前から3か月後まで。時間軸の単位（日・週・月）と表示期間は保存しない。アーカイブした行は表示しない（hierarchy-archive）。変更できるのはそのタイトルを表示できる利用者（2026-11-12）"
+    },
+    {
+      "id": "overview-board",
+      "entity": "LanguageRow",
+      "key": [
+        "status"
+      ],
+      "rule": "総覧の看板は専用のデータを持たない。言語行の状態（todo・progress・hold・done）ごとに列を作り、言語行を1枚のカードとして、一覧と同じ順に並べる。カードにはタイトル（識別色）、言語、バージョン / タスク、担当者、終了予定日を表示する。カードを別の列に動かすと、その言語行の状態をその列の状態にして保存する。状態の移り方に制限はない。保存は一覧の入力と同じ保存処理を通る。カードは離した時点で移した先の列に表示し、保存はそのあとで行う（2026-11-21。共有フォルダー上のデータでは保存に時間がかかり、保存の返事を待ってからカードを動かすと反応が遅く見えたため）。保存が終わるまでのカードは1段薄く表示する。続けて動かしたカードの保存は、順番に1件ずつ行う（待たずに次のカードを動かせる）。保存できなかったときは、カードを元の列に戻して理由を表示する。カードを押すとその言語行の詳細を開く。新しい言語行は todo で作られるので、行の追加は todo の列からだけ行い、一括作成を開く。アーカイブした行は表示しない（hierarchy-archive）。変更できるのはそのタイトルを表示できる利用者（2026-11-12）"
+    },
+    {
+      "id": "bulk-change",
+      "entity": "Version, Task, LanguageRow, Member, Title, TitleRateAssignment, BudgetRevision",
+      "rule": "複数の行をまとめて変更（2026-11-21）：同じ変更を1行ずつ繰り返さなくて済むように、行をいくつか選んでおき、そのうちの1行をいつもどおり変更すると、選んだ行すべてに同じ変更を行う。専用のボタンや画面は作らず、選ぶ操作と、いつもの変更の操作だけで行う。選び方：Ctrl を押しながら行をクリックすると、その行を選ぶ（もう1度で外す）。Shift を押しながらクリックすると、最後に選んだ行からその行までを選ぶ（表示されている行の並びで）。選んだ行は色が1段変わる。選んでいない行をふつうにクリックするか、Esc を押すと、選択を解除する。総覧の一覧：選んだ行のうち、変更した行と同じ種類（バージョン・タスク・言語行）で、変更できる行（編集できるタイトルの、アーカイブしていない行）に同じ値を入れる。対象は一覧の入力欄で変える項目（状態、担当者、予定日、計画工数、物量、進捗、件数、達成ライン、リンクなど）と、カスタム列の値（その列に値を持てる行だけ。別のタイトルの行や、「下の行を合計」の列のタスク・バージョンには入れない）。行の名前（言語行では言語）と実工数（その行の合計として入力する値）は、選んでいても変更した1行だけに入れる。選んでいる行数は上のバーに表示し、押すと選択を解除する。総覧の看板：カードも同じ選び方で選べ（Shift は同じ列の中で）、選んだカードの1枚を別の列へ動かすと、選んだカードのうちその列にないものをすべて動かす（overview-board）。一覧と看板は同じ選択を共有する。全体設定の権限：「利用者の権限」と「タイトルの公開範囲」の表でも同じ選び方で行を選べ、選んだ行の1つで役割・秘匿タイトルの表示可・公開範囲を変えると、選んだ行すべてに同じ値を入れる。全体設定の時間単価：「タイトルへの割り当て」の表でも同じ選び方でタイトルを選べ、選んだ行の1つの「単価を割り当て」「単価を変更」を押すと、選んだタイトルすべてに同じ単価を割り当てる（ダイアログの上に件数とタイトル名を表示する）。まだ単価のないタイトルには全期間の単価として、すでに単価のあるタイトルには適用開始日からの単価として入る（適用開始日の欄は、選んだ中に単価のあるタイトルが1つでもあれば表示する）。当初予算の確定：総覧の一覧で言語行をいくつか選び、そのうちの1行の詳細を開いて「当初予算を確定」を押すと、選んだ言語行のうち当初予算を確定できる行（計画工数があり、タイトルに開始予定日に有効な単価があり、まだ予算を確定していない、編集できる行）すべての当初予算を確定する。1行ずつ確定するときと同じく、行ごとに「計画工数 × その行の開始予定日（なければ今日）に有効なタイトルの単価」で決まる。ダイアログには、確定する行の件数、計画工数の合計、確定予定額の合計を表示し、選んだ言語行のうち確定できないものがあればその件数も表示する。予算の改定は、理由と期間ごとの工数を行ごとに入力するので、選んでいても1行ずつ行う。単価の割り当てと予算の確定は1件ずつが新しい記録で、複数の記録をまとめて新しく作れるのはこの2つの記録だけ（総覧の行は、作業フォルダーを作るため1件ずつ作る）。保存：選んだ行の変更は1回の要求でまとめて送り（POST /api/records/batch）、1行ずつが通常の保存と同じ検査（記録の規則、変更できる利用者、ほかの利用者が先に行った変更との統合）を受ける。保存できない行があっても、ほかの行は保存する。保存できなかった行は元のままにして、件数と最初の理由を表示する。保存できた分は、保存領域ごとに1つの操作ファイルにまとめて書く（100行を変えても、共有フォルダーへの書き込みはタイトルの数だけ）。カスタム列の値は1件ずつが別の記録なので、選んだ行の分を順に1件ずつ保存する。行の詳細（右のドロワー）での項目の編集、内訳の入力、行の並べ替え・移動、アーカイブ・削除・コピーは、これまでどおり1行ずつ行う"
+    },
+    {
+      "id": "overview-cards",
+      "entity": "LanguageRow",
+      "key": [
+        "volume",
+        "currentProposedTotal"
+      ],
+      "rule": "総覧のカードは専用のデータを持たない。言語行を1枚のカードとして一覧と同じ順に並べ、一覧と同じ数値（物量、提出数、BUG、意見、BUGの等級 S・A・B・Q・V）を2種類のグラフで表示する。円グラフでは、物量を BUG・意見・残り（物量 − 提出数、0未満は0）に分けた輪と、BUG を等級に分けた輪を表示し、中央に提出数 ÷ 物量（%）と BUG の件数を出す。横棒グラフでは等級ごとの件数を棒で表示する。提出数合計を手入力していて内訳が一致しない間（language-row-breakdown）は、提出数を1つの部分として表示し、等級は表示しない。物量が0で提出数がある場合と、提出数が物量を超える場合は、その旨を表示する。グラフの種類はブラウザーごとに覚える。グラフの下に、バグ修正率（HP修正の合計 ÷ HP提出の合計。hp-fix-rate）を、率・「修正 n / 提出 n」・棒で出す（2026-12-20）。カードを押すとその言語行の詳細を開く。アーカイブした行は表示しない（hierarchy-archive）（2026-11-12）"
+    },
+    {
+      "id": "work-hours-records",
+      "entity": "DailyWorkEntry",
+      "key": [
+        "workDate",
+        "memberMemberId",
+        "minutes"
+      ],
+      "rule": "総覧の工数記録は日報作業項目から作る一覧で、専用のデータを持たない。提出済みの記録だけを数え、草稿と取り消した記録は数えない（daily-work-submit）。期間（1日または開始日から終了日まで）と利用者で絞り込む。アーカイブ済みの行の工数も含める（総覧と同じく灰色で表示し、「アーカイブ済み」の表示は付けない）。間接作業はタイトルに属さないため、どのタイトルを表示しているかに関係なく、画面の「間接作業」の選択で含めるかどうかを決める（初期値は含める）。間接作業は、タイトルと並ぶ「間接作業」という1つの場所として扱い、その下に作業内容（indirectWorkName）ごとの場所を置く（作業内容が空欄のものは「未設定」の1つにまとめる。2026-11-19）。間接作業には計画工数・進捗・累計NG数がないので、その行の残工数・進捗・累計NG の欄は空になる。表示できる範囲は日報と同じで、直接作業はそのタイトルを表示できる利用者、間接作業は同じデータフォルダーの利用者全員（daily-work-owner）。工数は分の合計を時間（h）で表示する。表示は1つで、行を時間の向きに並べた表として表示する（2026-11-19。それまでの「日付別」にあたる。階層に沿って工数を集計する「タイトル別」と、合計の内訳を出す右の引き出しは、行を選んでその表を見られるようになったので、同じ日に廃止した）：1行は「言語行（または間接作業の作業内容）と作業日」で、その日の工数の合計と、その日の日報が持つ進捗と累計NG数（同じ言語行・同じ作業日で1組。daily-work-current-values）を表示し、その下に利用者ごとの工数と完了内容を並べる（その日に作業した利用者が1人なら1行にまとめる）。進捗と累計NG数の横には、その言語行で前に値が記録された作業日との差を表示する（選んだ期間より前の日でもよい。前の値がなければ表示しない）。進捗も累計NG数も持たない記録だけの日（取り込んだ工数など）は、その欄が空になる。進捗と累計NG数は、その言語行のその日の記録（LanguageRowDay。language-row-day）があればその値を、なければその日の日報が持つ値を使う。期間の中に、進捗か累計NG数の記録があって作業の記録がない日があれば、その日も1行として表示する（利用者と工数は空欄。ほかのツールのファイルや総覧での修正で値だけが変わった日）。この行は、利用者を絞り込んでいる間は表示しない。「タイトル / 作業内容」の欄の名前は1段ずつ押せる（タイトル、バージョン、タスク、言語。間接作業では「間接作業」と作業内容）。押すと、その行とその下の行だけの表になる。表の上に「すべての行 › タイトル › バージョン › タスク › 言語」の道筋を表示し、各段を押すとその段の表に、「すべての行」を押すと全体に戻る。言語行1つ（または間接作業の作業内容1つ）だけの表では「タイトル / 作業内容」の列を出さず、列の値の差が1行ずつ読める。この表も専用のデータを持たない。表は、「工数（h）」の次に「残工数（h）」の列を持つ（2026-11-19）：その行の言語行の計画工数から、その作業日の終わりまでの実工数（その日までに提出されたすべての利用者の日報の工数と、言語行の手動の調整。総覧の実工数と同じ数え方。actual-hours-adjustment）を引いたもので、1つの言語行の表では日を追って減っていく。その言語行でいちばん新しい作業日の値は、総覧の残作業時間と同じになる。計画工数を超えた日からは負の値になる（総覧と同じ）。利用者の絞り込みには左右されない（行の値であるため）。間接作業の行、言語行が見つからない行、利用者ごとの小さい行には値を出さない。「合計工数」の行のこの列には、表示している範囲（すべての行、または選んだ行とその下の行）の言語行の計画工数の合計から、期間の終わりの日までの実工数を引いた値を表示し、カーソルを置くと計画工数と実工数を表示する（言語行を1つも含まない範囲では空欄）"
+    },
+    {
+      "id": "hp-fix-rate",
+      "entity": "LanguageRow",
+      "key": [
+        "hpSubmitTotal",
+        "hpFixTotal",
+        "hpFixRate"
+      ],
+      "rule": "バグ修正率は「HP修正の合計 ÷ HP提出の合計」で、表示するたびに計算し、保存しない（項目は増やさない）。HP提出の合計（hpSubmitTotal）は hpSubmitS・A・B・V・Q と hpSubmitOpinion の6項目の合計、HP修正の合計（hpFixTotal）は hpFixS・A・B・V・Q と hpFixOpinion の6項目の合計で、どちらも意見を BUG と同じように数える。バグ修正率（hpFixRate）は％で、HP提出の合計が0の行には率がない（「—」）。上の階層（タスク、バージョン、タイトル）は、下の言語行の合計どうしで計算する（下の行の率の平均ではない）。修正のほうが多く入力されていれば100％を超え、そのまま表示する。総覧の一覧では「HP提出 合計」「HP修正 合計」「バグ修正率（%）」の3列で、最初は表示せず、列の選択で出す（入力はできない。Excel にも出る）。総覧のカードでは、グラフの下に率と「修正 n / 提出 n」と棒を出す（棒は100％まで。overview-cards）。まとめレポートの数値の表では「HP提出」「HP修正」「バグ修正率」の列として選べる（report-block）。総覧のメンバー別（overview-by-member）の「提出バグ件数合計」「修正数累計」は、この2つの合計と同じ値（2026-12-20）"
+    },
+    {
+      "id": "overview-by-member",
+      "entity": "LanguageRow, LanguageRowDay, DailyWorkEntry",
+      "key": [
+        "ownerMemberId"
+      ],
+      "rule": "総覧の「メンバー別」は、1人の利用者と1つの期間について、その利用者が担当者（ownerMemberId）になっている言語行を、タイトル＞バージョン＞タスク＞言語行の順に並べる表で、専用のデータを持たない（項目は増やさない）。期間は暦の1か月か、1週間（月曜から日曜。週報と同じ）。最初は画面を使っている利用者と今月で、利用者、月／週、前後の期間を上のバーで選ぶ（期間の名前を押すと今月・今週に戻る）。列は6つ。NG発見数：期間内に増えた提出数合計（累計NG数。言語行の日ごとの記録と、日報の作業日の値）。提出バグ件数：期間内に増えた HP提出の合計（6項目。意見も数える）。提出バグ件数合計：いまの HP提出の合計（期間に関係しない）。月次修正数：期間の最終日が入る暦月のあいだに増えた HP修正の合計（週を選んでも、その月の1日から月末まで。見出しにその月を出す）。修正数累計：いまの HP修正の合計。稼働工数：その利用者がその言語行で期間内に働いた時間（提出済みで取り消していない日報。ほかの利用者がその行で働いた時間は入れない）。合計の2つは hp-fix-rate と同じ値で、一覧の列と一致する。期間内の増分は「期間の最終日の終わりの値 − 期間の初日の前日の終わりの値」で、言語行の日ごとの記録（language-row-day）から、項目ごとに最後に書かれた日の値を引き継いで求める。記録がない日より前は0とみなす（取り込みで最初から値を持って作った行は、作った日に増えたものとして数える。日ごとの記録を始める前、2026-11-19 より前から値を持っていた行は、その項目が次に変わった日に、それまでの値もまとめて数える）。値を減らす訂正をした期間はマイナスになる。件数は言語行のもので、誰が入力したかでは分けない（担当者の行として数える）。上の階層の行と先頭の「合計」は、その利用者の言語行の合計（同じタスクにあるほかの担当者の行は入れない）。「動きのある行だけ」（最初はオン）では、期間内の NG発見数・提出バグ件数・月次修正数・稼働工数がどれも0の行を出さない。アーカイブした行も含め、灰色で表示する。表示できるタイトルの行だけが出る。言語行の名前を押すと詳細を開く。検索欄に文字を入れると一覧に切り替わる（2026-12-20）。表は Excel のファイルとして保存できる（overview-export）"
+    }
+  ],
+  "visibility": {
+    "selectedMemberSource": "画面の名前選択",
+    "titleRule": "公開のタイトルは全利用者に、秘匿のタイトルは秘匿タイトルの表示可を持つ利用者と管理者にだけ読み込む（constraints の title-visibility）",
+    "editRule": "表示できるタイトルは編集できる。日報と間接作業の週合計は本人だけが記録・変更する",
+    "adminRule": "タイトルの公開範囲、管理者、秘匿タイトルの表示可は管理者が設定する（constraints の member-admin）",
+    "reportRule": "sourceTitleIdsの全件についてタイトル表示可の場合に表示する",
+    "enforcementBoundary": "ツール内の表示制御。ファイル直接閲覧や他の名前の選択は防がない"
+  }
+}

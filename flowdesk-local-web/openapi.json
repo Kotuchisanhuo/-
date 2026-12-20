@@ -1,0 +1,804 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "FlowDesk Local Web API",
+    "version": "0.1.0",
+    "description": "Windows PowerShell が 127.0.0.1 に公開するローカル API。保存形式は JSON。既定の利用者選択による表示制御は本人認証ではない。ワークスペースで「ログインを必須にする」を有効にすると、ログインした利用者として読み書きする（X-FlowDesk-Session）。"
+  },
+  "servers": [{ "url": "http://127.0.0.1:8765", "description": "既定のポート。起動時に -Port で変更可能" }],
+  "paths": {
+    "/api/health": {
+      "get": { "summary": "稼働確認", "responses": { "200": { "description": "稼働中", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } } } } }
+    },
+    "/api/bootstrap": {
+      "get": { "summary": "画面用セッショントークンとワークスペースの取得", "description": "Schema v2 の constraints「fixed-data-folder」：設定ファイル flowdesk.config.json でデータフォルダーが固定されたコピーでは fixedWorkspace が true になる。そのフォルダーを使えないときは workspaceProblem に理由（unreachable / missing / config / empty）が入り、token・fixedWorkspace・workspacePath だけを返す（empty のときはログインの情報も返すが setup は false）。使えない間、ほかの /api/ の要求は 503 を返す。この要求のたびにフォルダーをもう一度試す。", "responses": { "200": { "description": "起動情報", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Bootstrap" } } } } } }
+    },
+    "/api/schema": {
+      "get": { "summary": "FlowDesk Schema v2 の取得", "responses": { "200": { "description": "Schema v2 JSON", "content": { "application/json": { "schema": { "type": "object" } } } } } }
+    },
+    "/api/workspace": {
+      "get": { "summary": "現在のデータフォルダー", "responses": { "200": { "description": "ワークスペース", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Workspace" } } } } } },
+      "post": { "summary": "データフォルダーを選択し、必要な構造を作成", "security": [{ "SessionToken": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["path"], "properties": { "path": { "type": "string", "description": "絶対パス。UNC パスも可" } } } } } }, "responses": { "200": { "description": "選択したワークスペース", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Workspace" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "403": { "$ref": "#/components/responses/Forbidden" } } }
+    },
+    "/api/exchange/import": {
+      "post": {
+        "summary": "外部のツールが置いたファイルを読んで保存する",
+        "description": "Schema v2 の constraints「data-exchange」。_Import/日報 の *.json（1ファイルが1日：date と、言語行ごとのその日の進捗・件数・各利用者の作業）を、docs/exchange-format.md の形のまま読み、管理者の取り込みとして保存する（ImportRun に記録）。まだ読んでいないファイルを、日付の古い順に読む。内容が同じファイルは読まない。使用中の利用者なら誰でも呼べる（画面はアプリを開いたときに呼ぶ）。保存は、いちばん前から管理者である利用者の取り込みとして記録する。_Import/BUG と _Import/総覧 は 2026-11-20 から読まない。",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["memberId"], "properties": { "memberId": { "type": "string", "format": "uuid" } } } } } },
+        "responses": { "200": { "description": "読んだ結果", "content": { "application/json": { "schema": { "type": "object", "properties": {
+          "files": { "type": "integer", "description": "新しく読んだファイルの数" },
+          "changed": { "type": "integer", "description": "作成・更新した行と日報の数" },
+          "problems": { "type": "integer", "description": "読めなかった行の数" },
+          "runs": { "type": "array", "items": { "type": "object", "properties": { "fileName": { "type": "string" }, "changed": { "type": "integer" }, "problems": { "type": "integer" }, "failure": { "type": "string" } } } } } } } } } }
+      }
+    },
+    "/api/import/targets": {
+      "get": {
+        "summary": "取り込みで値を入れられる項目の一覧",
+        "description": "Schema v2 の constraints「data-import」。Title・Version・Task・LanguageRow の項目のうち、取り込みで設定できるもの。key は「エンティティ.項目」（例：LanguageRow.volume）で、POST /api/import の values のキーに使う。ID、名前、並び順、アーカイブ、識別色、公開範囲、金額の項目は含まない。",
+        "responses": { "200": { "description": "項目の一覧", "content": { "application/json": { "schema": { "type": "object", "required": ["targets", "rowLimit"], "properties": { "targets": { "type": "array", "items": { "type": "object", "required": ["key", "entity", "field", "label", "type"], "properties": { "key": { "type": "string" }, "entity": { "type": "string" }, "field": { "type": "string" }, "label": { "type": "string" }, "type": { "type": "string" }, "entityLabel": { "type": "string" } } } }, "rowLimit": { "type": "integer" } } } } } } }
+      }
+    },
+    "/api/import": {
+      "post": {
+        "summary": "外部ファイルの行の取り込み",
+        "description": "Schema v2 の constraints「data-import」。管理者だけ。rows の1件が1行で、title・version・task・language が名前（下の階層は空でもよいが、途中を空にはできない）、values が「エンティティ.項目」ごとの値。同じ名前の行があれば値の違う項目だけを更新し、なければ作成する。言語候補にない言語は追加する。値が空（null または空文字）の項目は変更しない。値は文字列でもよく、数値（桁区切り、%）、日付（yyyy-MM-dd、yyyy/M/d、yyyyMMdd、yyyy年M月d日）、利用者名、状態の表示名を読み取る。規則に合わない行は取り込まず、result.problems に行番号（line）と理由（reason。エラーの error と同じ英語の文）を返す。dryRun=true のときは何も保存せず、同じ形の結果を返す（保存時にだけ分かる規則違反は含まれない）。保存した場合は取り込み履歴（ImportRun）を1件作り、その ID を runId で返す。保存は操作ファイルに origin=import と記録され、/api/activity には出ない。1回に rows と work を合わせて1〜5000件、本文は2 MB まで。work の1件は1人1日の作業で、title・version・task・language（4つとも必要）、member（利用者名）、date、hours または minutes（0〜1440分、30分単位でなくてよい。どちらもなければ、すでにある記録の作業時間は変えず、新しい記録は0分）、proposedTotal（累計NG数）、progress（進捗）、completedToday を渡す。その利用者の提出済みの日報（DailyWorkEntry）を作り、同じ利用者・言語行・作業日に前の取り込みが作った日報があれば更新する。本人が自分で記録した日報があるときは取り込まず problems に返す。結果の件数は result.work（created / updated / unchanged）。failure（文字列）だけを rows・work なしで渡すと、読めなかったファイルとして履歴に残す（自動取り込みが同じ内容を繰り返さないため）。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["memberId", "fileName"], "properties": {
+          "work": { "type": "array", "items": { "type": "object", "description": "One member's work on one day: on a language row (title, version, task and language), or indirect work (indirectWorkName, and no names of a row).", "required": ["member", "date"], "properties": { "line": { "type": "integer" }, "title": { "type": "string" }, "version": { "type": "string" }, "task": { "type": "string" }, "language": { "type": "string" }, "indirectWorkName": { "type": "string" }, "member": { "type": "string" }, "date": { "type": "string" }, "hours": {}, "minutes": {}, "proposedTotal": {}, "progress": {}, "completedToday": { "type": "string" }, "blockers": { "type": "string" }, "tomorrowPlan": { "type": "string" } } } },
+          "failure": { "type": "string", "description": "読めなかったファイルの理由。rows と work は渡さない" },
+          "memberId": { "type": "string", "format": "uuid" },
+          "dryRun": { "type": "boolean", "description": "true なら保存しない" },
+          "sequence": { "type": "string", "maxLength": 64, "description": "1つのファイルを何回かに分けて送るときの合言葉。同じ値の要求は1回の取り込みとして数え続け、取り込み履歴は最後の要求で1件だけ記録する。分けないときは省略する" },
+          "more": { "type": "boolean", "description": "sequence を付けた要求で、まだ続きがあるとき true。最後の要求では省略する（行を持たない最後の要求は、取り込みを閉じるだけ）" },
+          "fileName": { "type": "string" },
+          "fileHash": { "type": "string", "description": "ファイルの中身の SHA-256（16進64文字）。同じファイルを取り込み済みなら importedBefore に日時を返す" },
+          "sourceId": { "type": "string", "description": "使わなくなった項目（2026-11-20）。送っても無視する" },
+          "rows": { "type": "array", "items": { "type": "object", "description": "名前（title 以下）で行を指定するか、rowId で行を直接指定する。", "properties": { "line": { "type": "integer", "description": "ファイルでの行番号。結果の problems に使う" }, "title": { "type": "string" }, "version": { "type": "string" }, "task": { "type": "string" }, "language": { "type": "string" }, "values": { "type": "object", "description": "キーは GET /api/import/targets の key", "additionalProperties": {} },
+            "rowId": { "type": "string", "format": "uuid", "description": "名前の代わりに、行の ID。その行の値だけを書き換え、行は作らない" },
+            "entity": { "type": "string", "enum": ["Title", "Version", "Task", "LanguageRow"], "description": "rowId の行の階層。省略時は LanguageRow" },
+            "clearFields": { "type": "array", "items": { "type": "string" }, "description": "rowId の行で空にする項目" },
+            "date": { "type": "string", "format": "date", "description": "rowId が言語行のとき、values がどの日の値か（外部のツールの毎日のファイル。constraints「data-exchange」「language-row-day」）。その日の記録として残し、より新しい日が同じ値を持っていなければ言語行にも書く。持っていれば言語行は変えず、その日の記録だけに書く。提出数の内訳（bugS・bugA・bugB・bugQ・bugV・opinionCount）は6つそろえて渡す。省略時は今日の値として扱う" } } } }
+        } } } } },
+        "responses": { "200": { "description": "結果", "content": { "application/json": { "schema": { "type": "object", "required": ["applied", "result"], "properties": {
+          "applied": { "type": "boolean" },
+          "runId": { "type": "string", "format": "uuid" },
+          "importedBefore": { "type": "string", "format": "date-time", "nullable": true },
+          "result": { "type": "object", "properties": { "rowCount": { "type": "integer" }, "counts": { "type": "object", "description": "Title・Version・Task・LanguageRow ごとの created / updated / unchanged の件数" }, "languagesAdded": { "type": "array", "items": { "type": "string" } }, "problemCount": { "type": "integer" }, "problems": { "type": "array", "description": "最大200件", "items": { "type": "object", "properties": { "line": { "type": "integer" }, "reason": { "type": "string" } } } } } }
+        } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/api/setup": {
+      "post": {
+        "summary": "最初の管理者を作成",
+        "description": "Schema v2 の constraints「member-login」「workspace-identity」。利用者が1人もいないデータフォルダーでだけ使える（GET /api/bootstrap の setup が true）。displayName、loginName、password（8～128文字）を渡すと、その利用者を管理者として登録し、パスワードを設定し、identityMode を login にして、ログイン（token）を返す。入力が正しくなければ何も保存しない。利用者がすでにいれば 409。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["displayName", "loginName", "password"], "properties": { "displayName": { "type": "string" }, "loginName": { "type": "string" }, "password": { "type": "string", "minLength": 8, "maxLength": 128 } } } } } },
+        "responses": { "201": { "description": "作成してログインした", "content": { "application/json": { "schema": { "type": "object", "properties": { "token": { "type": "string" }, "memberId": { "type": "string", "format": "uuid" } } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "409": { "$ref": "#/components/responses/Conflict" } }
+      }
+    },
+    "/api/session/login": {
+      "post": {
+        "summary": "ログインIDとパスワードでログイン",
+        "description": "Schema v2 の constraints「member-login」。ログインIDは大文字と小文字を区別しない。成功すると、ブラウザーが保持するログイン（token）を返す。以後の要求は X-FlowDesk-Session にこの値を付ける。ログインは、ログアウトするか、パスワードが変わるか、利用者が停止されるまで有効。パスワードを5回続けて間違えると、そのアカウントは30分間ロックされる（管理者が解除できる）。登録のないログインIDと間違ったパスワードは、同じ文言で断る。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["loginName", "password"], "properties": { "loginName": { "type": "string" }, "password": { "type": "string" } } } } } },
+        "responses": { "200": { "description": "ログイン", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Login" } } } }, "400": { "$ref": "#/components/responses/BadRequest" } }
+      }
+    },
+    "/api/session/windows": {
+      "post": {
+        "summary": "このPCのWindowsユーザーでログイン",
+        "description": "このPCのWindowsユーザー名（ドメイン名は含めず、大文字と小文字は区別しない）が登録されている利用者としてログインする。パスワードは要らない。このログインの管理者は、管理者だけができる変更の前に /api/session/elevate でパスワードを確認する（確認していない変更は 403「Administrator password required」）。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "ログイン", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Login" } } } }, "400": { "$ref": "#/components/responses/BadRequest" } }
+      }
+    },
+    "/api/session/logout": {
+      "post": {
+        "summary": "ログアウト",
+        "description": "要求の X-FlowDesk-Session のログインを無効にする。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
+        "responses": { "200": { "description": "ログアウトした", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" } } } } } } }
+      }
+    },
+    "/api/session/elevate": {
+      "post": {
+        "summary": "管理者のパスワードの確認",
+        "description": "Windowsユーザーでログインした管理者が、自分のパスワードを確認する。確認から15分間、管理者だけができる変更（利用者の追加・停止、ログインID・Windowsユーザー名・役割・秘匿タイトルの表示可の変更、タイトルの公開範囲、ログインの必須、初期パスワードの設定、ロック解除）ができる。間違えた回数はログインと同じに数える。",
+        "security": [{ "SessionToken": [] }, { "LoginSession": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["password"], "properties": { "password": { "type": "string" } } } } } },
+        "responses": { "200": { "description": "確認した", "content": { "application/json": { "schema": { "type": "object", "properties": { "elevated": { "type": "boolean" } } } } } }, "400": { "$ref": "#/components/responses/BadRequest" } }
+      }
+    },
+    "/api/account/states": {
+      "get": {
+        "summary": "アカウントの状態（パスワードの有無、初期パスワードのままか、ロック中か）",
+        "description": "管理者には全員分、それ以外の利用者には自分の分だけを返す。パスワードそのものと、その保存内容（MemberCredential）は、どの API も返さない。",
+        "parameters": [{ "name": "memberId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "アカウントの状態", "content": { "application/json": { "schema": { "type": "object", "required": ["accounts"], "properties": { "accounts": { "type": "array", "items": { "type": "object", "required": ["memberId", "hasPassword", "mustChangePassword", "locked"], "properties": { "memberId": { "type": "string", "format": "uuid" }, "hasPassword": { "type": "boolean" }, "mustChangePassword": { "type": "boolean" }, "locked": { "type": "boolean" }, "lockedUntil": { "type": "string", "format": "date-time", "nullable": true } } } } } } } } } }
+      }
+    },
+    "/api/account/password": {
+      "post": {
+        "summary": "自分のパスワードの変更",
+        "description": "currentPassword（いまのパスワード）と newPassword（8～128文字、いまと違うもの）を渡す。パスワードがまだない利用者は、identityMode=choose の間だけ、currentPassword なしで最初のパスワードを自分で設定できる（login のときは管理者が初期パスワードを設定する）。ログインしている要求には、新しいパスワードに対応する新しいログイン（token）を返す。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["memberId", "newPassword"], "properties": { "memberId": { "type": "string", "format": "uuid" }, "currentPassword": { "type": "string" }, "newPassword": { "type": "string", "minLength": 8, "maxLength": 128 } } } } } },
+        "responses": { "200": { "description": "変更した", "content": { "application/json": { "schema": { "type": "object", "properties": { "token": { "type": "string", "nullable": true } } } } } }, "400": { "$ref": "#/components/responses/BadRequest" } }
+      }
+    },
+    "/api/account/reset": {
+      "post": {
+        "summary": "管理者が利用者に初期パスワードを設定",
+        "description": "targetMemberId の利用者に初期パスワードを設定する。その利用者は、次のログインで自分のパスワードに変えるまで、ほかの操作ができない。それまでのログインとロックは無効になる。管理者が自分のパスワードをここで設定できるのは、まだパスワードがないときと、復旧モードのときだけ。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["memberId", "targetMemberId", "newPassword"], "properties": { "memberId": { "type": "string", "format": "uuid" }, "targetMemberId": { "type": "string", "format": "uuid" }, "newPassword": { "type": "string", "minLength": 8, "maxLength": 128 } } } } } },
+        "responses": { "200": { "description": "設定した", "content": { "application/json": { "schema": { "type": "object", "properties": { "memberId": { "type": "string", "format": "uuid" } } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/api/account/unlock": {
+      "post": {
+        "summary": "管理者がアカウントのロックを解除",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["memberId", "targetMemberId"], "properties": { "memberId": { "type": "string", "format": "uuid" }, "targetMemberId": { "type": "string", "format": "uuid" } } } } } },
+        "responses": { "200": { "description": "解除した", "content": { "application/json": { "schema": { "type": "object", "properties": { "memberId": { "type": "string", "format": "uuid" } } } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "403": { "$ref": "#/components/responses/Forbidden" } }
+      }
+    },
+    "/api/records": {
+      "get": { "summary": "エンティティのレコードを ID またはフィールドで検索", "parameters": [
+        { "name": "entity", "in": "query", "required": true, "schema": { "type": "string" }, "description": "Schema v2 のエンティティ key。MemberCredential は常に0件。Member は、ログインが必須の間、管理者以外にはほかの利用者の loginName と windowsUserName を null にして返す。役割がメンバーの利用者（管理者が1人でもいるとき）には、RateVersion・TitleRateAssignment・BudgetRevision は0件、SummaryReport は会議資料だけを返し、LanguageRow.budget、WeeklySubmission の台帳の金額、SummaryReportVersion のページの金額は空にして返す（constraints「member-money」）" },
+        { "name": "memberId", "in": "query", "schema": { "type": "string", "format": "uuid" }, "description": "画面上で選択した利用者 ID。登録済みの利用者には公開のタイトルを、管理者と canViewConfidential=true の利用者には秘匿のタイトルも返す" },
+        { "name": "titleId", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+        { "name": "id", "in": "query", "schema": { "type": "string", "format": "uuid" } },
+        { "name": "field", "in": "query", "schema": { "type": "string" }, "description": "Schema v2 のフィールド key" },
+        { "name": "value", "in": "query", "schema": { "type": "string" }, "description": "大文字小文字を区別しない部分一致" }
+      ], "responses": { "200": { "description": "検索結果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SearchResult" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "409": { "$ref": "#/components/responses/Conflict" } } },
+      "post": {
+        "summary": "レコードの作成または更新",
+        "description": "更新時は直前に取得した headEventId を baseEventId に指定する。baseEventId より新しい版がある場合は項目ごとに統合し、相手が変更した項目を mergedFields で返す。同じ項目が別の値に変更されていた場合は保存せず、409 の conflict に両方の値を返す。conflict は memberId の利用者がそのレコードを読めるときにだけ返す。読めないレコード（表示できないタイトルとその下の行など）や、その利用者に隠される項目がぶつかったときは、レコードを返さずに 400 で断る。タイトル作成時は専用フォルダーを作成し、公開範囲（visibility）は public になる。Title.visibility を変更できるのは管理者だけ。Member.isAdmin と Member.canViewConfidential を変更できるのも管理者だけで、管理者が1人もいない間は登録済みの利用者が isAdmin を設定できる。タイトル領域のレコードは、memberId の利用者にそのタイトルが表示される場合（公開、または秘匿で管理者か canViewConfidential=true）に保存できる。Version は titleId、Task は versionId、LanguageRow は taskId と有効な languageOptionId が必要。Version・Task・LanguageRow の開始予定日は終了予定日より後にできず（LanguageRow の実作業開始日と実作業完了日も同じ）、これらの日付を変更する保存で検査する。リンク（Version.deliveryUrl と LanguageRow.deliveryUrl）は、http または https のアドレスか、フォルダーのパス（ドライブ名で始まるパス、または \\\\サーバー名\\共有名 で始まるパス）を受け付ける。削除した行（deletedAt のある Title・Version・Task・LanguageRow）は保存できず、deletedAt はこの API では設定できない（/api/records/delete を使う）。直接作業の DailyWorkEntry と BudgetRevision は既存の languageRowId からタイトルを特定する。DailyWorkEntry の作成・変更・取消は memberMemberId と memberId が同じ場合だけ受け付ける。DailyWorkEntry を status=submitted で保存するには completedToday が必要で、submittedAt はサーバーが記録する。voidedAt を指定すると取り消しになり、以後は変更できない。累計NG数と進捗は言語行と作業日ごとに1組で、最新の作業日の値は LanguageRow の現在値と一致させる。この同期の対象は提出済み（status=submitted）の日報だけで、草稿は入力した値を持つだけで LanguageRow にもほかの日報にも書き込まない。提出済みの日報を草稿に戻すと、取り消した場合と同じに扱う。直接作業の DailyWorkEntry を提出済みとして保存すると、同じ言語行・同じ作業日のほかの日報（updatedDailyWorkIds）と、最新の作業日なら LanguageRow（updatedLanguageRowIds）に同じ値を書き込む。LanguageRow の提出数合計または進捗を変更すると、最新の作業日の日報（updatedDailyWorkIds）に同じ値を書き込む。RateVersion、TitleRateAssignment、BudgetRevision は新規作成のみ。初回の TitleRateAssignment は effectiveFrom を省略すると全期間に適用する。BudgetRevision の data には languageRowId と languageHeadEventId を指定する。改定時は previousRevisionId（旧手入力予算の初回改定は null）、reason、適用開始日順の segments（assignmentId、plannedHours）を渡す。計画工数、確定額、時間単価の控え、版番号はサーバーが確定する。まとめレポート（SummaryReport）とそのブロック（ReportBlock）もこの API で保存する。SummaryReport は scopeKind（title / quarter / annual / meeting）、sourceTitleIds（対象タイトル。memberId の利用者に表示されるものだけ、重複なし。meeting のレポートだけは空の配列でもよく、その間は利用中のすべての利用者に返す）、title（1～160文字）を渡す。visibility（public / confidential。省略すると public）も渡せる。confidential のレポートと、そのブロック・確定した版は、管理者と秘匿タイトルの表示可（canViewConfidential）を持つ利用者にだけ返し、その利用者だけが保存できる。それ以外の利用者が confidential を指定する保存は 400、confidential のレポートやそのブロックへの保存も 400 で、409 の conflict にはならない（レコードを返さない）。title のレポートは scopeTitleId が1タイトルで、sourceTitleIds にそのタイトルを必ず含める（比較するほかのタイトルを足せる。画面は、ブロックが settings.titleIds で載せているタイトルに合わせて増減する）。quarter と annual は periodStart と periodEnd が4月始まりの年度の四半期または年度と一致すること。title と meeting の期間は両方指定するか、どちらも指定しない。作成後に scopeKind と scopeTitleId は変更できない。sourceTitleIds は変更できる（1件以上。meeting は0件でもよい。memberId の利用者に、変更前と変更後の全タイトルが表示されること。確定した版のあるレポートからタイトルを外す変更と、削除していないブロックが settings.titleIds で載せているタイトルを外す変更は 400）。deletedAt を指定すると削除になる。SummaryReport.asOfDate（基準日）は数値をどの日の終わりの状態で載せるかで、空欄なら開いた時点の値。ReportBlock は reportId と kind（text / metricTable / progressChart / bugChart / costChart / gantt / cards）を渡す。position を省略するとレポートの最後に入る。heading は120文字、text は4000文字まで。metricTable の settings は depth（Title / Version / Task / LanguageRow、既定は Version）、columns（volume、proposed、bug、opinionCount、progressPercent、plannedHours、actualMinutes、budget、actualCost、hpSubmitTotal、hpFixTotal、hpFixRate。省略時は既定の5列）、figures（total＝累計、period＝期間内。period は期間のあるレポートだけで、列は proposed、bug、opinionCount、actualMinutes、actualCost、hpSubmitTotal、hpFixTotal に限る。省略時は proposed、actualMinutes、actualCost）。グラフ、gantt、cards の settings は depth。どのブロックの settings も hiddenRows（載せない行の ID。タイトル・バージョン・タスク・言語行のどれでもよく、その行と下位の行を載せない。重複なし、2000件まで。上位の行の数値は変えない。省略時は全行）を持てる。text 以外のブロックの settings は titleIds（このブロックが載せるタイトルの ID。どれもレポートの sourceTitleIds にあるもので、重複なし。省略時は、title のレポートなら scopeTitleId だけ、ほかのレポートなら sourceTitleIds の全部。title のレポートで scopeTitleId だけの一覧は保存しない。ほかのレポートでは渡された一覧をそのまま保存し、空の配列は「まだどのタイトルも載せない」を表す）も持てる。bugChart の settings は series（bugS、bugA、bugB、bugQ、bugV、opinionCount のうち描くもの）、costChart の settings は series（hours、money のうち描くもの）も持てる。series は1件以上で重複なし。省略時とすべて指定した場合は全部を描き、保存されるのは一部だけを指定したときだけ。レポートの確定は SummaryReportVersion を新規作成する：reportId、asOfDate（数値の日）、pages（計算済みの全ページ。1～500件で、各ページは type を持つオブジェクト）を渡す。versionNo はレポートごとに第1版からサーバーが付ける。pages が最新の版と同じなら 400。確定した版は変更できない。別の端末が確定の処理中なら 409（少し待ってやり直す）。確定した版のあるレポートは deletedAt を指定しても削除できない（400）。reportId と kind は変更できない。レポートとブロックは、対象タイトルをすべて表示できる利用者だけが読み書きできる。役割が閲覧のみ（role=viewer）の利用者の保存は、自分の MemberPreference を除いて断る。管理者が1人でもいるワークスペースでは、LanguageOption、RateVersion、TitleRateAssignment、BudgetRevision を保存できるのは管理者だけ（言語候補の削除も同じ）。Schema v2 の constraints「member-money」：役割がメンバー（role=member）の利用者は、まとめレポートのうち会議資料（scopeKind=meeting）だけを保存でき、確定した版（SummaryReportVersion）と提出した週報の金額は保存時に空にする。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SaveRequest" } } } },
+        "responses": { "200": { "description": "更新結果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecordEntry" } } } }, "201": { "description": "作成結果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecordEntry" } } } }, "400": { "$ref": "#/components/responses/BadRequest" }, "403": { "$ref": "#/components/responses/Forbidden" }, "409": { "$ref": "#/components/responses/Conflict" } }
+      }
+    },
+    "/api/work-folders": {
+      "get": {
+        "summary": "行の作業フォルダーの場所と状態",
+        "description": "Schema v2 の constraints「work-folders」。データフォルダーの files の下にある、その行（タイトル・バージョン・タスク・言語行）の作業フォルダーを、フォルダーの中の .flowdesk.json で探す。何も作らない。state：ok（path がそのフォルダー）、missing（その行か上位の行のフォルダーがまだない。level がどの階層か）、duplicate（同じ行のフォルダーが2つある。paths がその場所）。stale はフォルダー名が行の今の名前と違うこと、bug は言語行のフォルダーの中に BUG フォルダーがあることを表す。",
+        "parameters": [
+          { "name": "memberId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "entity", "in": "query", "required": true, "schema": { "type": "string", "enum": ["Title", "Version", "Task", "LanguageRow"] } },
+          { "name": "id", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": { "description": "フォルダーの状態", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkFolder" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/api/work-folders/open": {
+      "post": {
+        "summary": "行の作業フォルダーをエクスプローラーで開く（なければ作る）",
+        "description": "Schema v2 の constraints「work-folders」。フォルダーがなければ、上位の行のフォルダーも含めて作り、言語行ならその中に BUG フォルダーも作る（作れるのはその行を編集できる利用者）。その後、アプリを動かしている PC のエクスプローラーで開く。ブラウザーを開かずに起動したアプリ（-NoBrowser）では開かず、opened が false になる。同じ行のフォルダーが2つあるときは 409。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["memberId", "entity", "id"], "properties": {
+          "memberId": { "type": "string", "format": "uuid" },
+          "entity": { "type": "string", "enum": ["Title", "Version", "Task", "LanguageRow"] },
+          "id": { "type": "string", "format": "uuid" } } } } } },
+        "responses": {
+          "200": { "description": "フォルダーの状態に、created（今回作った）と opened（エクスプローラーで開いた）を加えたもの", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WorkFolder" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/work-folders/create": {
+      "post": {
+        "summary": "行とその下の行の作業フォルダーをまとめて作る",
+        "description": "Schema v2 の constraints「work-folders」。指定した行と、その下のアーカイブされていない行すべてについて、フォルダーがなければ作る（言語行には BUG フォルダーも）。すでにあるフォルダーには触れない。その行を編集できる利用者が実行できる。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["memberId", "entity", "id"], "properties": {
+          "memberId": { "type": "string", "format": "uuid" },
+          "entity": { "type": "string", "enum": ["Title", "Version", "Task", "LanguageRow"] },
+          "id": { "type": "string", "format": "uuid" } } } } } },
+        "responses": {
+          "200": { "description": "作った行の数（made）、すでにあった行の数（kept）、作れなかった行（problems）、指定した行のフォルダー（path）", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "made": { "type": "integer" }, "kept": { "type": "integer" }, "path": { "type": "string" },
+            "problems": { "type": "array", "items": { "type": "object", "properties": {
+              "entity": { "type": "string" }, "id": { "type": "string", "format": "uuid" }, "reason": { "type": "string", "enum": ["duplicate", "failed"] },
+              "paths": { "type": "array", "items": { "type": "string" } } } } }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/records/read": {
+      "post": {
+        "summary": "複数種類のレコードを1回の要求で検索",
+        "description": "queries の各要素を GET /api/records と同じ規則（表示できるタイトル、金額、ログイン名の扱いを含む）で検索し、要求した順に結果を返す。何も変更しない。総覧のように多くの種類を表示する画面が、種類ごとに要求する代わりに使う。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["queries"],
+            "properties": {
+              "memberId": { "type": "string", "format": "uuid", "description": "画面上で選択した利用者 ID。すべての検索に使う" },
+              "queries": { "type": "array", "minItems": 1, "maxItems": 24, "items": {
+                "type": "object",
+                "required": ["entity"],
+                "properties": {
+                  "entity": { "type": "string", "description": "Schema v2 のエンティティ key" },
+                  "titleId": { "type": "string", "format": "uuid" },
+                  "id": { "type": "string", "format": "uuid" },
+                  "field": { "type": "string", "description": "Schema v2 のフィールド key" },
+                  "value": { "type": "string", "description": "大文字小文字を区別しない部分一致" }
+                }
+              } }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "queries と同じ順の検索結果", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "results": { "type": "array", "items": { "$ref": "#/components/schemas/SearchResult" } }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/records/batch": {
+      "post": {
+        "summary": "複数の記録を1度に変更",
+        "description": "Schema v2 の constraints「bulk-change」。画面で複数の行を選んで同じ変更を行うときの保存。saves の1件ずつが POST /api/records の1回の保存と同じ扱いで、記録の規則、変更できる利用者、ほかの利用者による変更との統合を1件ずつ検査する。拒否された1件はほかの保存を止めない。保存できた分は、保存領域（共通の領域と、タイトルごとの領域）ごとに1つの操作ファイルにまとめて書く。変更できるのは、すでにある記録だけ（baseEventId と data.id が必要）。新しい行は POST /api/records で1件ずつ作る。例外はタイトルへの単価の割り当て（TitleRateAssignment）と予算の確定（BudgetRevision）で、baseEventId と data.id のない保存を新しい記録として作れる（選んだタイトルに同じ単価を割り当てるため、選んだ言語行の当初予算をまとめて確定するため）。1度に送れるのは 2000 件まで。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["memberId", "saves"],
+            "properties": {
+              "memberId": { "type": "string", "format": "uuid" },
+              "saves": { "type": "array", "minItems": 1, "maxItems": 2000, "items": {
+                "type": "object",
+                "required": ["entity", "data"],
+                "properties": {
+                  "entity": { "type": "string" },
+                  "titleId": { "type": "string", "format": "uuid" },
+                  "baseEventId": { "type": "string", "format": "uuid", "description": "変更する記録のいまの版。新しく作る TitleRateAssignment・BudgetRevision では付けない" },
+                  "data": { "type": "object", "description": "id と、変更する項目。新しく作る TitleRateAssignment・BudgetRevision では id を付けない" }
+                }
+              } }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "saves と同じ順の結果。ok が true の件は保存した記録（record、headEventId、統合した項目 mergedFields）、false の件は1件だけ保存したときに返るはずの状態コード（status）と理由（error）。saved と failed は件数", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "results": { "type": "array", "items": { "type": "object", "properties": {
+              "ok": { "type": "boolean" },
+              "entity": { "type": "string" },
+              "record": { "type": "object" },
+              "headEventId": { "type": "string", "format": "uuid" },
+              "mergedFields": { "type": "array", "items": { "type": "string" } },
+              "status": { "type": "integer" },
+              "error": { "type": "string" }
+            } } },
+            "saved": { "type": "integer" },
+            "failed": { "type": "integer" }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/records/copy": {
+      "post": {
+        "summary": "総覧の行（タイトル・バージョン・タスク・言語行）を下位の行ごと複製",
+        "description": "Schema v2 の constraints「hierarchy-copy」。指定した行と、その下のアーカイブされていない行を、新しい ID で1つの操作として保存する。引き継ぐのは構成と計画の項目だけで（constraints の copiedFields：名前、説明、言語、リーダー、担当者、開始・終了予定日、バージョンの各期日、計画工数、達成ライン、注意判定閾値、表示順。タイトルは識別色と公開範囲も）、それ以外の項目は新規の行と同じ初期値になる（状態は todo、数値は 0 または null）。日報、確定済みの予算、担当者コメント、週報の版、タイトルの単価割当も引き継がない。name は複製した行の名前で、言語行以外では必須。複製した行は複製元と同じ親の下に置き、表示順は複製元の次になる。タイトルを複製すると新しいタイトルフォルダーを作成し、公開範囲は複製元と同じになる。memberId の利用者にそのタイトルが表示される場合に実行できる。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["entity", "id", "memberId"],
+            "properties": {
+              "entity": { "type": "string", "enum": ["Title", "Version", "Task", "LanguageRow"] },
+              "id": { "type": "string", "format": "uuid" },
+              "memberId": { "type": "string", "format": "uuid" },
+              "name": { "type": "string", "maxLength": 160, "description": "複製した行の名前。言語行では不要" }
+            }
+          } } }
+        },
+        "responses": {
+          "201": { "description": "複製した先頭の行（record、headEventId、titleId）と、複製した行数（copiedCount）", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "record": { "type": "object" },
+            "headEventId": { "type": "string", "format": "uuid" },
+            "titleId": { "type": "string", "format": "uuid" },
+            "copiedCount": { "type": "integer" }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/records/move": {
+      "post": {
+        "summary": "総覧の行（タイトル・バージョン・タスク・言語行）の並べ替えと、別の親への移動",
+        "description": "Schema v2 の constraints「hierarchy-move」。orderedIds には、移動後の親の下に並ぶ行の ID を、新しい順番ですべて指定する（移動する行を含む）。各行の表示順（sortOrder）を 0 からの位置として記録し、値が変わる行だけを更新する。タスクは同じタイトルの別のバージョンへ、言語行は同じタイトルの別のタスクへ移せる（parentId に移動先の親を指定）。バージョンは別のタイトルへ移せる（parentId に移動先のタイトルを指定）。ただし、そのバージョンと下位の行（アーカイブ済みを含む）のどの言語行にも、取り消されていない日報（草稿を含む）と確定済みの予算（BudgetRevision）がない場合に限り、ある場合は 409 を返す。このとき下位のタスク・言語行と、タスクの担当者コメント（WeeklyNote）を、同じ ID のまま移動先のタイトルのフォルダーに1つの操作として保存する。カスタム列の値（CustomDateValue）も、移動先のタイトルの同じ名前・同じ種類のカスタム列へ引き継ぎ、列がなければ複製する（すべてのタイトルで使う列の値は、列はそのままで移動先のタイトルのフォルダーへ移す）。memberId の利用者には移動先のタイトルも表示されている必要がある。タスクと言語行は別のタイトルへ移せない。タイトルは順番だけを変えられ、parentId を指定しない。アーカイブした行の移動、アーカイブした行の下への移動はできない。baseEventId には移動する行の直前に取得した headEventId を指定し、別の更新が先に入っていた場合は 409 を返す。タイトル以外は1つの操作として、タイトルの並べ替えはタイトルごとに1つの操作として保存する。memberId の利用者にそのタイトルが表示される場合に実行できる。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["entity", "id", "memberId", "baseEventId", "orderedIds"],
+            "properties": {
+              "entity": { "type": "string", "enum": ["Title", "Version", "Task", "LanguageRow"] },
+              "id": { "type": "string", "format": "uuid" },
+              "memberId": { "type": "string", "format": "uuid" },
+              "baseEventId": { "type": "string", "format": "uuid" },
+              "parentId": { "type": "string", "format": "uuid", "nullable": true, "description": "移動後の親の ID。タイトルでは指定しない" },
+              "orderedIds": { "type": "array", "items": { "type": "string", "format": "uuid" }, "description": "移動後の親の下に並ぶ行の ID（新しい順番）" }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "移動した行、移動後の親、表示順を更新した行の ID 一覧（updatedIds）", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "entity": { "type": "string" },
+            "id": { "type": "string", "format": "uuid" },
+            "parentId": { "type": "string", "format": "uuid", "nullable": true },
+            "titleId": { "type": "string", "format": "uuid", "description": "移動後に行が属するタイトル" },
+            "customDateCount": { "type": "integer", "description": "バージョンを別のタイトルへ移したときに引き継いだカスタム列の値の件数" },
+            "customColumns": { "type": "array", "items": { "type": "string" }, "description": "そのために移動先のタイトルへ複製したカスタム列の名前" },
+            "updatedIds": { "type": "array", "items": { "type": "string", "format": "uuid" } }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/activity": {
+      "get": {
+        "summary": "ほかの利用者の更新（ベルの一覧）",
+        "description": "Schema v2 の constraints「activity-feed」。総覧の行（タイトル・バージョン・タスク・言語行）に対する、memberId 以外の利用者の操作を、操作ファイルの記録から求めて新しい順に返す。memberId の利用者が表示できるタイトルだけ、直近30日、最大200件。kind は created（作成）・changed（項目の変更。field と before / after を持つ）・archived・restored・deleted・moved。seenThrough はその利用者が既読にした日時で、それより後の更新が未読。起動した直後で、レコードの以前の版をまだ読んでいる間は、pending が true で events は空（constraints「local-cache」）。数秒おいてもう一度たずねる。",
+        "parameters": [{ "name": "memberId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "更新の一覧", "content": { "application/json": { "schema": { "type": "object", "required": ["events", "days", "limit"], "properties": { "events": { "type": "array", "items": { "type": "object", "required": ["id", "at", "actorMemberId", "entity", "recordId", "titleId", "name", "path", "exists", "kind"], "properties": { "id": { "type": "string" }, "at": { "type": "string", "format": "date-time" }, "actorMemberId": { "type": "string" }, "entity": { "type": "string", "enum": ["Title", "Version", "Task", "LanguageRow"] }, "recordId": { "type": "string" }, "titleId": { "type": "string" }, "name": { "type": "string" }, "path": { "type": "array", "items": { "type": "string" } }, "exists": { "type": "boolean", "description": "その行がいまも残っているか（削除済みなら false）" }, "kind": { "type": "string", "enum": ["created", "changed", "archived", "restored", "deleted", "moved"] }, "field": { "type": "string" }, "before": {}, "after": {} } } }, "seenThrough": { "type": ["string", "null"], "format": "date-time" }, "days": { "type": "integer" }, "limit": { "type": "integer" }, "pending": { "type": "boolean", "description": "以前の版をまだ読んでいて、一覧を出せない" } } } } } }, "400": { "description": "memberId が登録済みの利用者ではない" } }
+      }
+    },
+    "/api/report-snapshots": {
+      "get": {
+        "summary": "まとめレポート用：指定した日の終わりに保存されていた内容",
+        "description": "Schema v2 の constraints「report-as-of」。dates の各日について、その日の終わり（サーバーを動かしている PC の時刻）までに保存された最後の版を、レコードごとに返す。対象は Title・Version・Task・LanguageRow・DailyWorkEntry（直接作業だけ）・BudgetRevision・TitleRateAssignment・RateVersion。その日までに削除された行は含めず、その日より後に作られたレコードも含めない。memberId の利用者がいま表示できるタイトルだけを返す。",
+        "parameters": [
+          { "name": "memberId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "dates", "in": "query", "required": true, "schema": { "type": "string" }, "description": "yyyy-MM-dd をカンマで区切って1～4件" }
+        ],
+        "responses": {
+          "200": { "description": "日付ごとの内容", "content": { "application/json": { "schema": { "type": "object", "required": ["snapshots"], "properties": {
+            "snapshots": { "type": "array", "items": { "type": "object", "required": ["date", "records"], "properties": {
+              "date": { "type": "string", "format": "date" },
+              "records": { "type": "object", "description": "エンティティ key ごとのレコード一覧", "additionalProperties": { "type": "array", "items": { "$ref": "#/components/schemas/RecordEntry" } } }
+            } } }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }, "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/activity/seen": {
+      "post": {
+        "summary": "ほかの利用者の更新を既読にする",
+        "description": "Schema v2 の constraints「activity-feed」「member-preference」。seenThrough までの更新を memberId の利用者の既読として保存する（MemberPreference.notificationsSeenThrough）。保存済みの日時より前には戻らず、現在より先の日時は現在に丸める。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["memberId", "seenThrough"], "properties": { "memberId": { "type": "string", "format": "uuid" }, "seenThrough": { "type": "string", "format": "date-time" } } } } } },
+        "responses": { "200": { "description": "保存後の既読の日時", "content": { "application/json": { "schema": { "type": "object", "required": ["seenThrough"], "properties": { "seenThrough": { "type": "string", "format": "date-time" } } } } } }, "400": { "description": "memberId または seenThrough が正しくない" } }
+      }
+    },
+    "/api/titles/colors": {
+      "post": {
+        "summary": "識別色のないタイトルに、並び順に色を付ける",
+        "description": "Schema v2 の constraints「title-color」。色（purple・orange・blue・green・red・brown・magenta・pink）のないタイトルに、並び順（表示順、作成日時）に、その時点で使われている数がいちばん少ない色を付けて保存する。memberId の利用者が表示できるタイトルだけを変更し、表示できないタイトルは数にだけ入れる。色のないタイトルがなければ何も変更しない。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["memberId"],
+            "properties": { "memberId": { "type": "string", "format": "uuid" } }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "色を付けたタイトルの ID 一覧（updatedIds）", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "updatedIds": { "type": "array", "items": { "type": "string", "format": "uuid" } }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/api/records/delete": {
+      "post": {
+        "summary": "総覧の行（タイトル・バージョン・タスク・言語行）を下位の行ごと削除",
+        "description": "Schema v2 の constraints「hierarchy-delete」。指定した行と下位の行（アーカイブ済みを含む）のすべてに、同じ削除日時（deletedAt）を1つの操作として記録する。どの言語行にも取り消されていない日報がない場合だけ実行できる。タイトルは、提出済みの週報がある場合も削除できない。baseEventId には直前に取得した headEventId を指定し、別の更新が先に入っていた場合は 409 を返す。削除した行は以後どの API の結果にも含まれず、変更・下位の行の追加・複製もできない。/api/records では deletedAt を設定できない。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["entity", "id", "memberId", "baseEventId"],
+            "properties": {
+              "entity": { "type": "string", "enum": ["Title", "Version", "Task", "LanguageRow"] },
+              "id": { "type": "string", "format": "uuid" },
+              "memberId": { "type": "string", "format": "uuid" },
+              "baseEventId": { "type": "string", "format": "uuid" }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "削除した行の ID 一覧（deletedIds）と削除日時（deletedAt）", "content": { "application/json": { "schema": { "type": "object", "properties": {
+            "entity": { "type": "string" },
+            "id": { "type": "string", "format": "uuid" },
+            "titleId": { "type": "string", "format": "uuid" },
+            "deletedAt": { "type": "string", "format": "date-time" },
+            "deletedIds": { "type": "array", "items": { "type": "string", "format": "uuid" } },
+            "headEventId": { "type": "string", "format": "uuid" }
+          } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/language-options/delete": {
+      "post": {
+        "summary": "未使用の共有言語候補を削除",
+        "description": "削除対象の候補IDと直前に取得したheadEventIdを指定する。言語行で使用中の候補は削除できない。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": {
+            "type": "object",
+            "required": ["id", "memberId", "baseEventId"],
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "memberId": { "type": "string", "format": "uuid" },
+              "baseEventId": { "type": "string", "format": "uuid" }
+            }
+          } } }
+        },
+        "responses": {
+          "200": { "description": "削除済みレコード", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RecordEntry" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/titles": {
+      "get": { "summary": "選択した利用者に表示できるタイトル一覧", "parameters": [{ "name": "memberId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } }], "responses": { "200": { "description": "タイトル一覧", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SearchResult" } } } } } }
+    },
+    "/api/weekly-ledger": {
+      "get": {
+        "summary": "週報画面のデータ（表示できる全タイトルの台帳と間接作業）",
+        "description": "view=draft は各タイトルの週報だけが持つデータ（WeeklyDraft：対象週の作業時間、進捗の変化、タスク別コメント、日報の内訳、版一覧）、view=submitted は各タイトルの最新の提出済みの版を返す。台帳の状態・進捗・工数・予算・実績は総覧と同じデータを画面が読むため、草稿には含まれない。titleId を指定するとそのタイトルだけ、省略するとアーカイブされていない表示可能な全タイトルを返す。間接作業はメンバーごとの対象週の合計と、本人が提出した最新の版を返す。作業時間（対象週の作業時間、日報の内訳、間接作業の合計）に数えるのは、提出済み（status=submitted）で取り消されていない DailyWorkEntry だけで、日報の草稿は数えない（Schema v2 の constraints「daily-work-submit」）。",
+        "parameters": [
+          { "name": "memberId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "weekStartDate", "in": "query", "required": true, "schema": { "type": "string", "format": "date" }, "description": "週の月曜日" },
+          { "name": "view", "in": "query", "schema": { "type": "string", "enum": ["draft", "submitted"], "default": "draft" } },
+          { "name": "titleId", "in": "query", "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": { "description": "週報の台帳", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WeeklyLedger" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/weekly-indirect-submissions": {
+      "post": {
+        "summary": "自分の間接作業の週合計を新しい版として提出",
+        "description": "サーバーが対象週の本人の間接作業を合計し、画面に表示した合計（indirectMinutes）と直前の版番号が一致するときに WeeklyIndirectSubmission を作成する。合計が最新の版と同じ場合、および初回で 0 分の場合は 400 を返す。ほかの利用者の分は提出できない。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WeeklyIndirectSubmitRequest" } } } },
+        "responses": {
+          "201": { "description": "新しく提出した版", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WeeklyIndirectSubmission" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/weekly-draft": {
+      "get": {
+        "summary": "指定タイトルの週報草稿を集計",
+        "description": "選択したタイトルについて、対象週の全メンバーの直接作業、言語行ごとの対象週の作業時間と進捗の変化、タスク別コメント、提出済みの版一覧を返す。コメントは WeeklyNote として保存する。/api/weekly-ledger の titles の1件と同じ内容。作業時間に数えるのは提出済みの DailyWorkEntry だけ。",
+        "parameters": [
+          { "name": "memberId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "titleId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "weekStartDate", "in": "query", "required": true, "schema": { "type": "string", "format": "date" }, "description": "週の月曜日" }
+        ],
+        "responses": {
+          "200": { "description": "週報草稿", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WeeklyDraft" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "description": "タイトルを表示できない", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/api/weekly-submissions": {
+      "get": {
+        "summary": "提出済みの週報をレコードIDで取得",
+        "parameters": [
+          { "name": "memberId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "titleId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "weekStartDate", "in": "query", "required": true, "schema": { "type": "string", "format": "date" }, "description": "週の月曜日" },
+          { "name": "submissionId", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": { "description": "固定された提出済み週報", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WeeklySubmission" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "description": "週報を表示できない", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      },
+      "post": {
+        "summary": "全メンバーの草稿を新しい版として提出",
+        "description": "サーバーが現在の草稿トークンを計算し直し、送られた草稿トークンと直前の版番号が一致するときに新しい版を作成する。トークンは対象週の日報とコメント、および総覧の値のもとになるレコードの状態から作るため、画面に表示した後で何かが変わっていれば 409 になる。版には、送られた ledger（画面が総覧のデータから表示していた行）を、そのタイトルの行であることを検査したうえで固定する。内容が最新の版と同じ場合は 400 を返す。",
+        "security": [{ "SessionToken": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WeeklySubmitRequest" } } } },
+        "responses": {
+          "201": { "description": "新しく提出した版", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WeeklySubmission" } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": { "summary": "この OpenAPI 定義", "responses": { "200": { "description": "OpenAPI 3.0.3 JSON", "content": { "application/json": { "schema": { "type": "object" } } } } } }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionToken": { "type": "apiKey", "in": "header", "name": "X-FlowDesk-Token", "description": "GET /api/bootstrap で画面が取得する起動中限定のトークン。本人認証には使えない" },
+      "LoginSession": { "type": "apiKey", "in": "header", "name": "X-FlowDesk-Session", "description": "POST /api/session/login または /api/session/windows が返すログイン。identityMode=login のワークスペースでは、GET を含むすべての要求（/api/health、/api/bootstrap、/api/schema、/api/workspace、ログインの2つを除く）に必要で、ないか無効なら 401「Login required」。閲覧のみ（role=viewer）の利用者の変更は 403「This account can only view」（自分の個人設定とパスワードを除く）" }
+    },
+    "responses": {
+      "BadRequest": { "description": "不正な入力", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Forbidden": { "description": "Host、Origin、またはセッショントークンが不正", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "Conflict": { "description": "更新競合", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Login": { "type": "object", "required": ["token", "memberId", "mustChangePassword"], "properties": { "token": { "type": "string", "description": "以後の要求の X-FlowDesk-Session に付ける値。サーバーはこの値そのものを保存しない（ハッシュだけを、このPCのデータフォルダーの外のファイルに保存する）" }, "memberId": { "type": "string", "format": "uuid" }, "mustChangePassword": { "type": "boolean", "description": "初期パスワードでログインした。/api/account/password で変更するまで、ほかの要求は 403「Change your password first」" } } },
+      "Health": { "type": "object", "required": ["ok", "storageFormat", "port"], "properties": { "ok": { "type": "boolean" }, "storageFormat": { "type": "string", "enum": ["json"] }, "port": { "type": "integer" } } },
+      "Bootstrap": { "type": "object", "required": ["token", "workspacePath"], "properties": { "token": { "type": "string" }, "workspacePath": { "type": "string" }, "windowsUserName": { "type": "string", "description": "このアプリが動いているWindowsのユーザー名。Schema v2 の constraints「member-windows-user」で、利用者を自動で選ぶために使う" }, "identityMode": { "type": "string", "enum": ["choose", "login"], "description": "Schema v2 の constraints「workspace-identity」。choose＝画面で利用者を選ぶ。login＝ログインが必要。このときサーバーは、ログインしていない要求（/api/health、/api/bootstrap、/api/schema、/api/workspace、/api/session/login、/api/session/windows 以外）を 401 で断り、すべての要求の memberId をログインした利用者に置き換える。復旧モード（-Recovery）で起動したときは、設定にかかわらず choose を返す" }, "recovery": { "type": "boolean", "description": "復旧モード（start.cmd -Recovery）で起動しているか" }, "setup": { "type": "boolean", "description": "利用者が1人もいない。画面は最初の管理者を作る画面を出す（POST /api/setup）" }, "recentWorkspaces": { "type": "array", "items": { "type": "string" }, "description": "このPCで以前に使ったデータフォルダー（新しい順、最大8件）。データフォルダーを指定して起動したサーバーでは空" }, "unavailableWorkspace": { "type": "string", "nullable": true, "description": "前回のデータフォルダーをこの起動で開けなかったとき、そのパス。このとき既定のフォルダーを開いている" }, "memberId": { "type": "string", "format": "uuid", "nullable": true, "description": "identityMode=login で、要求の X-FlowDesk-Session が有効なとき、ログインしている利用者。それ以外は null" }, "loginMethod": { "type": "string", "enum": ["password", "windows"], "nullable": true, "description": "ログインの方法。ログインしていなければ null" }, "mustChangePassword": { "type": "boolean", "description": "初期パスワードのままログインしている。/api/account/password で変更するまで、ほかの要求は 403 で断られる" }, "windowsLogin": { "type": "boolean", "description": "identityMode=login で、このPCのWindowsユーザーが利用者に登録されていて、パスワードなしでログインできる" } } },
+      "Workspace": { "type": "object", "required": ["path", "workspaceId", "schemaVersion", "storageFormat"], "properties": { "path": { "type": "string" }, "workspaceId": { "type": "string", "format": "uuid" }, "schemaVersion": { "type": "integer", "enum": [2] }, "storageFormat": { "type": "string", "enum": ["json"] },
+        "workFolderRoot": { "type": "string", "description": "タイトルの作業フォルダーを置く場所（Schema v2 の constraints「work-folder-root」）。設定していない間はデータフォルダーと同じ" },
+        "workFolderRootSet": { "type": "boolean", "description": "データフォルダーとは別の場所を設定しているとき true。設定は WorkspaceSetting.workFolderRoot で、/api/records で保存する（管理者だけ）。場所が変わる保存の応答には workFolders（root、moved＝移したタイトルのフォルダーの数、left＝移せずに残ったフォルダーのパス）が入る" },
+        "importFolder": { "type": "string", "description": "外部のツールが毎日のファイルを置くフォルダー（_Import/日報）のパス（constraints「data-exchange」）。「全体設定 › 取り込み」に表示する" },
+        "exportFile": { "type": "string", "description": "外部のツールが読む _Export/structure.json のパス。いまのタイトル > バージョン > タスク > 言語行を、ID・名前・状態・予定日・archived・作業フォルダーのパス付きで書き出したもの" } } },
+      "RecordEntry": { "type": "object", "required": ["record", "headEventId"], "properties": { "record": { "type": "object", "additionalProperties": true }, "headEventId": { "type": "string", "format": "uuid" }, "titleId": { "type": "string", "format": "uuid", "nullable": true },
+        "headEventIds": { "type": "array", "items": { "type": "string", "format": "uuid" }, "description": "最新の版が複数あるときの全ID。record は項目ごとに統合した内容" },
+        "conflict": { "type": "object", "description": "同じ項目が別々の値に変更されたレコードにだけ付く", "properties": { "headEventIds": { "type": "array", "items": { "type": "string", "format": "uuid" } }, "fields": { "type": "array", "items": { "type": "object", "properties": { "key": { "type": "string" }, "options": { "type": "array", "description": "新しい順。先頭の値が record に入る", "items": { "type": "object", "properties": { "eventId": { "type": "string", "format": "uuid" }, "value": {}, "actorMemberId": { "type": "string", "format": "uuid" }, "occurredAt": { "type": "string", "format": "date-time" } } } } } } } } },
+        "mergedFields": { "type": "array", "items": { "type": "string" }, "description": "保存の応答のみ。古い baseEventId からの保存を統合したとき、相手が変更していた項目" },
+        "updatedLanguageRowIds": { "type": "array", "items": { "type": "string", "format": "uuid" }, "description": "直接作業の DailyWorkEntry を保存した応答のみ。入力欄で変えた値（提出数合計・内訳・進捗）を書き込んだ言語行（constraints「daily-work-current-values」）" },
+        "updatedDailyWorkIds": { "type": "array", "items": { "type": "string", "format": "uuid" }, "description": "直接作業の DailyWorkEntry を保存した応答のみ。同じ言語行・同じ作業日で、累計NG数・内訳・進捗を同じ値に書き換えたほかの日報。LanguageRow の保存では日報を書き換えない（2026-11-18）" },
+        "valueSyncFailed": { "type": "boolean", "description": "レコードは保存できたが、日報と言語行の値を揃える書き込みに失敗したときだけ true" } } },
+      "WorkFolder": { "type": "object", "properties": {
+        "state": { "type": "string", "enum": ["ok", "missing", "duplicate"] },
+        "path": { "type": "string", "description": "フォルダーの絶対パス。state が ok のときだけ入る" },
+        "stale": { "type": "boolean", "description": "フォルダー名が行の今の名前と違う" },
+        "level": { "type": "string", "description": "最後に調べた階層（Title / Version / Task / LanguageRow）" },
+        "paths": { "type": "array", "items": { "type": "string" }, "description": "state が duplicate のとき、同じ行のフォルダーの場所" },
+        "bug": { "type": "boolean", "description": "言語行のフォルダーの中に BUG フォルダーがある" },
+        "created": { "type": "boolean" },
+        "opened": { "type": "boolean" } } },
+      "SearchResult": { "type": "object", "required": ["records", "count"], "properties": { "records": { "type": "array", "items": { "$ref": "#/components/schemas/RecordEntry" } }, "count": { "type": "integer" } } },
+      "WeeklyDraft": {
+        "type": "object",
+        "required": ["titleId", "titleName", "weekStartDate", "weekEndDate", "totalMinutes", "unlinkedCount", "unlinkedMinutes", "canEdit", "tasks", "languageRows", "versions", "latestVersion", "changedSinceLatest", "draftToken"],
+        "properties": {
+          "titleId": { "type": "string", "format": "uuid" },
+          "titleName": { "type": "string" },
+          "weekStartDate": { "type": "string", "format": "date" },
+          "weekEndDate": { "type": "string", "format": "date" },
+          "totalMinutes": { "type": "integer", "format": "int64", "minimum": 0, "description": "対象週の直接作業の合計" },
+          "unlinkedCount": { "type": "integer", "minimum": 0, "description": "言語行またはタスクを特定できず集計から外れた件数" },
+          "canEdit": { "type": "boolean" },
+          "tasks": { "type": "array", "items": { "$ref": "#/components/schemas/WeeklyDraftTask" } },
+          "unlinkedMinutes": { "type": "integer", "format": "int64", "minimum": 0 },
+          "languageRows": { "type": "array", "description": "対象週に作業時間または進捗の変化がある言語行", "items": { "type": "object", "required": ["id", "taskId", "weekMinutes"], "properties": {
+            "id": { "type": "string", "format": "uuid" }, "taskId": { "type": "string", "format": "uuid" },
+            "weekMinutes": { "type": "integer", "format": "int64", "minimum": 0 },
+            "progressChangeInWeek": { "type": "number", "nullable": true }
+          } } },
+          "latestVersion": { "type": "integer", "minimum": 0, "description": "全員分の最新の版番号。未提出なら 0" },
+          "changedSinceLatest": { "type": "boolean", "description": "未提出、または草稿の内容（総覧の値のもとになるレコードを含む）が最新の版と異なるとき true" },
+          "draftToken": { "type": "string", "nullable": true, "description": "タイトルを編集できる利用者に返す提出確認用トークン" },
+          "versions": { "type": "array", "items": { "type": "object", "required": ["id", "version", "submittedAt", "memberId"], "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "version": { "type": "integer", "minimum": 1 }, "submittedAt": { "type": "string", "format": "date-time" },
+            "memberId": { "type": "string", "format": "uuid", "nullable": true, "description": "旧個人版の対象メンバー。全員分では null" },
+            "memberName": { "type": "string", "nullable": true },
+            "submittedByName": { "type": "string", "nullable": true }
+          } } }
+        }
+      },
+      "WeeklyDraftTask": {
+        "type": "object",
+        "required": ["taskId", "taskName", "versionId", "versionName", "archived", "minutes", "note", "noteText", "noteFromTopic", "records"],
+        "properties": {
+          "taskId": { "type": "string", "format": "uuid" },
+          "taskName": { "type": "string" },
+          "versionId": { "type": "string", "format": "uuid" },
+          "versionName": { "type": "string" },
+          "archived": { "type": "boolean", "description": "タスクまたはバージョンがアーカイブ済み。対象週に日報かコメントがあるときだけ返る" },
+          "minutes": { "type": "integer", "format": "int64", "minimum": 0 },
+          "note": { "type": "object", "nullable": true, "description": "保存済みの WeeklyNote の RecordEntry。未登録なら null" },
+          "noteText": { "type": "string", "description": "担当者コメント。WeeklyNote が未登録ならタスクのトピックス" },
+          "noteFromTopic": { "type": "boolean", "description": "noteText がタスクのトピックスのとき true" },
+          "records": { "type": "array", "items": { "$ref": "#/components/schemas/WeeklyDraftRecord" } }
+        }
+      },
+      "WeeklyLedgerFigures": {
+        "type": "object",
+        "description": "提出済みの版に固定された台帳の1行の値。提出時に総覧が表示していた値で、項目名は Schema v2 の派生項目（derivedFields）と同じ。週報だけの値は weekMinutes と progressChangeInWeek（制約 weekly-ledger-values）。",
+        "properties": {
+          "volume": { "type": "number", "nullable": true, "description": "物量。言語行は自分の値、タスク・バージョン・タイトルは下の行の合計。2026-11-30 より前に提出した版にはない（null）" },
+          "plannedHours": { "type": "number", "nullable": true },
+          "actualMinutes": { "type": "number", "nullable": true, "description": "実工数（分）" },
+          "remainingHours": { "type": "number", "nullable": true, "description": "計画工数 － 実工数" },
+          "budget": { "type": "number", "nullable": true, "description": "当初予算" },
+          "budgetIsEstimate": { "type": "boolean", "description": "確定前の金額を含む" },
+          "budgetIsPartial": { "type": "boolean", "description": "予算のない言語行がある" },
+          "revisedBudget": { "type": "number", "nullable": true, "description": "改定予算" },
+          "actualCost": { "type": "number", "nullable": true, "description": "実績" },
+          "progressPercent": { "type": "number", "nullable": true, "description": "タスクと言語行の進捗" },
+          "progressCompletedCount": { "type": "number", "nullable": true, "description": "タイトルは完了バージョン数、バージョンは完了タスク数" },
+          "progressTotalCount": { "type": "number", "nullable": true, "description": "タイトルはバージョン数、バージョンはタスク数" },
+          "weekMinutes": { "type": "number", "nullable": true, "description": "対象週の作業時間（分）" },
+          "progressChangeInWeek": { "type": "number", "nullable": true, "description": "言語行のみ。対象週の進捗の変化（ポイント）" }
+        }
+      },
+      "WeeklyLedgerRow": {
+        "allOf": [{ "$ref": "#/components/schemas/WeeklyLedgerFigures" }, {
+          "type": "object",
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["Version", "Task", "LanguageRow"] },
+            "id": { "type": "string", "format": "uuid", "description": "提出するタイトルに属するレコードのID" },
+            "parentId": { "type": "string", "format": "uuid", "nullable": true, "description": "タスクはバージョン、言語行はタスク" },
+            "name": { "type": "string", "nullable": true },
+            "status": { "type": "string", "nullable": true },
+            "archived": { "type": "boolean", "description": "総覧に表示されないアーカイブ済みのタスク。対象週の作業時間だけを持つ" }
+          }
+        }]
+      },
+      "WeeklyLedgerSection": {
+        "allOf": [{ "$ref": "#/components/schemas/WeeklyLedgerFigures" }, {
+          "type": "object",
+          "required": ["rows"],
+          "properties": {
+            "rows": { "type": "array", "maxItems": 5000, "description": "バージョン、そのタスク、タスクの言語行の順。アーカイブ済みのタスクは最後", "items": { "$ref": "#/components/schemas/WeeklyLedgerRow" } }
+          }
+        }]
+      },
+      "WeeklyLedger": {
+        "type": "object",
+        "required": ["weekStartDate", "weekEndDate", "view", "titles", "indirect", "submittedWeeks"],
+        "properties": {
+          "weekStartDate": { "type": "string", "format": "date" },
+          "weekEndDate": { "type": "string", "format": "date" },
+          "view": { "type": "string", "enum": ["draft", "submitted"] },
+          "titles": { "type": "array", "description": "view=draft は WeeklyDraft。view=submitted は titleId、titleName、canEdit、versions と、最新の全員分の版 submission（対象週に未提出のタイトルは submission を持たず、代わりに view=draft と同じ WeeklyDraft の内容に current=true を付けて返す。Schema v2 の constraints「weekly-read-view」）", "items": { "type": "object" } },
+          "indirect": { "type": "object", "required": ["totalMinutes", "submittedTotalMinutes", "members"], "properties": {
+            "totalMinutes": { "type": "integer", "format": "int64", "minimum": 0, "description": "対象週の間接作業の日報の合計" },
+            "submittedTotalMinutes": { "type": "integer", "format": "int64", "minimum": 0, "description": "各メンバーの最新の版の合計" },
+            "members": { "type": "array", "items": { "type": "object", "required": ["memberId", "minutes", "entryCount", "latestVersion", "changed"], "properties": {
+              "memberId": { "type": "string", "format": "uuid" }, "memberName": { "type": "string", "nullable": true },
+              "minutes": { "type": "integer", "format": "int64", "minimum": 0 }, "entryCount": { "type": "integer", "minimum": 0 },
+              "latestVersion": { "type": "integer", "minimum": 0, "description": "未提出なら 0" },
+              "submittedMinutes": { "type": "integer", "format": "int64", "nullable": true }, "submittedAt": { "type": "string", "format": "date-time", "nullable": true },
+              "changed": { "type": "boolean", "description": "日報の合計が最新の版と異なる、または未提出で合計が 0 より大きい" }
+            } } }
+          } },
+          "submittedWeeks": { "type": "array", "description": "全員分の版がある週とタイトル", "items": { "type": "object", "required": ["weekStartDate", "titleId", "versionCount"], "properties": {
+            "weekStartDate": { "type": "string", "format": "date" }, "titleId": { "type": "string", "format": "uuid" }, "versionCount": { "type": "integer", "minimum": 1 }
+          } } }
+        }
+      },
+      "WeeklyIndirectSubmitRequest": {
+        "type": "object",
+        "required": ["memberId", "weekStartDate", "baseVersion", "indirectMinutes"],
+        "properties": {
+          "memberId": { "type": "string", "format": "uuid", "description": "提出する本人" },
+          "weekStartDate": { "type": "string", "format": "date" },
+          "baseVersion": { "type": "integer", "minimum": 0, "description": "表示した本人の最新の版番号。初回は 0" },
+          "indirectMinutes": { "type": "integer", "minimum": 0, "description": "画面に表示した対象週の合計" }
+        }
+      },
+      "WeeklyIndirectSubmission": {
+        "type": "object",
+        "required": ["id", "weekStartDate", "memberId", "version", "submittedAt", "submittedByMemberId", "indirectMinutes"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "weekStartDate": { "type": "string", "format": "date" },
+          "memberId": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "submittedAt": { "type": "string", "format": "date-time" },
+          "submittedByMemberId": { "type": "string", "format": "uuid" },
+          "indirectMinutes": { "type": "integer", "format": "int64", "minimum": 0 }
+        }
+      },
+      "WeeklyDraftRecord": {
+        "type": "object",
+        "required": ["id", "workDate", "minutes"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "workDate": { "type": "string", "format": "date" },
+          "memberId": { "type": "string", "format": "uuid" },
+          "languageRowId": { "type": "string", "format": "uuid" },
+          "memberName": { "type": "string", "nullable": true },
+          "languageName": { "type": "string", "nullable": true },
+          "minutes": { "type": "integer", "minimum": 0 },
+          "completedToday": { "type": "string", "nullable": true }
+        }
+      },
+      "WeeklySubmitRequest": {
+        "type": "object",
+        "required": ["memberId", "titleId", "weekStartDate", "baseVersion", "draftToken", "ledger"],
+        "properties": {
+          "memberId": { "type": "string", "format": "uuid" },
+          "titleId": { "type": "string", "format": "uuid" },
+          "weekStartDate": { "type": "string", "format": "date" },
+          "baseVersion": { "type": "integer", "minimum": 0, "description": "表示した最新の版番号。初回は 0" },
+          "draftToken": { "type": "string", "pattern": "^[0-9A-F]{64}$" },
+          "ledger": { "allOf": [{ "$ref": "#/components/schemas/WeeklyLedgerSection" }], "description": "画面が総覧のデータから表示していた台帳。定義にない項目は保存しない" }
+        }
+      },
+      "WeeklySubmission": {
+        "type": "object",
+        "required": ["id", "titleId", "memberId", "weekStartDate", "version", "submittedAt", "submittedByMemberId", "sections"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "titleId": { "type": "string", "format": "uuid" },
+          "memberId": { "type": "string", "format": "uuid", "nullable": true, "description": "旧個人版の対象メンバー。全員分では null" },
+          "weekStartDate": { "type": "string", "format": "date" },
+          "version": { "type": "integer", "minimum": 1 },
+          "submittedAt": { "type": "string", "format": "date-time" },
+          "submittedByMemberId": { "type": "string", "format": "uuid" },
+          "sections": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/components/schemas/WeeklySnapshotSection" } }
+        }
+      },
+      "WeeklySnapshotSection": {
+        "type": "object",
+        "required": ["titleId", "titleName", "weekEndDate", "submittedByName", "totalMinutes", "unlinkedCount", "tasks"],
+        "properties": {
+          "titleId": { "type": "string", "format": "uuid" },
+          "titleName": { "type": "string" },
+          "weekEndDate": { "type": "string", "format": "date" },
+          "targetMemberName": { "type": "string", "description": "旧個人版のみ" },
+          "submittedByName": { "type": "string" },
+          "totalMinutes": { "type": "integer", "format": "int64", "minimum": 0 },
+          "unlinkedCount": { "type": "integer", "minimum": 0 },
+          "unlinkedMinutes": { "type": "integer", "format": "int64", "minimum": 0 },
+          "tasks": { "type": "array", "items": { "type": "object", "required": ["taskId", "taskName", "versionId", "versionName", "minutes", "noteText", "records"], "properties": {
+            "taskId": { "type": "string", "format": "uuid" }, "taskName": { "type": "string" },
+            "versionId": { "type": "string", "format": "uuid" }, "versionName": { "type": "string" },
+            "minutes": { "type": "integer", "format": "int64", "minimum": 0 }, "noteText": { "type": "string" },
+            "records": { "type": "array", "items": { "$ref": "#/components/schemas/WeeklyDraftRecord" } }
+          } } },
+          "ledger": { "$ref": "#/components/schemas/WeeklyLedgerSection" },
+          "contentToken": { "type": "string", "description": "提出時の草稿トークン。次の草稿と同じなら変更なし" }
+        }
+      },
+      "SaveRequest": { "type": "object", "required": ["entity", "data"], "properties": { "entity": { "type": "string" }, "memberId": { "type": "string", "format": "uuid" }, "titleId": { "type": "string", "format": "uuid" }, "baseEventId": { "type": "string", "format": "uuid", "description": "更新時に必須" }, "data": { "type": "object", "additionalProperties": true } } },
+      "Error": { "type": "object", "required": ["error"], "properties": { "error": { "type": "string" },
+        "conflict": { "type": "object", "description": "レコード保存の 409 で、同じ項目が先に変更されていたとき", "properties": { "entity": { "type": "string" }, "recordId": { "type": "string", "format": "uuid" }, "headEventId": { "type": "string", "format": "uuid", "description": "選び直して保存するときの baseEventId" }, "record": { "type": "object", "additionalProperties": true, "description": "現在の最新の内容（memberId の利用者が GET /api/records で読むときと同じ内容）" }, "ownFields": { "type": "array", "items": { "type": "string" }, "description": "この保存が実際に変更した項目" }, "theirFields": { "type": "array", "items": { "type": "string" }, "description": "相手が変更した項目" }, "fields": { "type": "array", "items": { "type": "object", "properties": { "key": { "type": "string" }, "yours": {}, "theirs": {}, "theirsActorMemberId": { "type": "string", "format": "uuid", "nullable": true }, "theirsOccurredAt": { "type": "string", "format": "date-time", "nullable": true } } } } } } } }
+    }
+  }
+}

@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-i18n="app.name"></title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/layout.css">
+  <link rel="stylesheet" href="/overview.css">
+  <script src="/theme.js"></script>
+  <script src="/i18n.js" defer></script>
+  <script src="/layout.js" defer></script>
+  <script src="/view-settings.js" defer></script>
+  <script src="/overview-data.js" defer></script>
+  <script src="/finance.js" defer></script>
+  <script src="/mytasks.js" defer></script>
+  <script src="/archive.js" defer></script>
+  <script src="/activity.js" defer></script>
+  <script src="/overview-views.js" defer></script>
+  <script src="/overview-hours.js" defer></script>
+  <script src="/overview-members.js" defer></script>
+  <script src="/overview-gantt.js" defer></script>
+  <script src="/overview.js" defer></script>
+  <script src="/hierarchy-create.js" defer></script>
+  <script src="/daily-mail-data.js" defer></script>
+  <script src="/daily-mail.js" defer></script>
+  <script src="/daily.js" defer></script>
+  <script src="/weekly.js" defer></script>
+  <script src="/reports-data.js" defer></script>
+  <script src="/reports.js" defer></script>
+  <script src="/permissions.js" defer></script>
+  <script src="/preferences.js" defer></script>
+  <script src="/import-data.js" defer></script>
+  <script src="/xlsx-read.js" defer></script>
+  <script src="/xlsx-write.js" defer></script>
+  <script src="/import.js" defer></script>
+  <script src="/work-folders.js" defer></script>
+  <script src="/account.js" defer></script>
+  <script src="/members.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM9 12h6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4-.8L20 7.2a1.4 1.4 0 0 0 0-2L18.8 4a1.4 1.4 0 0 0-2 0L4.8 16Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h11a5 5 0 0 1 0 10"/></symbol>
+    <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4m8-4v4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol>
+  </svg>
+  <datalist id="workspaceRecent"></datalist>
+  <div id="loginScreen" class="login-screen" hidden>
+    <div class="login-card">
+      <span class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="app.wordmark"></span><span class="brand-dot" data-i18n="app.wordmarkDot"></span></span>
+      <form id="loginForm" class="login-form" novalidate>
+        <h1 data-i18n="login.title"></h1>
+        <p id="loginError" class="status error" role="alert" hidden></p>
+        <label><span data-i18n="login.name"></span><input id="loginName" type="text" autocomplete="username" spellcheck="false" maxlength="32" required></label>
+        <label><span data-i18n="login.password"></span><input id="loginPassword" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <button id="loginSubmit" type="submit" data-i18n="login.submit"></button>
+        <button id="loginWindows" type="button" class="secondary" hidden></button>
+      </form>
+      <form id="loginChangeForm" class="login-form" novalidate hidden>
+        <h1 data-i18n="login.changeTitle"></h1>
+        <p id="loginChangeError" class="status error" role="alert" hidden></p>
+        <label id="loginCurrentField"><span data-i18n="account.currentPassword"></span><input id="loginCurrent" type="password" autocomplete="current-password" maxlength="128"></label>
+        <label><span data-i18n="account.newPassword"></span><input id="loginNew" type="password" autocomplete="new-password" maxlength="128" data-i18n-placeholder="account.passwordRule" required></label>
+        <label><span data-i18n="account.confirmPassword"></span><input id="loginConfirm" type="password" autocomplete="new-password" maxlength="128" required></label>
+        <button id="loginChangeSubmit" type="submit" data-i18n="login.changeSubmit"></button>
+        <button id="loginChangeLogout" type="button" class="secondary" data-i18n="login.logout"></button>
+      </form>
+      <form id="setupForm" class="login-form" novalidate hidden>
+        <h1 data-i18n="setup.title"></h1>
+        <p id="setupError" class="status error" role="alert" hidden></p>
+        <label><span data-i18n="label.memberName"></span><input id="setupName" type="text" autocomplete="name" maxlength="120" required></label>
+        <label><span data-i18n="login.name"></span><input id="setupLogin" type="text" autocomplete="username" spellcheck="false" maxlength="32" required></label>
+        <label><span data-i18n="login.password"></span><input id="setupPassword" type="password" autocomplete="new-password" maxlength="128" data-i18n-placeholder="account.passwordRule" required></label>
+        <label><span data-i18n="setup.confirmPassword"></span><input id="setupConfirm" type="password" autocomplete="new-password" maxlength="128" required></label>
+        <button type="submit" data-i18n="setup.submit"></button>
+      </form>
+      <div id="workspaceBlocked" class="login-form" hidden>
+        <h1 data-i18n="workspace.blockedTitle"></h1>
+        <p id="workspaceBlockedMessage" class="status error" role="alert"></p>
+        <p id="workspaceBlockedPath" class="hint login-path"></p>
+        <button id="workspaceRetry" type="button" data-i18n="workspace.retry"></button>
+      </div>
+      <form id="loginFolderForm" class="login-folder" novalidate>
+        <label class="grow"><span data-i18n="settings.dataFolder"></span><input id="loginFolderPath" type="text" list="workspaceRecent" autocomplete="off" spellcheck="false" required></label>
+        <button type="submit" class="secondary" data-i18n="login.changeFolder"></button>
+      </form>
+    </div>
+  </div>
+  <div class="app-shell">
+    <aside class="side-rail" data-i18n-aria-label="nav.shortcuts">
+      <button id="navOpen" class="icon-button rail-toggle" type="button" data-i18n-aria-label="nav.open" aria-controls="navDrawer" aria-expanded="false" data-i18n-title="nav.open"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <nav id="railPages" class="rail-nav" data-i18n-aria-label="nav.pageShortcuts"></nav>
+      <nav id="railTitleNav" class="rail-title-nav" data-i18n-aria-label="nav.titleShortcuts"></nav>
+      <button id="railNotice" class="icon-button rail-notice" type="button" data-i18n-aria-label="activity.bell" data-i18n-title="activity.bell" aria-haspopup="dialog" aria-controls="activityPanel" aria-expanded="false" disabled><span id="activityBadge" class="activity-badge" hidden></span><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></button>
+      <button id="railProfile" class="icon-button rail-profile" type="button" data-i18n-aria-label="nav.pickMember" aria-controls="navDrawer" aria-expanded="false" data-i18n-title="nav.pickMember" data-i18n="common.dash"></button>
+    </aside>
+    <aside id="navDrawer" class="layout-sider" aria-labelledby="navTitle" aria-hidden="true" inert>
+      <header class="sider-head">
+        <span class="brand" id="navTitle"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="app.wordmark"></span><span class="brand-dot" data-i18n="app.wordmarkDot"></span></span>
+        <button id="navClose" class="icon-button" type="button" data-i18n-aria-label="nav.close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <a class="workspace-card" href="#settings" data-page-link="settings">
+        <span class="workspace-icon" aria-hidden="true"><svg class="icon"><use href="#i-folder"/></svg></span>
+        <span class="workspace-copy"><strong id="layoutWorkspaceName" data-i18n="app.shortName"></strong><small data-i18n="nav.workspaceSettings"></small></span>
+      </a>
+      <div class="sider-scroll">
+        <p class="eyebrow" data-i18n="nav.workbench"></p>
+        <nav id="sidePages" class="side-nav" data-i18n-aria-label="nav.mainNavigation"></nav>
+        <p class="eyebrow" data-i18n="label.title"></p>
+        <nav id="navTitles" class="side-nav" data-i18n-aria-label="nav.visibleTitles"></nav>
+      </div>
+      <footer class="sider-account">
+        <button id="siderAvatar" class="profile-avatar" type="button" data-i18n-aria-label="preference.title" data-i18n-title="preference.title" data-i18n="common.dash" disabled></button>
+        <label id="memberChoice"><span data-i18n="label.member"></span><select id="memberSelect"><option value="" data-i18n="common.choose"></option></select></label>
+        <strong id="memberFixed" class="member-fixed" hidden></strong>
+        <button id="logoutButton" class="icon-button" type="button" data-i18n-aria-label="login.logout" data-i18n-title="login.logout" hidden><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg></button>
+        <div id="themeSwitch" class="theme-switch" role="group" data-i18n-aria-label="theme.label">
+          <button type="button" data-theme-mode="light" aria-pressed="true" data-i18n-aria-label="theme.light" data-i18n-title="theme.light"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+          <button type="button" data-theme-mode="dark" aria-pressed="false" data-i18n-aria-label="theme.dark" data-i18n-title="theme.dark"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+          <button type="button" data-theme-mode="system" aria-pressed="false" data-i18n-aria-label="theme.system" data-i18n-title="theme.system"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg></button>
+          <button type="button" data-theme-mode="capcom" aria-pressed="false" data-i18n-aria-label="theme.capcom" data-i18n-title="theme.capcom"><span class="theme-sample" aria-hidden="true"><i></i><i></i></span></button>
+        </div>
+      </footer>
+    </aside>
+    <div id="navBackdrop" class="layout-scrim" hidden aria-hidden="true"></div>
+    <section id="activityPanel" class="activity-panel" role="dialog" data-i18n-aria-label="activity.bell" hidden>
+      <ul id="activityList" class="activity-list"></ul>
+      <p id="activityEmpty" class="empty" data-i18n="activity.none" hidden></p>
+      <button id="activityReadAll" class="secondary" type="button" data-i18n="activity.readAll" hidden></button>
+    </section>
+    <div id="layoutMain" class="app-main">
+      <header id="appTopbar" class="topbar">
+        <div id="pageToolbarHost" class="page-toolbar-host">
+          <h1 id="pageTitle" tabindex="-1" data-i18n="nav.titles"></h1>
+        </div>
+        <div id="overviewToolbar" class="overview-toolbar" data-i18n-aria-label="overview.controls" role="group">
+          <div id="overviewViewSwitch" class="overview-view-switch">
+          <button id="overviewViewMenu" class="overview-view-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="overviewViewTabs"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span></span><svg class="icon overview-view-menu-arrow" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div id="overviewViewTabs" class="overview-view-tabs" role="tablist" data-i18n-aria-label="overview.views">
+            <button id="overviewTabList" type="button" role="tab" aria-selected="true" aria-controls="overviewList" data-overview-tab="list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span data-i18n="hierarchy.list"></span></button>
+            <button id="overviewTabBoard" type="button" role="tab" aria-selected="false" aria-controls="overviewAlternate" tabindex="-1" data-overview-tab="board"><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg><span data-i18n="overview.board"></span></button>
+            <button id="overviewTabGantt" type="button" role="tab" aria-selected="false" aria-controls="overviewList" tabindex="-1" data-overview-tab="gantt"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span data-i18n="overview.gantt"></span></button>
+            <button id="overviewTabCards" type="button" role="tab" aria-selected="false" aria-controls="overviewAlternate" tabindex="-1" data-overview-tab="cards"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n="overview.cards"></span></button>
+            <button id="overviewTabHours" type="button" role="tab" aria-selected="false" aria-controls="overviewAlternate" tabindex="-1" data-overview-tab="hours"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span data-i18n="overview.hours"></span></button>
+            <button id="overviewTabMembers" type="button" role="tab" aria-selected="false" aria-controls="overviewAlternate" tabindex="-1" data-overview-tab="members"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span data-i18n="overview.members"></span></button>
+          </div>
+          </div>
+          <div id="overviewHoursControls" class="view-controls" role="group" data-i18n-aria-label="overview.hours" hidden></div>
+          <div id="overviewMemberControls" class="view-controls" role="group" data-i18n-aria-label="overview.members" hidden></div>
+          <div id="overviewGanttBar" class="view-controls gantt-toolbar" role="group" data-i18n-aria-label="overview.gantt" hidden></div>
+          <div id="overviewCardControls" class="view-controls" hidden></div>
+          <button id="overviewControlsToggle" class="secondary icon-button view-controls-toggle" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-aria-label="overview.viewControls" data-i18n-title="overview.viewControls" hidden><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg></button>
+          <div class="overview-controls">
+            <button id="overviewChosen" class="secondary overview-chosen" type="button" hidden data-i18n-title="overview.chosenClear" data-i18n-aria-label="overview.chosenClear"><span></span><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <button id="titleNew" type="button" aria-haspopup="dialog" aria-controls="hierarchyBatchDrawer" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="overview.new"></span></button>
+            <details id="overviewColumns" class="overview-columns">
+              <summary><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg><span data-i18n="overview.columns"></span><small id="overviewColumnCount"></small></summary>
+              <div class="overview-column-menu">
+                <div class="overview-column-menu-head"><strong data-i18n="overview.chooseColumns"></strong><button id="overviewResetColumns" class="text-button" type="button" data-i18n="overview.resetColumns"></button><button id="overviewAllColumns" class="text-button" type="button" data-i18n="overview.allColumns"></button></div>
+                <input id="overviewColumnSearch" type="search" data-i18n-placeholder="overview.searchColumns" data-i18n-aria-label="overview.searchColumns">
+                <div id="overviewColumnOptions"></div>
+              </div>
+            </details>
+            <button id="overviewExport" class="secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="overview.exportExcel"></span></button>
+          </div>
+        </div>
+        <!-- The controls of the other pages, beside the name of the page. The bar is one line: when it
+             is too short, layout.js fits it in steps. The groups marked data-more move into a panel
+             that the "..." button opens ("1" first, then "2"); tool-label marks the words that go
+             before that. -->
+        <div class="page-tools" data-page-tools="daily" role="group" data-i18n-aria-label="daily.selectDate" hidden>
+          <button id="dailyPrevious" class="secondary icon-button step-button is-back" type="button" data-i18n-aria-label="daily.previousDay" data-i18n-title="daily.previousDay"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <label class="inline-field"><span class="tool-label" data-i18n="daily.workDate"></span><input id="workDate" type="date" min="0001-01-01" max="9999-12-31" required></label>
+          <button id="dailyNext" class="secondary icon-button step-button" type="button" data-i18n-aria-label="daily.nextDay" data-i18n-title="daily.nextDay"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="tools-more" data-more="1">
+            <button id="dailyToday" class="secondary" type="button" data-i18n="daily.today"></button>
+            <label class="inline-field daily-viewer"><span class="tool-label" data-i18n="daily.viewer"></span><select id="dailyViewer"></select></label>
+            <button id="dailyReload" class="secondary icon-square" type="button" data-i18n-aria-label="common.reload" data-i18n-title="common.reload"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span class="tools-panel-text" data-i18n="common.reload"></span></button>
+          </div>
+          <button class="secondary icon-button tools-more-toggle" type="button" data-more-toggle aria-haspopup="true" aria-expanded="false" data-i18n-aria-label="common.moreControls" data-i18n-title="common.moreControls" hidden><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg></button>
+        </div>
+        <div class="page-tools" data-page-tools="weekly" hidden>
+          <button id="weekPrevious" class="secondary icon-button step-button is-back" type="button" data-i18n-aria-label="weekly.previous" data-i18n-title="weekly.previous"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="weekly-week">
+            <button id="weekPicker" class="secondary weekly-week-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="weekPanel" data-i18n-title="weekly.pickWeek">
+              <span id="weekRange" class="weekly-range-full"></span><span id="weekRangeShort" class="weekly-range-short"></span><span id="weekState" class="tag"></span><svg class="icon weekly-week-caret" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </button>
+            <div id="weekPanel" class="weekly-week-panel" role="dialog" data-i18n-aria-label="weekly.pickWeek" hidden>
+              <strong data-i18n="weekly.weekRecords"></strong>
+              <div id="weekPanelRows" class="weekly-week-options"></div>
+              <button id="weekPanelMore" class="text-button" type="button" data-i18n="weekly.moreWeeks"></button>
+            </div>
+          </div>
+          <button id="weekNext" class="secondary icon-button step-button" type="button" data-i18n-aria-label="weekly.next" data-i18n-title="weekly.next"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="tools-more" data-more="2">
+            <div class="weekly-mode" role="group" data-i18n-aria-label="weekly.modeLabel">
+              <button id="weekModeEdit" type="button" aria-pressed="true" data-i18n="weekly.modeEdit"></button>
+              <button id="weekModeRead" type="button" aria-pressed="false" data-i18n="weekly.modeRead"></button>
+            </div>
+            <div class="tools-more" data-more="1">
+              <button id="weekToday" class="secondary" type="button" data-i18n="weekly.thisWeek"></button>
+              <label id="titleContext" class="inline-field"><span class="tool-label" data-i18n="label.title"></span><select id="titleSelect"><option value="" data-i18n="nav.allVisibleTitles"></option></select></label>
+              <label id="weekVersionField" class="inline-field" hidden><span class="tool-label" data-i18n="weekly.versionLabel"></span><select id="weekVersion"></select></label>
+              <details id="weekColumns" class="weekly-columns">
+                <summary data-i18n-title="weekly.columnOrder"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg><span class="tool-label" data-i18n="weekly.columnOrder"></span></summary>
+                <div class="weekly-columns-menu">
+                  <ol id="weekColumnList"></ol>
+                </div>
+              </details>
+              <button id="weekExport" class="secondary" type="button" data-i18n="weekly.exportHtml" hidden></button>
+              <button id="weekReload" class="secondary icon-square" type="button" data-i18n-aria-label="common.reload" data-i18n-title="common.reload"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span class="tools-panel-text" data-i18n="common.reload"></span></button>
+            </div>
+          </div>
+          <button class="secondary icon-button tools-more-toggle" type="button" data-more-toggle aria-haspopup="true" aria-expanded="false" data-i18n-aria-label="common.moreControls" data-i18n-title="common.moreControls" hidden><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg></button>
+          <button id="weekSubmit" type="button" hidden data-i18n="weekly.submit"></button>
+        </div>
+        <div class="page-tools" data-page-tools="reports" hidden>
+          <button id="reportNew" type="button" data-i18n-title="report.new" hidden><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="tool-label" data-i18n="report.new"></span></button>
+          <div id="reportBar" class="report-bar" hidden>
+            <button id="reportBack" class="icon-button report-back" type="button" data-i18n-aria-label="report.back" data-i18n-title="report.back"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            <input id="reportTitle" class="report-title-input" maxlength="160" data-i18n-aria-label="report.name">
+            <span id="reportScope" class="report-scope"></span>
+            <div class="tools-more" data-more="2">
+              <div class="tools-more" data-more="1">
+                <select id="reportVersion" class="report-version" data-i18n-aria-label="report.version" hidden></select>
+                <select id="reportVisibility" class="report-visibility" data-i18n-aria-label="report.visibility" data-i18n-title="report.visibility" hidden></select>
+                <label id="reportAsOfField" class="inline-field report-as-of"><span class="tool-label" data-i18n="report.asOf"></span><input id="reportAsOf" type="date" min="0001-01-01" max="9998-12-31"></label>
+                <button id="reportDaily" class="secondary" type="button" data-i18n="report.daily"></button>
+                <button id="reportDelete" class="secondary icon-square" type="button" data-i18n-aria-label="report.delete" data-i18n-title="report.delete"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span class="tools-panel-text" data-i18n="report.delete"></span></button>
+              </div>
+              <button id="reportFinalize" class="secondary" type="button" data-i18n="report.finalize"></button>
+            </div>
+            <button class="secondary icon-button tools-more-toggle" type="button" data-more-toggle aria-haspopup="true" aria-expanded="false" data-i18n-aria-label="common.moreControls" data-i18n-title="common.moreControls" hidden><svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg></button>
+            <button id="reportPrint" type="button" data-i18n="report.print"></button>
+          </div>
+        </div>
+        <div id="layoutSearch" class="layout-search">
+          <button id="layoutSearchToggle" type="button" class="icon-button" data-i18n-aria-label="nav.search" aria-expanded="false" aria-controls="hierarchySearch" data-i18n-title="common.search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></button>
+          <input id="hierarchySearch" type="search" data-i18n-aria-label="nav.searchPlaceholder" data-i18n-placeholder="nav.searchPlaceholder" hidden>
+        </div>
+      </header>
+      <main class="main-content">
+        <p id="status" class="toast" role="status" popover="manual" data-i18n="startup.connecting"></p>
+        <p id="recoveryBanner" class="status recovery-banner" role="status" data-i18n="account.recovery" hidden></p>
+        <section data-page="mytasks" aria-labelledby="mytasks-heading" hidden>
+          <h2 id="mytasks-heading" class="sr-only" data-i18n="nav.mytasks"></h2>
+          <p id="mytasksNotice" class="hint" role="status" data-i18n="common.chooseMember"></p>
+          <div id="mytasksContent" hidden>
+            <div class="stat-grid">
+            <div class="panel stat-card"><p class="stat-label" data-i18n="mytasks.titles"></p><strong id="mytasksTitleCount" class="stat-value" data-i18n="common.dash"></strong><span class="stat-icon stat-purple" aria-hidden="true"><svg class="icon"><use href="#i-grid"/></svg></span></div>
+            <div class="panel stat-card"><p class="stat-label" data-i18n="status.todo"></p><strong id="mytasksTodo" class="stat-value" data-i18n="common.dash"></strong><span class="stat-icon stat-todo" aria-hidden="true"><svg class="icon"><use href="#i-list"/></svg></span></div>
+            <div class="panel stat-card"><p class="stat-label" data-i18n="status.progress"></p><strong id="mytasksProgress" class="stat-value" data-i18n="common.dash"></strong><span class="stat-icon stat-progress" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span></div>
+            <div class="panel stat-card"><p class="stat-label" data-i18n="status.hold"></p><strong id="mytasksHold" class="stat-value" data-i18n="common.dash"></strong><span class="stat-icon stat-hold" aria-hidden="true"><svg class="icon"><use href="#i-ban"/></svg></span></div>
+            <div class="panel stat-card"><p class="stat-label" data-i18n="status.done"></p><strong id="mytasksDone" class="stat-value" data-i18n="common.dash"></strong><span class="stat-icon stat-done" aria-hidden="true"><svg class="icon"><use href="#i-check-circle"/></svg></span></div>
+            </div>
+            <div class="mytasks-layout">
+              <section class="panel" aria-labelledby="mytasks-owned-heading">
+                <div class="section-title"><h3 id="mytasks-owned-heading" data-i18n="mytasks.owned"></h3><span id="mytasksOwnedCount" class="tag"></span></div>
+                <div id="mytasksOwned" class="mytasks-list"></div>
+              </section>
+              <section class="panel" aria-labelledby="mytasks-upcoming-heading">
+                <div class="section-title"><h3 id="mytasks-upcoming-heading" data-i18n="mytasks.upcoming"></h3><span id="mytasksUpcomingCount" class="tag"></span></div>
+                <div id="mytasksUpcoming" class="mytasks-list"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+        <section data-page="titles" aria-labelledby="titles-heading">
+          <h2 id="titles-heading" class="sr-only" data-i18n="hierarchy.list"></h2>
+          <div id="overviewEmpty" class="overview-empty" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>
+            <p id="hierarchyNotice" role="status" data-i18n="common.chooseMember"></p>
+            <a id="workspaceSetup" href="#settings/members" hidden data-i18n="hierarchy.registerMember"></a>
+          </div>
+          <div id="overviewList" role="tabpanel" aria-labelledby="overviewTabList">
+            <div id="hierarchyTable" class="table-wrap overview-table-wrap" role="region" tabindex="0" data-i18n-aria-label="hierarchy.tableLabel" hidden>
+              <table class="hierarchy-table" data-i18n-aria-label="hierarchy.tableLabel">
+                <colgroup id="overviewColgroup"></colgroup>
+                <thead id="overviewHead"></thead>
+                <tbody id="hierarchy"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="overviewAlternate" role="tabpanel" hidden></div>
+        </section>
+        <section data-page="daily" aria-labelledby="daily-heading" hidden>
+          <h2 id="daily-heading" class="sr-only" data-i18n="daily.record"></h2>
+          <div class="panel daily-overview">
+            <div><p id="dailySummaryLabel" class="eyebrow" data-i18n="common.dash"></p><strong id="dailyGrandTotal" data-i18n="common.dash"></strong></div>
+            <div class="daily-counts"><span id="dailyDirectCount" class="tag tag-accent"></span><span id="dailyIndirectCount" class="tag"></span><span id="dailyCount" class="tag"></span></div>
+          </div>
+          <div class="daily-layout">
+            <section id="dailyComposer" class="panel" aria-labelledby="daily-entry-heading">
+              <div class="section-title daily-panel-head">
+                <div><h3 id="daily-entry-heading" data-i18n="daily.addWork"></h3></div>
+                <button id="dailyCancelEdit" class="text-button" type="button" data-i18n="daily.cancelEdit" hidden></button>
+              </div>
+              <form id="dailyForm" class="daily-form" novalidate>
+                <fieldset id="dailyFields" aria-describedby="dailyEntryHint" disabled>
+                  <legend class="sr-only" data-i18n="daily.recordWork"></legend>
+                  <div id="dailyItems"></div>
+                  <button id="dailyAddItem" class="daily-add" type="button" data-i18n="daily.addItem"></button>
+                  <div class="form-footer">
+                    <button id="dailySaveDraft" class="secondary" type="submit" value="draft" data-i18n="daily.saveDraft"></button>
+                    <button id="dailySubmit" type="submit" value="submitted" data-i18n="daily.submit"></button>
+                  </div>
+                </fieldset>
+                <p id="dailyEntryHint" class="hint"></p>
+              </form>
+            </section>
+            <section class="panel" aria-labelledby="daily-records-heading">
+              <div class="section-title daily-panel-head">
+                <div><h3 id="daily-records-heading" data-i18n="daily.selectedRecords"></h3></div>
+                <div class="actions">
+                  <button id="dailyMail" class="secondary" type="button" aria-haspopup="dialog" aria-controls="dailyMailDialog" data-i18n="dailyMail.open" disabled></button>                  <span id="dailyListCount" class="tag" data-i18n="common.countZero"></span>
+                </div>
+              </div>
+              <p id="dailyNotice" class="hint" role="status" data-i18n="common.chooseMember"></p>
+              <div id="dailyRows" class="daily-records" data-i18n-aria-label="daily.recordsLabel"></div>
+            </section>
+          </div>
+        </section>
+        <section data-page="weekly" aria-labelledby="weekly-heading" hidden>
+          <h2 id="weekly-heading" class="sr-only" data-i18n="nav.weekly"></h2>
+          <div id="weekStats" class="stat-grid" hidden>
+            <div class="panel stat-card"><p class="stat-label" data-i18n="weekly.statTitles"></p><strong id="weekStatTitles" class="stat-value"></strong><span class="stat-icon stat-purple" aria-hidden="true"><svg class="icon"><use href="#i-grid"/></svg></span></div>
+            <div class="panel stat-card"><p class="stat-label" data-i18n="weekly.statHours"></p><strong id="weekStatHours" class="stat-value"></strong><span class="stat-icon stat-blue" aria-hidden="true"><svg class="icon"><use href="#i-clock"/></svg></span></div>
+            <div class="panel stat-card"><p class="stat-label" data-i18n="weekly.statDaily"></p><strong id="weekStatDaily" class="stat-value"></strong><span class="stat-icon stat-green" aria-hidden="true"><svg class="icon"><use href="#i-report"/></svg></span></div>
+            <div class="panel stat-card"><p class="stat-label" data-i18n="weekly.statOpenTasks"></p><strong id="weekStatOpen" class="stat-value"></strong><span class="stat-icon stat-orange" aria-hidden="true"><svg class="icon"><use href="#i-list"/></svg></span></div>
+          </div>
+          <p id="weekNotice" class="hint weekly-notice" role="status" data-i18n="common.chooseMemberBelow"></p>
+          <div id="weekResults" class="panel list-panel" hidden>
+            <div class="table-wrap">
+              <table class="weekly-ledger" data-i18n-aria-label="weekly.tableLabel">
+                <colgroup id="weekCols"></colgroup>
+                <thead><tr id="weekHead"></tr></thead>
+                <tbody id="weekRows"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="weekEmpty" class="panel empty" hidden><p data-i18n="weekly.noSubmission"></p></div>
+          <p id="weekDraftHint" class="hint" hidden></p>
+        </section>
+        <section data-page="reports" aria-labelledby="reports-heading" hidden>
+          <h2 id="reports-heading" class="sr-only" data-i18n="nav.reports"></h2>
+          <p id="reportNotice" class="hint" role="status" data-i18n="common.chooseMember"></p>
+          <div id="reportHome" hidden>
+            <div id="reportListPanel" class="panel list-panel"><ul id="reportList" class="report-list" data-i18n-aria-label="report.list"></ul></div>
+            <div id="reportEmpty" class="overview-empty" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-report"/></svg>
+              <p data-i18n="report.none"></p>
+            </div>
+          </div>
+          <div id="reportEditor" class="report-editor" hidden>
+            <div class="report-work">
+              <div class="report-side">
+                <div class="panel report-block-panel">
+                  <ul id="reportBlocks" class="report-blocks" data-i18n-aria-label="report.blocks"></ul>
+                  <div class="report-add">
+                    <button class="secondary" type="button" data-report-add="text"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="report.add.text"></span></button>
+                    <button class="secondary" type="button" data-report-add="metricTable"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="report.add.metricTable"></span></button>
+                    <button class="secondary" type="button" data-report-add="progressChart"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="report.add.progressChart"></span></button>
+                    <button class="secondary" type="button" data-report-add="bugChart"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="report.add.bugChart"></span></button>
+                    <button class="secondary" type="button" data-report-add="costChart"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="report.add.costChart"></span></button>
+                    <button class="secondary" type="button" data-report-add="gantt"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="report.add.gantt"></span></button>
+                    <button class="secondary" type="button" data-report-add="cards"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="report.add.cards"></span></button>
+                  </div>
+                </div>
+                <form id="reportBlockForm" class="panel report-block-form" hidden>
+                  <label><span data-i18n="report.heading"></span><input id="reportBlockHeading" maxlength="120"></label>
+                  <div id="reportTableSettings" class="report-table-settings">
+                    <label><span data-i18n="report.depth"></span><select id="reportDepth"></select></label>
+                    <fieldset id="reportRowsField">
+                      <legend data-i18n="report.rows"></legend>
+                      <div id="reportRows" class="report-rows"></div>
+                      <button id="reportRowsAll" class="text-button" type="button" data-i18n="report.rowsAll" hidden></button>
+                    </fieldset>
+                    <fieldset id="reportSeriesField"><legend id="reportSeriesLegend"></legend><div id="reportSeries" class="report-checks"></div></fieldset>
+                    <fieldset id="reportFiguresField">
+                      <legend data-i18n="report.figures"></legend>
+                      <div id="reportFigures" class="report-checks">
+                        <label class="custom-check"><input type="radio" name="reportFigures" value="total"><span data-i18n="report.figures.total"></span></label>
+                        <label class="custom-check"><input type="radio" name="reportFigures" value="period"><span data-i18n="report.figures.period"></span></label>
+                      </div>
+                    </fieldset>
+                    <fieldset id="reportColumnsField"><legend data-i18n="report.columns"></legend><div id="reportColumns" class="report-checks"></div></fieldset>
+                  </div>
+                  <label><span id="reportBlockTextLabel"></span><textarea id="reportBlockText" maxlength="4000" rows="6"></textarea></label>
+                  <button id="reportBlockDelete" class="secondary icon-square report-block-delete" type="button" data-i18n-aria-label="report.delete" data-i18n-title="report.delete"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                </form>
+              </div>
+              <div id="reportPages" class="report-pages" role="region" data-i18n-aria-label="report.pages"></div>
+            </div>
+          </div>
+        </section>
+        <section data-page="archive" aria-labelledby="archive-heading" hidden>
+          <h2 id="archive-heading" class="sr-only" data-i18n="nav.archive"></h2>
+          <p id="archiveNotice" class="hint" role="status" data-i18n="common.chooseMember"></p>
+          <section id="archiveContent" hidden>
+            <div id="archivePanel" class="panel"><ul id="archiveList" class="archive-list"></ul></div>
+            <div id="archiveEmpty" class="overview-empty" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-archive"/></svg>
+              <p data-i18n="archive.none"></p>
+            </div>
+          </section>
+        </section>
+        <section data-page="settings" data-i18n-aria-label="nav.workspaceSettings" hidden>
+          <div class="panel settings-layout">
+            <nav class="settings-nav" data-i18n-aria-label="nav.settings">
+              <a href="#settings" data-settings-link="workspace" data-i18n="settings.dataFolder"></a>
+              <a href="#settings/members" data-settings-link="members" data-i18n="settings.members"></a>
+              <a href="#settings/permissions" data-settings-link="permissions" data-i18n="permission.heading"></a>
+              <a href="#settings/languages" data-settings-link="languages" data-i18n="settings.languages"></a>
+              <a href="#settings/rates" data-settings-link="rates" data-i18n="finance.rates"></a>
+              <a href="#settings/import" data-settings-link="import" data-i18n="import.heading"></a>
+              <a href="#settings/migration" data-settings-link="migration" data-i18n="migration.heading"></a>
+            </nav>
+            <div class="settings-content">
+              <section data-settings-panel="workspace" aria-labelledby="workspace-heading">
+                <div class="section-title"><h2 id="workspace-heading" data-i18n="settings.dataFolder"></h2><span id="workspaceId" class="muted"></span></div>
+                <form id="workspaceForm" class="form-row">
+                  <label class="grow"><span data-i18n="settings.folderPath"></span><input id="workspacePath" type="text" list="workspaceRecent" autocomplete="off" spellcheck="false" required></label>
+                  <button type="submit" data-i18n="settings.useFolder"></button>
+                </form>
+                <p id="workspaceFixed" class="hint" data-i18n="settings.folderFixed" hidden></p>
+                <form id="workFolderRootForm" class="form-row settings-folder-root" hidden>
+                  <label class="grow"><span data-i18n="settings.titleFolder"></span><input id="workFolderRootPath" type="text" autocomplete="off" spellcheck="false" maxlength="2048"></label>
+                  <button type="submit" data-i18n="settings.useFolder"></button>
+                </form>
+                <button id="workFoldersFill" type="button" class="secondary settings-folder-tool" hidden><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span data-i18n="workFolder.createAll"></span></button>
+              </section>
+              <div data-settings-panel="denied" class="overview-empty settings-denied" role="alert" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-ban"/></svg>
+                <p data-i18n="settings.denied"></p>
+              </div>
+              <section data-settings-panel="members" aria-labelledby="member-heading" hidden>
+                <h2 id="member-heading" data-i18n="settings.registerMember"></h2>
+                <form id="memberForm" class="form-row">
+                  <label class="grow"><span data-i18n="label.memberName"></span><input id="memberName" type="text" maxlength="120" required></label>
+                  <button type="submit" data-i18n="common.add"></button>
+                </form>
+                <div id="memberLinksWrap" class="table-wrap" hidden><table class="member-table">
+                  <thead><tr><th scope="col" data-i18n="label.member"></th><th scope="col" data-schema-label="Member.loginName"></th><th scope="col" data-schema-label="Member.windowsUserName"></th><th scope="col" data-i18n="account.state"></th><th scope="col" data-i18n="label.action"></th></tr></thead>
+                  <tbody id="memberLinks"></tbody>
+                </table></div>
+                <label id="identityField" class="custom-check identity-field" hidden><input id="requireLogin" type="checkbox"><span data-i18n="account.requireLogin"></span></label>
+              </section>
+              <section data-settings-panel="permissions" aria-labelledby="permission-heading" hidden>
+                <h2 id="permission-heading" data-i18n="permission.heading"></h2>
+                <p id="permissionNotice" class="hint" role="status"></p>
+                <p id="permissionError" class="status error" role="alert" hidden></p>
+                <h3 data-i18n="permission.members"></h3>
+                <div class="table-wrap"><table class="permission-table">
+                  <thead><tr><th scope="col" data-i18n="label.member"></th><th scope="col" data-schema-label="Member.role"></th><th scope="col" data-schema-label="Member.canViewConfidential"></th></tr></thead>
+                  <tbody id="permissionMembers"></tbody>
+                </table></div>
+                <h3 data-i18n="permission.titles"></h3>
+                <p class="hint" data-i18n="permission.titlesHint"></p>
+                <div class="table-wrap"><table class="permission-table">
+                  <thead><tr><th scope="col" data-i18n="label.title"></th><th scope="col" data-schema-label="Title.visibility"></th></tr></thead>
+                  <tbody id="permissionTitles"></tbody>
+                </table></div>
+                <p id="permissionTitlesEmpty" class="hint" data-i18n="common.noTitle" hidden></p>
+              </section>
+              <section data-settings-panel="languages" aria-labelledby="languageCatalogTitle" hidden>
+                <div class="section-title">
+                  <h2 id="languageCatalogTitle" data-i18n="settings.languages"></h2>
+                </div>
+                <form id="languageOptionForm">
+                  <fieldset id="languageOptionFields" class="form-row settings-fields" disabled>
+                    <label class="grow"><span data-i18n="label.language"></span><input id="languageOptionName" type="text" maxlength="160" required></label>
+                    <button type="submit" data-i18n="common.add"></button>
+                  </fieldset>
+                </form>
+                <p id="languageMemberNotice" class="hint" data-i18n="hierarchy.selectMember" hidden></p>
+                <p id="languageOptionError" class="status error" role="alert" hidden></p>
+                <p id="languageCatalogEmpty" class="hint" data-i18n="language.empty" hidden></p>
+                <ul id="languageCatalogList" class="language-catalog-list"></ul>
+              </section>
+              <section data-settings-panel="import" aria-labelledby="import-heading" hidden>
+                <div class="section-title"><h2 id="import-heading" data-i18n="import.heading"></h2><div class="actions"><button id="importFolderCheck" type="button" class="secondary" data-i18n="import.checkFolders"></button></div></div>
+                <div class="form-row"><label class="grow"><span data-i18n="import.folderLabel"></span><input id="importFolderPath" type="text" readonly spellcheck="false"></label></div>
+                <p id="exchangeError" class="status error" role="alert" hidden></p>
+                <div class="table-wrap"><table class="import-runs">
+                  <thead><tr><th scope="col" data-i18n="import.when"></th><th scope="col" data-i18n="import.file"></th><th scope="col" data-i18n="import.rows"></th><th scope="col" data-i18n="import.created"></th><th scope="col" data-i18n="import.updated"></th><th scope="col" data-i18n="import.notTaken"></th></tr></thead>
+                  <tbody id="importRuns"></tbody>
+                </table></div>
+              </section>
+              <section data-settings-panel="migration" aria-labelledby="migration-heading" hidden>
+                <h2 id="migration-heading" data-i18n="migration.heading"></h2>
+                <div class="form-row import-file">
+                  <label><span data-i18n="import.mode"></span><select id="importMode"><option value="rows" data-i18n="import.modeRows"></option><option value="work" data-i18n="import.modeWork"></option></select></label>
+                  <label class="grow"><span data-i18n="import.file"></span><input id="importFile" type="file" accept=".csv,.tsv,.txt,.json,.xlsx"></label>
+                  <label id="importEncodingField"><span data-i18n="import.encoding"></span><select id="importEncoding"><option value="" data-i18n="import.auto"></option><option value="utf-8">UTF-8</option><option value="shift_jis">Shift_JIS</option></select></label>
+                </div>
+                <p id="importError" class="status error" role="alert" hidden></p>
+                <div id="importWork" class="import-work" hidden>
+                  <div class="form-row import-options">
+                    <label id="importSheetField" hidden><span data-i18n="import.sheet"></span><select id="importSheet"></select></label>
+                    <label id="importDelimiterField"><span data-i18n="import.delimiter"></span><select id="importDelimiter"><option value="" data-i18n="import.auto"></option><option value="," data-i18n="import.comma"></option><option value="&#9;" data-i18n="import.tab"></option><option value=";" data-i18n="import.semicolon"></option></select></label>
+                    <label id="importHeaderField"><span data-i18n="import.headerLine"></span><input id="importHeaderLine" type="number" min="1" max="50" value="1"></label>
+                    <label id="importPathField" hidden><span data-i18n="import.recordPath"></span><select id="importRecordPath"></select></label>
+                    <span id="importRecordCount" class="muted"></span>
+                  </div>
+                  <div class="table-wrap"><table class="import-table">
+                    <thead><tr><th scope="col" data-i18n="import.column"></th><th scope="col" data-i18n="import.sample"></th><th scope="col" data-i18n="import.target"></th></tr></thead>
+                    <tbody id="importColumns"></tbody>
+                  </table></div>
+                  <fieldset class="import-fixed">
+                    <legend data-i18n="import.fixed"></legend>
+                    <label><span data-i18n="label.title"></span><input id="importFixedTitle" type="text" maxlength="160"></label>
+                    <label><span data-i18n="label.version"></span><input id="importFixedVersion" type="text" maxlength="160"></label>
+                    <label><span data-i18n="label.task"></span><input id="importFixedTask" type="text" maxlength="160"></label>
+                    <label><span data-i18n="label.language"></span><input id="importFixedLanguage" type="text" maxlength="160"></label>
+                  </fieldset>
+                  <div class="actions import-actions">
+                    <button id="importCheck" type="button" class="secondary" data-i18n="import.check"></button>
+                    <button id="importApply" type="button" data-i18n="import.apply" disabled></button>
+                  </div>
+                  <div id="importProgress" class="import-progress" role="status" hidden>
+                    <progress id="importProgressBar" data-i18n-aria-label="import.progressLabel"></progress>
+                    <span id="importProgressText" class="muted"></span>
+                  </div>
+                  <div id="importResult" class="import-result" hidden>
+                    <p id="importBefore" class="status" hidden></p>
+                    <div class="table-wrap"><table class="import-counts">
+                      <thead><tr><th scope="col"></th><th scope="col" data-i18n="import.created"></th><th scope="col" data-i18n="import.updated"></th><th scope="col" data-i18n="import.unchanged"></th></tr></thead>
+                      <tbody id="importCounts"></tbody>
+                    </table></div>
+                    <p id="importLanguages" hidden></p>
+                    <h3 id="importProblemsHead" hidden></h3>
+                    <ul id="importProblems" class="import-problems"></ul>
+                  </div>
+                </div>
+                <div id="migrationRunsWrap" hidden>
+                  <h3 data-i18n="import.history"></h3>
+                  <div class="table-wrap"><table class="import-runs">
+                    <thead><tr><th scope="col" data-i18n="import.when"></th><th scope="col" data-i18n="import.file"></th><th scope="col" data-i18n="label.member"></th><th scope="col" data-i18n="import.rows"></th><th scope="col" data-i18n="import.created"></th><th scope="col" data-i18n="import.updated"></th><th scope="col" data-i18n="import.notTaken"></th></tr></thead>
+                    <tbody id="migrationRuns"></tbody>
+                  </table></div>
+                </div>
+              </section>
+              <section data-settings-panel="rates" aria-labelledby="rateHeading" hidden>
+                <h2 id="rateHeading" data-i18n="finance.rates"></h2>
+                <form id="rateCatalogForm">
+                  <fieldset id="rateCatalogFields" class="form-row settings-fields" disabled>
+                    <label><span data-i18n="finance.versionDate"></span><input id="rateVersionDate" type="date" required></label>
+                    <label><span data-i18n="finance.ratePerHour"></span><input id="rateAmount" type="number" min="0" max="1000000000" step="1" required></label>
+                    <button type="submit" data-i18n="common.add"></button>
+                  </fieldset>
+                  <p id="rateCatalogError" class="status error" role="alert" hidden></p>
+                </form>
+                <div class="table-wrap"><table class="records-table">
+                  <thead><tr><th scope="col" data-i18n="finance.versionDate"></th><th scope="col" data-i18n="finance.ratePerHour"></th></tr></thead>
+                  <tbody id="rateCatalog"></tbody>
+                </table></div>
+                <h3 data-i18n="finance.titleRate"></h3>
+                <div class="table-wrap"><table class="permission-table rate-assignment-table">
+                  <thead><tr><th scope="col" data-i18n="label.title"></th><th scope="col" data-i18n="finance.currentRate"></th><th scope="col" data-i18n="finance.rateHistory"></th><th scope="col" data-i18n="label.action"></th></tr></thead>
+                  <tbody id="rateAssignments"></tbody>
+                </table></div>
+                <p id="rateAssignmentsEmpty" class="hint" data-i18n="common.noTitle" hidden></p>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div id="overviewRowActions" class="overview-row-menu" role="menu" hidden></div>
+  <dialog id="overviewDetail" class="drawer drawer-right overview-detail" aria-labelledby="overviewDetailTitle">
+    <header class="drawer-head">
+      <p id="overviewDetailKind" class="eyebrow" data-i18n="label.detail"></p>
+      <div class="actions">
+        <button id="overviewDetailEdit" class="icon-button" type="button" data-i18n-aria-label="common.edit" data-i18n-title="common.edit" hidden><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg></button>
+        <button id="overviewDetailClose" class="icon-button" type="button" autofocus data-i18n-aria-label="label.closeDetail" data-i18n-title="label.closeDetail"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </header>
+    <form id="overviewDetailForm" novalidate>
+      <div class="overview-detail-content">
+        <p id="overviewDetailPath" class="hint"></p>
+        <h2 id="overviewDetailTitle"></h2>
+        <span id="overviewDetailState" class="tag" hidden></span>
+        <fieldset id="overviewDetailFields" class="overview-detail-fields"></fieldset>
+      </div>
+      <footer id="overviewDetailActions" class="overview-detail-actions" hidden>
+        <p id="overviewDetailError" class="status error" role="alert" hidden></p>
+        <div class="actions">
+          <button id="overviewDetailCancel" class="icon-button" type="button" data-i18n-aria-label="overview.cancelEdit" data-i18n-title="overview.cancelEdit"><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+          <button id="overviewDetailSave" type="submit" data-i18n="overview.saveChanges"></button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="hierarchyBatchDrawer" class="drawer drawer-right batch-drawer" aria-labelledby="batchDrawerTitle">
+    <header class="drawer-head">
+      <h2 id="batchDrawerTitle" data-i18n="batch.title"></h2>
+      <button id="batchClose" class="icon-button" type="button" data-i18n-aria-label="batch.close" data-i18n-title="batch.close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <form id="hierarchyBatchForm" novalidate>
+      <div class="batch-body">
+        <div class="panel">
+          <div class="batch-entry-actions">
+            <label><span data-i18n="batch.parent"></span><select id="overviewCreateParent" autofocus></select></label>
+            <button id="batchAddRow" type="button" class="icon-button" data-i18n-aria-label="batch.addRow" data-i18n-title="batch.addRow"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          </div>
+          <a id="batchLanguageSettings" class="hint" href="#settings/languages" data-i18n="settings.languages" hidden></a>
+        </div>
+        <section class="panel" aria-labelledby="batchDraftTitle">
+          <h3 id="batchDraftTitle" data-i18n="batch.draft"></h3>
+          <p id="batchEmpty" class="hint" data-i18n="batch.empty"></p>
+          <ol id="batchRows" class="batch-rows"></ol>
+        </section>
+      </div>
+      <footer class="batch-footer">
+        <p id="batchFeedback" class="status" role="status" hidden></p>
+        <div class="section-title">
+          <p id="batchCount" role="status"></p>
+          <div class="actions">
+            <button id="batchSubmit" type="submit" data-i18n="batch.submit" disabled></button>
+          </div>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="hierarchyDialog" class="drawer drawer-right overview-create" aria-labelledby="hierarchyDialogTitle">
+    <form id="hierarchyForm">
+      <header class="drawer-head"><h2 id="hierarchyDialogTitle"></h2><button id="hierarchyCancel" class="icon-button" type="button" data-i18n-aria-label="common.cancel" data-i18n-title="common.cancel"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+      <div class="dialog-body">
+        <p id="hierarchyParent" class="hint"></p>
+        <label id="hierarchyNameField"><span data-i18n="label.name"></span><input id="hierarchyName" type="text" maxlength="160" required></label>
+        <label id="hierarchyLanguageField" hidden><span data-i18n="label.language"></span><select id="hierarchyLanguage" disabled required></select></label>
+        <p id="hierarchyError" class="status error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-foot actions">
+        <button id="hierarchySave" type="submit" data-i18n="common.register"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="dailyMailDialog" class="drawer drawer-right daily-mail" aria-labelledby="dailyMailTitle">
+    <header class="drawer-head"><h2 id="dailyMailTitle" data-i18n="dailyMail.title"></h2><button id="dailyMailClose" class="icon-button" type="button" data-i18n-aria-label="dailyMail.close" data-i18n-title="dailyMail.close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="dialog-body">
+      <p id="dailyMailContext" class="hint"></p>
+      <div class="daily-mail-bar">
+        <label><span data-i18n="dailyMail.template"></span><select id="dailyMailTemplate"></select></label>
+        <button id="dailyMailEdit" type="button" class="secondary" data-i18n="dailyMail.editTemplate"></button>
+      </div>
+      <div id="dailyMailEditor" class="daily-mail-editor" hidden>
+        <div class="daily-mail-bar">
+          <label><span data-i18n="dailyMail.name"></span><input id="dailyMailName" type="text" maxlength="80"></label>
+          <label id="dailyMailSharedLabel" class="choice"><input id="dailyMailShared" type="checkbox"><span data-i18n="dailyMail.shared"></span></label>
+        </div>
+        <div id="dailyMailWords"></div>
+        <textarea id="dailyMailBody" rows="10" spellcheck="false" data-i18n-aria-label="dailyMail.body"></textarea>
+        <div class="actions daily-mail-editor-actions">
+          <button id="dailyMailDelete" type="button" class="text-button daily-void" data-i18n="dailyMail.delete"></button>
+          <button id="dailyMailEditCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+          <button id="dailyMailSaveNew" type="button" class="secondary" data-i18n="dailyMail.saveAsNew"></button>
+          <button id="dailyMailSave" type="button" data-i18n="common.save"></button>
+        </div>
+      </div>
+      <textarea id="dailyMailText" class="daily-mail-text" rows="14" spellcheck="false" data-i18n-aria-label="dailyMail.text"></textarea>
+      <div id="dailyMailList" class="daily-mail-list" hidden></div>
+    </div>
+    <div class="dialog-foot actions">
+      <button id="dailyMailCopy" type="button" data-i18n="dailyMail.copy"></button>
+    </div>
+  </dialog>
+  <dialog id="financeDialog" class="dialog" aria-labelledby="financeDialogTitle">
+    <form id="financeForm">
+      <header class="dialog-head"><h2 id="financeDialogTitle"></h2><p id="financeContext" class="hint"></p></header>
+      <div id="financeFields" class="dialog-body"></div>
+      <div class="dialog-foot actions">
+        <button id="financeCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+        <button id="financeSave" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="weekSubmitDialog" class="dialog" aria-labelledby="weekSubmitTitle">
+    <form id="weekSubmitForm">
+      <header class="dialog-head"><h2 id="weekSubmitTitle" data-i18n="weekly.submitHeading"></h2></header>
+      <div class="dialog-body">
+        <p id="weekSubmitSummary"></p>
+        <ul id="weekSubmitList" class="weekly-submit-list"></ul>
+        <p class="hint" data-i18n="weekly.submitInfo"></p>
+        <p id="weekSubmitError" class="status error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-foot actions">
+        <button id="weekSubmitCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+        <button id="weekSubmitConfirm" type="submit" data-i18n="weekly.confirmSubmit"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="preferenceDialog" class="dialog" aria-labelledby="preferenceTitle">
+    <header class="dialog-head"><h2 id="preferenceTitle" data-i18n="preference.title"></h2></header>
+    <div class="dialog-body">
+      <label><span data-i18n="label.memberName"></span><input id="preferenceMemberName" type="text" maxlength="120" autocomplete="off"></label>
+      <fieldset id="preferenceColors" class="preference-colors"></fieldset>
+      <p id="preferenceError" class="status error" role="alert" hidden></p>
+      <form id="preferencePasswordForm" class="preference-password" novalidate hidden>
+        <h3 id="preferencePasswordTitle"></h3>
+        <label id="preferenceCurrentField"><span data-i18n="account.currentPassword"></span><input id="preferenceCurrent" type="password" autocomplete="current-password" maxlength="128"></label>
+        <label><span data-i18n="account.newPassword"></span><input id="preferenceNew" type="password" autocomplete="new-password" maxlength="128" data-i18n-placeholder="account.passwordRule"></label>
+        <label><span data-i18n="account.confirmPassword"></span><input id="preferenceConfirm" type="password" autocomplete="new-password" maxlength="128"></label>
+        <p id="preferencePasswordError" class="status error" role="alert" hidden></p>
+        <button type="submit" class="secondary" data-i18n="common.save"></button>
+      </form>
+    </div>
+    <div class="dialog-foot actions">
+      <button id="preferenceClose" type="button" class="secondary" data-i18n="preference.close"></button>
+    </div>
+  </dialog>
+  <dialog id="elevateDialog" class="dialog" aria-labelledby="elevateTitle">
+    <form id="elevateForm" novalidate>
+      <header class="dialog-head"><h2 id="elevateTitle" data-i18n="account.elevateTitle"></h2></header>
+      <div class="dialog-body">
+        <input id="elevatePassword" type="password" autocomplete="current-password" maxlength="128" aria-labelledby="elevateTitle" required>
+        <p id="elevateError" class="status error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-foot actions">
+        <button id="elevateCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+        <button type="submit" data-i18n="account.elevateConfirm"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="initialPasswordDialog" class="dialog" aria-labelledby="initialPasswordTitle">
+    <form id="initialPasswordForm" novalidate>
+      <header class="dialog-head"><h2 id="initialPasswordTitle" data-i18n="account.setInitial"></h2><p id="initialPasswordName" class="hint"></p></header>
+      <div class="dialog-body">
+        <div class="form-row">
+          <input id="initialPasswordValue" class="grow" type="text" autocomplete="off" spellcheck="false" maxlength="128" aria-labelledby="initialPasswordTitle" data-i18n-placeholder="account.passwordRule" required>
+          <button id="initialPasswordGenerate" type="button" class="secondary" data-i18n="account.generate"></button>
+        </div>
+        <p id="initialPasswordError" class="status error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-foot actions">
+        <button id="initialPasswordCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+        <button type="submit" data-i18n="common.save"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="reportDialog" class="dialog" aria-labelledby="reportDialogTitle">
+    <form id="reportDialogForm" novalidate>
+      <header class="dialog-head"><h2 id="reportDialogTitle" data-i18n="report.new"></h2></header>
+      <div class="dialog-body">
+        <fieldset class="report-kinds">
+          <legend data-i18n="report.occasion"></legend>
+          <label class="custom-check"><input type="radio" name="reportKind" value="title" checked><span data-i18n="report.kind.title"></span></label>
+          <label class="custom-check"><input type="radio" name="reportKind" value="quarter"><span data-i18n="report.kind.quarter"></span></label>
+          <label class="custom-check"><input type="radio" name="reportKind" value="annual"><span data-i18n="report.kind.annual"></span></label>
+          <label class="custom-check"><input type="radio" name="reportKind" value="meeting"><span data-i18n="report.kind.meeting"></span></label>
+        </fieldset>
+        <label id="reportFieldTitle"><span data-i18n="label.title"></span><select id="reportTitleSelect"></select></label>
+        <div class="report-fiscal">
+          <label id="reportFieldYear"><span data-i18n="report.year"></span><select id="reportYear"></select></label>
+          <label id="reportFieldQuarter"><span data-i18n="report.quarter"></span><select id="reportQuarter"></select></label>
+        </div>
+        <fieldset id="reportFieldPeriod" class="report-period">
+          <legend id="reportPeriodLegend"></legend>
+          <input id="reportPeriodStart" type="date" min="0001-01-01" max="9999-12-31" data-i18n-aria-label="report.periodStart">
+          <input id="reportPeriodEnd" type="date" min="0001-01-01" max="9999-12-31" data-i18n-aria-label="report.periodEnd">
+        </fieldset>
+        <label><span data-i18n="report.name"></span><input id="reportNameInput" maxlength="160"></label>
+        <label id="reportFieldVisibility"><span data-i18n="report.visibility"></span><select id="reportDialogVisibility"></select></label>
+        <p id="reportDialogError" class="status error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-foot actions">
+        <button id="reportDialogCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+        <button id="reportDialogCreate" type="submit" data-i18n="report.create"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="breakdownDialog" class="dialog" aria-labelledby="breakdownDialogTitle">
+    <form id="breakdownForm" novalidate>
+      <header class="dialog-head"><h2 id="breakdownDialogTitle" data-i18n="overview.detailIssues"></h2><p id="breakdownContext" class="hint"></p></header>
+      <div class="dialog-body">
+        <div id="breakdownFields" class="breakdown-grid"></div>
+        <p id="breakdownSum" class="breakdown-sum" role="status"></p>
+        <p id="breakdownError" class="status error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-foot actions">
+        <button id="breakdownCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+        <button id="breakdownSave" type="submit" data-i18n="overview.breakdownSave"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="customColumnDialog" class="dialog" aria-labelledby="customColumnHeading">
+    <form id="customColumnForm" novalidate>
+      <header class="dialog-head"><h2 id="customColumnHeading"></h2></header>
+      <div class="dialog-body">
+        <label><span data-i18n="label.title"></span><select id="customColumnTitle"></select></label>
+        <label><span data-i18n="custom.name"></span><input id="customColumnName" type="text" maxlength="40" required></label>
+        <label><span data-schema-label="CustomDateColumn.valueType"></span><select id="customColumnKind">
+          <option value="date" data-i18n="custom.kind.date"></option>
+          <option value="text" data-i18n="custom.kind.text"></option>
+          <option value="number" data-i18n="custom.kind.number"></option>
+          <option value="choice" data-i18n="custom.kind.choice"></option>
+        </select></label>
+        <label data-custom-kind="date"><span data-i18n="custom.mark"></span><input id="customColumnMark" type="text" maxlength="4" data-i18n-placeholder="custom.markPlaceholder"></label>
+        <fieldset id="customColumnColors" class="custom-colors" data-custom-kind="date"><legend data-i18n="custom.color"></legend></fieldset>
+        <label class="custom-check" data-custom-kind="date"><input id="customColumnGantt" type="checkbox"><span data-i18n="custom.showOnGantt"></span></label>
+        <label class="custom-check" data-custom-kind="number"><input id="customColumnSum" type="checkbox"><span data-i18n="custom.sumRows"></span></label>
+        <fieldset class="custom-choices" data-custom-kind="choice">
+          <legend data-i18n="custom.options"></legend>
+          <div id="customColumnChoices"></div>
+          <button id="customColumnChoiceAdd" type="button" class="text-button custom-add" data-i18n="custom.optionAdd"></button>
+        </fieldset>
+        <p id="customColumnError" class="status error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-foot actions">
+        <button id="customColumnDelete" type="button" class="danger custom-delete" data-i18n="custom.delete"></button>
+        <button id="customColumnCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+        <button id="customColumnSave" type="submit" data-i18n="custom.save"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="deleteDialog" class="dialog" aria-labelledby="deleteDialogTitle">
+    <form id="deleteForm">
+      <header class="dialog-head"><h2 id="deleteDialogTitle"></h2><p id="deleteContext" class="hint"></p></header>
+      <div class="dialog-body">
+        <p id="deleteMessage"></p>
+        <p id="deleteError" class="status error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-foot actions">
+        <button id="deleteCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+        <button id="deleteConfirm" type="submit" class="danger" data-i18n="overview.delete"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="mergeDialog" class="dialog merge-dialog" aria-labelledby="mergeDialogTitle">
+    <form id="mergeForm">
+      <header class="dialog-head"><h2 id="mergeDialogTitle" data-i18n="merge.heading"></h2><p id="mergeContext" class="hint"></p></header>
+      <div id="mergeFields" class="dialog-body"></div>
+      <div class="dialog-foot actions">
+        <button id="mergeCancel" type="button" class="secondary" data-i18n="common.cancel"></button>
+        <button id="mergeConfirm" type="submit" data-i18n="merge.confirm"></button>
+      </div>
+    </form>
+  </dialog>
+  <div id="reportPrintArea" class="report-print-area report-paper" aria-hidden="true"></div>
+</body>
+</html>

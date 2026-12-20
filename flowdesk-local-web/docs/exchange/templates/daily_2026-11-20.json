@@ -1,0 +1,47 @@
+{
+  "formatVersion": 2,
+  "date": "2026-11-20",
+  "rows": [
+    {
+      "id": "00000000-0000-0000-0000-000000000003",
+      "name": "タイトルA > v1.0 > LQA > 日本語",
+      "progress": 45,
+      "counts": {
+        "bugS": 3,
+        "bugA": 5,
+        "bugB": 2,
+        "bugQ": 0,
+        "bugV": 1,
+        "opinionCount": 4,
+        "hpSubmitS": 1,
+        "hpSubmitA": 2
+      },
+      "work": [
+        {
+          "loginName": "yamada",
+          "member": "山田 太郎",
+          "hours": 2.5,
+          "completedToday": "用語チェック 40件",
+          "blockers": "",
+          "tomorrowPlan": "残り 60件を確認"
+        },
+        {
+          "loginName": "tanaka",
+          "hours": 1
+        }
+      ]
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000004",
+      "name": "タイトルA > v1.0 > LQA > 繁体字",
+      "counts": {
+        "bugS": 0,
+        "bugA": 1,
+        "bugB": 0,
+        "bugQ": 0,
+        "bugV": 0,
+        "opinionCount": 2
+      }
+    }
+  ]
+}
