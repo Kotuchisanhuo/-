@@ -1,8 +1,0 @@
-# Project backups exported from the tool contain the reviewed texts — keep them out of the repository.
-*.gqa.json
-
-# Working files that hold real texts (experimental term bases, corpora): not for the repository.
-local/
-
-# Packages built for handing the tool over.
-dist/
