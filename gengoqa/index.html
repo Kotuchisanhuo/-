@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- No network access at all: every request other than the app's own local files is blocked. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; worker-src blob:; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GengoQA</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><span class="logo">言</span>GengoQA</div>
+  <nav id="tabs" hidden>
+    <button class="tab" data-view="ph" data-i18n="tab.home"></button>
+    <button class="tab" data-view="editor"><span data-i18n="tab.editor"></span><span id="tabDoc" class="tab-doc"></span></button>
+    <div id="vTabs" class="vtabs" hidden></div>
+  </nav>
+  <div class="grow"></div>
+  <span id="projName" class="proj-name"></span>
+  <span id="saveState" class="save-state"></span>
+  <button id="btnHome" class="btn ghost" hidden data-i18n="top.dashboard"></button>
+  <select id="langSel" class="sel" data-i18n-title="top.language"></select>
+  <button id="btnKeys" class="btn ghost icon" data-i18n-title="keys.title">⌨</button>
+  <button id="btnTheme" class="btn ghost icon" data-i18n-title="top.theme">◐</button>
+</header>
+
+<main id="main">
+  <!-- Dashboard (project list) -->
+  <section id="view-home" class="view"></section>
+
+  <!-- Project home: left navigation + pages -->
+  <section id="view-ph" class="view" hidden>
+    <div class="ph">
+      <nav id="phNav" class="ph-nav"></nav>
+      <div class="ph-body">
+        <div id="page-overview" class="ph-page"></div>
+        <div id="page-docs" class="ph-page" hidden></div>
+        <div id="page-terms" class="ph-page" hidden></div>
+        <div id="page-qa" class="ph-page" hidden></div>
+        <div id="page-report" class="ph-page" hidden></div>
+        <div id="page-settings" class="ph-page" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Review editor -->
+  <section id="view-editor" class="view" hidden>
+    <div class="ed-tools">
+      <span id="tbStatus" class="tb-status"></span>
+      <span class="sep"></span>
+      <button id="tbNext" class="btn ghost small" title="F8" data-i18n="menu.nextUnreviewed"></button>
+      <button id="tbGoto" class="btn ghost small" title="Ctrl+G" data-i18n="menu.goto"></button>
+      <span class="sep"></span>
+      <button id="tbQa" class="btn ghost small" data-i18n="qa.run"></button>
+      <label class="chk"><input type="checkbox" id="qaHl" checked><span data-i18n="qa.highlight"></span></label>
+      <span class="sep"></span>
+      <label class="chk"><span data-i18n="tags.view"></span><select id="tagView" class="sel"><option value="icon" data-i18n="tags.vIcon"></option><option value="full" data-i18n="tags.vFull"></option><option value="hide" data-i18n="tags.vHide"></option></select></label>
+      <label class="chk"><input type="checkbox" id="tagFx" checked><span data-i18n="tags.fx"></span></label>
+      <button id="fQa" class="chip" hidden></button>
+      <div class="grow"></div>
+      <span id="fCount" class="count"></span>
+      <button id="btnMore" class="btn ghost icon" data-i18n-title="editor.more">⋯</button>
+    </div>
+    <div class="split">
+      <div class="ed-main">
+        <div class="filter-row">
+          <div class="fr-no"><button id="fBtn" class="btn ghost icon" data-i18n-title="filter.options"></button></div>
+          <div><input id="fSrc" type="search" class="inp" data-i18n-ph="filter.src" autocomplete="off" spellcheck="false"></div>
+          <div><input id="fTgt" type="search" class="inp" data-i18n-ph="filter.tgt" autocomplete="off" spellcheck="false"></div>
+          <div class="fr-end"><button id="fClear" class="link" data-i18n="filter.clear"></button></div>
+        </div>
+        <div id="fPanel" class="fpanel" hidden>
+          <div class="fpanel-title" data-i18n="filter.options"></div>
+          <div class="frow"><label data-i18n="col.status"></label><select id="fStatus" class="sel"></select></div>
+          <div class="frow"><label data-i18n="col.issues"></label><select id="fIssue" class="sel"></select></div>
+          <div class="frow" id="fFileRow"><label data-i18n="report.file"></label><select id="fFile" class="sel"></select></div>
+          <div class="frow" id="fXRow"><label data-i18n="cx.filter"></label><select id="fXCol" class="sel"></select><select id="fXMode" class="sel"></select><input id="fXVal" type="search" class="inp" data-i18n-ph="cx.filterPh" autocomplete="off"></div>
+          <div class="frow"><label data-i18n="views.sort"></label><select id="fSort" class="sel"></select></div>
+          <div class="frow"><label></label>
+            <label class="chk"><input type="checkbox" id="fRegex"><span data-i18n="filter.regexTip"></span></label>
+            <label class="chk"><input type="checkbox" id="fCase"><span data-i18n="filter.caseTip"></span></label></div>
+          <div class="fpanel-title fp-sub" data-i18n="cols.title"></div>
+          <div id="fCols" class="fcols"></div>
+        </div>
+        <div id="grid" class="grid"></div>
+        <div id="ctxBar" class="ctx"></div>
+      </div>
+      <div id="splitter"></div>
+      <aside id="side">
+        <div id="sdEmpty" class="empty" data-i18n="side.empty"></div>
+        <div id="sdBody" hidden>
+          <div id="sdHead" class="sd-head"></div>
+          <div id="sdStatus" class="status-row"></div>
+          <div id="sdTabs" class="ptabs"></div>
+
+          <div id="pane-lqa" class="pane">
+            <div id="sdQa"></div>
+            <div id="sdIssues"></div>
+            <div id="sdTerms"></div>
+            <div id="isDock" class="is-dock"><button type="button" id="isOpen" class="btn primary small"></button><span id="isOpenHint" class="hint"></span></div>
+            <form id="isForm" class="card" hidden>
+              <div class="card-title" id="isTitle"></div>
+              <div class="frow"><label for="isCat" data-i18n="issue.category"></label><select id="isCat" class="sel"></select></div>
+              <div class="frow" id="isSubRow"><label for="isSub" data-i18n="issue.subcategory"></label><select id="isSub" class="sel"></select></div>
+              <div class="frow"><label data-i18n="issue.severity"></label><div id="isSev" class="seg"></div></div>
+              <div class="frow"><label data-i18n="issue.target"></label>
+                <div id="isSide" class="seg">
+                  <button type="button" data-side="t" data-i18n="col.target"></button>
+                  <button type="button" data-side="s" data-i18n="col.source"></button>
+                </div></div>
+              <div class="frow" id="isQuoteRow" hidden><label data-i18n="issue.quote"></label>
+                <div class="quote"><span id="isQuote"></span><button type="button" id="isQuoteClear" class="link">✕</button></div></div>
+              <textarea id="isComment" class="inp" rows="2" data-i18n-ph="issue.commentPh"></textarea>
+              <div class="row">
+                <button type="submit" class="btn primary small" id="isSubmit"></button>
+                <button type="button" class="btn ghost small" id="isCancel" hidden data-i18n="common.cancel"></button>
+              </div>
+              <div class="hint"><span data-i18n="issue.hint"></span> <span id="isHintKey"></span></div>
+            </form>
+          </div>
+
+          <div id="pane-comment" class="pane" hidden>
+            <div class="sd-label" data-i18n="side.comment"></div>
+            <textarea id="sdComment" class="inp" rows="4" data-i18n-ph="side.commentPh"></textarea>
+          </div>
+
+          <div id="pane-info" class="pane" hidden><div id="sdNote"></div><div id="sdCx"></div></div>
+
+          <div id="pane-changes" class="pane" hidden><div id="sdDiff"></div></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer id="statusbar"></footer>
+
+<div id="busy" hidden><div class="busy-box"><div class="spinner"></div><div id="busyMsg"></div><div class="bar"><i id="busyBar"></i></div></div></div>
+<div id="toast" hidden></div>
+<div id="menu" class="menu" hidden></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="filePick" hidden>
+
+<script src="js/core.js"></script>
+<script src="js/i18n/ja.js"></script>
+<script src="js/i18n/en.js"></script>
+<script src="js/models.js"></script>
+<script src="js/worker.js"></script>
+<script src="js/store.js"></script>
+<script src="js/plugins.js"></script>
+<!-- the list of plugins to load: edit plugins/plugins.js, not this file -->
+<script src="plugins/plugins.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

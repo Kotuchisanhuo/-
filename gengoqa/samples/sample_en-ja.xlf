@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 試用サンプル: わざと問題のある訳文を含めています (数値・タグ・用語・未翻訳・半角カナ・不統一など)。 -->
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file original="sample.docx" source-language="en" target-language="ja" datatype="plaintext">
+    <body>
+      <trans-unit id="1" resname="TITLE"><source>Getting started with the dashboard</source><target>ダッシュボードを使い始める</target></trans-unit>
+      <trans-unit id="2" resname="SAVE_HINT"><source>Click <g id="1">Save</g> to store your changes.</source><target><g id="1">保存</g>をクリックして変更内容を保存します。</target></trans-unit>
+      <trans-unit id="3" resname="LIMIT"><source>You can upload up to 25 files at a time.</source><target>一度に最大 52 個のファイルをアップロードできます。</target><note>Number must match the source.</note></trans-unit>
+      <trans-unit id="4" resname="OPEN_1"><source>Open the settings page.</source><target>設定ページを開きます。</target></trans-unit>
+      <trans-unit id="5" resname="OPEN_2"><source>Open the settings page.</source><target>設定画面を開いてください。</target></trans-unit>
+      <trans-unit id="6" resname="WARN"><source>Warning: <g id="1">this action cannot be undone</g>.</source><target>警告: この操作は元に戻せません。</target></trans-unit>
+      <trans-unit id="7" resname="EMPTY"><source>Your session has expired.</source><target></target></trans-unit>
+      <trans-unit id="8" resname="SAME"><source>Sign in with your account</source><target>Sign in with your account</target></trans-unit>
+      <trans-unit id="9" resname="KANA"><source>Select a category.</source><target>ｶﾃｺﾞﾘを選択します。</target></trans-unit>
+      <trans-unit id="10" resname="TERM"><source>The dashboard shows {0} active users.</source><target>管理画面には {0} 人のアクティブユーザーが表示されます。</target></trans-unit>
+      <trans-unit id="11" resname="QUESTION"><source>Do you want to delete the file "%s"?</source><target>ファイル「%s」を削除します。</target></trans-unit>
+      <trans-unit id="12" resname="OK"><source>The report was exported successfully.</source><target>レポートは正常にエクスポートされました。</target></trans-unit>
+    </body>
+  </file>
+</xliff>
